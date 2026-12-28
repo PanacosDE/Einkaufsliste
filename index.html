@@ -5,6 +5,9 @@
 <title>Meine Einkaufszettel</title>
 <meta name="apple-mobile-web-app-title" content="Einkauf">
 <meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Eine Einkaufslisten-App auf Deutsch für das Handy. Man legt mehrere Listen an, schreibt zu jedem Artikel eine Notiz und markiert ihn mit Haken (hab ich) oder Kreuz (hab ich nicht). Ein zweiter Tab ist ein Taschenrechner, ein dritter sammelt freie Notizen, ein vierter sucht Rezepte im Internet.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@700&display=swap" rel="stylesheet">
@@ -175,6 +178,7 @@ li[data-s="no"] .name{color:var(--no)}
 <div class="view" id="view-recipes" hidden>
 <form class="row" id="findForm"><input id="find" type="search" placeholder="z. B. Kuchen" aria-label="Rezept suchen" maxlength="80" enterkeyhint="search"><button class="go" id="findBtn">Suchen</button></form>
 <p id="rstate" role="status" hidden></p>
+<p id="grow" style="margin:0;color:var(--mute);font-size:13px">Die Rezeptsammlung wird noch erweitert.</p>
 <div id="web"></div>
 <p id="noRecipe" hidden>Dazu ist kein Rezept in der Sammlung. Versuch z. B. „Kuchen“, „Suppe“ oder eine Zutat.</p>
 <div id="recipes" hidden></div>
@@ -831,6 +835,19 @@ function renderDone(){
     d.append(s,ul,again,del);return d;
   }));
 }
+/* Artikel aus dem Chat auf eine Liste setzen */
+addEventListener("chat-lists",e=>{
+  e.detail.current=current;
+  e.detail.lists=Object.keys(lists).sort((a,b)=>lists[b].created-lists[a].created).map(id=>[id,lists[id].name]);
+});
+addEventListener("chat-add",e=>{
+  if($("newName").disabled)return;
+  let id=e.detail.list;
+  if(!lists[id]){id=uid();lists[id]={name:"Einkauf vom "+new Date().toLocaleDateString("de-DE"),created:Date.now(),items:{}}}
+  const now=Date.now();
+  e.detail.names.forEach((n,i)=>lists[id].items[uid()+i]={name:n.slice(0,80),note:"",state:"",created:now+i});
+  save(id);select(id);e.detail.done=lists[id].name;
+});
 function useLocal(){
   try{bought=JSON.parse(localStorage.getItem(KEY+"-bought"))||{}}catch(e){}
   renderDone();
@@ -1052,13 +1069,24 @@ Object.entries({
 "Das Bild konnte nicht gespeichert werden.":["The image could not be saved.","Afbeelding niet opgeslagen.","Resim kaydedilemedi.","Image non enregistrée.","Nie zapisano obrazu.","Bilden kunde inte sparas.","Bildet kunne ikke lagres.","画像を保存できませんでした。"],
 "Gekauft":["Bought","Gekocht","Alınanlar","Achetés","Kupione","Köpt","Kjøpt","購入済み"],
 "Noch nichts gekauft. Komplett abgehakte Listen erscheinen hier.":["Nothing bought yet. Fully ticked lists appear here.","Nog niets gekocht. Volledig afgevinkte lijsten komen hier.","Henüz alışveriş yok. Tamamlanan listeler burada görünür.","Aucun achat. Les listes entièrement cochées apparaissent ici.","Nic jeszcze nie kupiono. Ukończone listy pojawią się tutaj.","Inget köpt ännu. Helt avbockade listor visas här.","Ingenting kjøpt ennå. Ferdige lister vises her.","まだ購入はありません。すべてチェックしたリストがここに表示されます。"],
+"Profil":["Profile","Profiel","Profil","Profil","Profil","Profil","Profil","プロフィール"],
+"Dein Name":["Your name","Je naam","Adın","Votre nom","Twoje imię","Ditt namn","Navnet ditt","あなたの名前"],
+"Profilbild wählen":["Choose profile picture","Profielfoto kiezen","Profil resmi seç","Choisir une photo","Wybierz zdjęcie","Välj profilbild","Velg profilbilde","プロフィール画像を選ぶ"],
+"Noch nicht verbunden: Diese Nachrichten siehst nur du.":["Not connected yet: only you see these messages.","Nog niet verbonden: alleen jij ziet deze berichten.","Henüz bağlı değil: bu mesajları yalnızca sen görürsün.","Pas encore connecté : vous seul voyez ces messages.","Jeszcze bez połączenia: tylko Ty widzisz te wiadomości.","Inte anslutet än: bara du ser dessa meddelanden.","Ikke tilkoblet ennå: bare du ser disse meldingene.","まだ接続されていません。このメッセージはあなただけが見られます。"],
+"Nachricht …":["Message …","Bericht …","Mesaj …","Message …","Wiadomość …","Meddelande …","Melding …","メッセージ …"],
+"Nachricht":["Message","Bericht","Mesaj","Message","Wiadomość","Meddelande","Melding","メッセージ"],
+"Senden":["Send","Verstuur","Gönder","Envoyer","Wyślij","Skicka","Send","送信"],
+"+ Neue Liste":["+ New list","+ Nieuwe lijst","+ Yeni liste","+ Nouvelle liste","+ Nowa lista","+ Ny lista","+ Ny liste","+ 新規リスト"],
+"Liste auswählen":["Choose list","Lijst kiezen","Liste seç","Choisir la liste","Wybierz listę","Välj lista","Velg liste","リストを選ぶ"],
+"+ Zur Liste":["+ To list","+ Naar lijst","+ Listeye","+ Vers la liste","+ Na listę","+ Till listan","+ Til listen","+ リストへ"],
+"Die Rezeptsammlung wird noch erweitert.":["The recipe collection will be expanded.","De receptenverzameling wordt nog uitgebreid.","Tarif koleksiyonu genişletilecek.","La collection de recettes va s’agrandir.","Zbiór przepisów będzie rozszerzany.","Receptsamlingen kommer att utökas.","Oppskriftssamlingen blir utvidet.","レシピは今後追加されます。"],
 "Wieder als Liste":["Use as list again","Opnieuw als lijst","Tekrar liste yap","Refaire une liste","Utwórz listę ponownie","Gör till lista igen","Lag liste igjen","もう一度リストにする"],
 "Dieses Bild konnte nicht gelesen werden.":["This image could not be read.","Afbeelding niet leesbaar.","Resim okunamadı.","Image illisible.","Nie można odczytać obrazu.","Bilden kunde inte läsas.","Bildet kunne ikke leses.","画像を読み込めません。"]
 }).forEach(([k,v])=>["en","nl","tr","fr","pl","sv","no","ja"].forEach((c,n)=>DICT[c][k]=v[n]));
 const RULES=[
 [/^(\d+) von (\d+) abgehakt(?: · (\d+) hab ich nicht)?$/,(p,a,b,c)=>p[0].replace("{a}",a).replace("{b}",b)+(c?" · "+p[1].replace("{c}",c):"")],
 [/^Notiz zu (.*)$/,(p,a)=>p[2]+a],[/^Hab ich nicht: (.*)$/,(p,a)=>p[3]+a],[/^Hab ich: (.*)$/,(p,a)=>p[4]+a],[/^(.*) entfernen$/,(p,a)=>p[5]+a],[/^Quelle: (.*)$/,(p,a)=>p[6]+a]];
-const SKIP="script,style,textarea,#title,.name,#tabs button,#web summary,#web ul,#web ol,#recipes summary,#recipes ul,#recipes ol,#result,#expr,#boughtItems summary,#boughtItems ul";
+const SKIP="script,style,textarea,#title,.name,#tabs button,#web summary,#web ul,#web ol,#recipes summary,#recipes ul,#recipes ol,#result,#expr,#boughtItems summary,#boughtItems ul,#meName,#msgs .txt,#msgs small,#msgs option.txt";
 let lang="de";try{const v=localStorage.getItem("einkaufszettel-v1-lang");if(Object.hasOwn(NAMES,v||""))lang=v}catch(e){}
 const memo=new WeakMap();
 function tr(s){
@@ -1094,5 +1122,158 @@ new MutationObserver(list=>{for(const m of list){if(m.type==="childList")m.added
 apply();
 })();
 </script>
+<style>
+#me{flex:none;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--card) center/cover no-repeat;font-size:22px}
+#meName{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:18px}
+#profile{display:flex;flex-direction:column;align-items:center;gap:12px;margin:8px 0;padding:16px;border-radius:22px;background:var(--card)}
+#pic{position:relative;width:128px;height:128px;border-radius:50%;background:var(--bg) center/cover no-repeat;display:grid;place-items:center;font-size:48px;cursor:pointer;border:2px solid var(--line)}
+#pic input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0}
+#pic:focus-within{outline:3px solid var(--yes)}
+#myName{text-align:center;font-weight:700}
+</style>
+<script>
+(()=>{
+const KEY="einkaufszettel-v1-profile";
+let p={img:"",name:""};
+try{p={...p,...JSON.parse(localStorage.getItem(KEY))}}catch(e){}
+const me=document.createElement("button");me.type="button";me.id="me";me.setAttribute("aria-label","Profil");
+const panel=document.createElement("div");panel.id="profile";panel.hidden=true;
+panel.innerHTML='<label id="pic"><span aria-hidden="true">📷</span><input type="file" accept="image/*" aria-label="Profilbild wählen"></label><input id="myName" placeholder="Dein Name" aria-label="Dein Name" maxlength="30">';
+const head=document.querySelector("header .head");const shownName=document.createElement("span");shownName.id="meName";
+head.prepend(me,shownName);head.after(panel);
+const pic=panel.querySelector("#pic"),file=pic.querySelector("input"),name=panel.querySelector("#myName");
+function show(){
+  const bg=p.img?`url("${p.img}")`:"";
+  me.style.backgroundImage=pic.style.backgroundImage=bg;
+  me.textContent=p.img?"":"👤";
+  pic.querySelector("span").hidden=!!p.img;
+  shownName.textContent=p.name;
+}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(p))}catch(e){}};
+name.value=p.name;
+name.oninput=()=>{p.name=name.value;shownName.textContent=p.name;keep()};
+file.onchange=()=>{
+  const f=file.files[0];if(!f)return;
+  const url=URL.createObjectURL(f),img=new Image();
+  img.onload=()=>{
+    const s=Math.min(img.width,img.height),c=document.createElement("canvas");c.width=c.height=256;
+    c.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,256,256);
+    URL.revokeObjectURL(url);p.img=c.toDataURL("image/jpeg",.85);keep();show();file.value="";
+  };
+  img.onerror=()=>URL.revokeObjectURL(url);
+  img.src=url;
+};
+me.onclick=()=>{panel.hidden=!panel.hidden;me.setAttribute("aria-expanded",!panel.hidden)};
+addEventListener("click",e=>{if(!e.target.closest("#profile,#me"))panel.hidden=true});
+show();
+})();
+</script>
+<style>
+main{padding-bottom:110px}
+#chatBtn{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;width:60px;height:60px;padding:0;border:0;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:28px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#chat{position:fixed;left:12px;right:12px;bottom:88px;z-index:19;max-width:480px;height:min(65vh,520px);max-height:calc(100% - 110px);display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:22px;background:var(--paper);box-shadow:0 10px 30px rgba(0,0,0,.35);transform-origin:30px 100%;transition:transform .25s ease-out,opacity .2s,visibility .25s}
+#chat:not(.open){transform:scale(.2) translateY(40px);opacity:0;visibility:hidden}
+#chat h2{font-size:20px}
+#chatHint{margin:0;color:var(--mute);font-size:13px}
+#msgs{flex:1;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px}
+.msg{display:flex;gap:8px;align-items:flex-end;flex:none}
+.msg i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--bg) center/cover no-repeat;display:grid;place-items:center;font-style:normal}
+.msg div{min-width:0;border-radius:18px;padding:8px 12px;background:color-mix(in srgb,var(--ink) 9%,var(--bg));overflow-wrap:anywhere;white-space:pre-wrap}
+.msg small{display:block;color:var(--mute);font-size:12px}
+#chatBadge{position:absolute;top:-4px;right:-4px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:#b8382f;color:#fff;font:700 14px/24px system-ui,sans-serif}
+.msg .take{display:block;min-height:36px;margin-top:6px;padding:0 12px;font-size:14px;font-weight:700}
+.takeForm{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;width:240px;max-width:100%}
+.takeForm input{flex:1 1 100%;min-width:0;background:var(--paper)}
+.takeForm select{flex:1;min-width:0;min-height:44px;font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:0 10px}
+</style>
+<script>
+(()=>{
+const KEY="einkaufszettel-v1-chat";
+let msgs=[];
+try{msgs=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+const btn=document.createElement("button");btn.type="button";btn.id="chatBtn";btn.textContent="💬";btn.setAttribute("aria-label","Chat");btn.setAttribute("aria-expanded","false");
+const box=document.createElement("section");box.id="chat";
+box.innerHTML='<h2>Chat</h2><p id="chatHint">Noch nicht verbunden: Diese Nachrichten siehst nur du.</p><div id="msgs"></div><form class="row" id="chatForm"><input id="chatText" placeholder="Nachricht …" aria-label="Nachricht" maxlength="500" autocomplete="off" enterkeyhint="send"><button class="go">Senden</button></form>';
+document.body.append(box,btn);
+const list=box.querySelector("#msgs"),input=box.querySelector("#chatText");
+/* Zähler für ungelesene Nachrichten von anderen */
+let unread=0;
+try{unread=Number(localStorage.getItem(KEY+"-unread"))||0}catch(e){}
+const badge=document.createElement("span");badge.id="chatBadge";
+function count(n){
+  unread=n;
+  try{localStorage.setItem(KEY+"-unread",n)}catch(e){}
+  badge.textContent=n>99?"99+":n;badge.hidden=!n;btn.append(badge);
+  try{(n?navigator.setAppBadge?.(n):navigator.clearAppBadge?.())?.catch(()=>{})}catch(e){}
+}
+/* später meldet die Online-Verbindung jede fremde Nachricht mit diesem Ereignis */
+addEventListener("chat-in",e=>{
+  const {text,name,img}=e.detail;
+  msgs=[...msgs,{text,time:Date.now(),from:{name,img}}].slice(-200);
+  try{localStorage.setItem(KEY,JSON.stringify(msgs))}catch(err){}
+  if(box.classList.contains("open"))render();else count(unread+1);
+});
+count(unread);
+addEventListener("chat-set",e=>{msgs=e.detail.msgs;if(box.classList.contains("open"))render();else if(e.detail.fresh)count(unread+e.detail.fresh)});
+function render(){
+  let p={};try{p=JSON.parse(localStorage.getItem("einkaufszettel-v1-profile"))||{}}catch(e){}
+  list.replaceChildren(...msgs.map(m=>{
+    const row=document.createElement("div"),face=document.createElement("i"),bubble=document.createElement("div"),who=document.createElement("small");
+    row.className="msg";
+    const own=p;{const p=m.from||own;
+    if(p.img)face.style.backgroundImage=`url("${p.img}")`;else face.textContent="👤";
+    who.textContent=(p.name?p.name+" · ":"")+new Date(m.time).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+    const txt=document.createElement("span");txt.className="txt";txt.textContent=m.text;
+    const add=document.createElement("button");add.type="button";add.className="take";add.textContent="+ Zur Liste";
+    add.onclick=()=>{
+      const form=document.createElement("form"),field=document.createElement("input"),ok=document.createElement("button");
+      form.className="takeForm";field.value=m.text;field.setAttribute("aria-label","Neuer Artikel");ok.textContent="Dazu";ok.className="go";
+      const pick=document.createElement("select"),found={lists:[]};
+      dispatchEvent(new CustomEvent("chat-lists",{detail:found}));
+      pick.setAttribute("aria-label","Liste auswählen");
+      for(const [id,listName] of found.lists){const o=new Option(listName,id);o.className="txt";pick.add(o)}
+      pick.add(new Option("+ Neue Liste",""));
+      pick.value=found.lists.some(l=>l[0]===found.current)?found.current:pick.options[0].value;
+      form.append(field,pick,ok);
+      form.onsubmit=ev=>{
+        ev.preventDefault();
+        const names=field.value.split(/[,;\n]|\s+und\s+/i).map(t=>t.trim()).filter(Boolean);
+        if(!names.length)return;
+        const detail={names,list:pick.value};dispatchEvent(new CustomEvent("chat-add",{detail}));
+        if(!detail.done)return;
+        const info=document.createElement("small"),mark=document.createElement("span");
+        mark.textContent="✓ ";info.append(mark,document.createTextNode(names.join(", ")+" → "+detail.done));
+        form.replaceWith(info);
+      };
+      add.replaceWith(form);field.focus();
+    };
+    bubble.append(who,txt,add);
+    row.append(face,bubble);}return row;
+  }));
+  list.scrollTop=list.scrollHeight;
+}
+btn.onclick=()=>{
+  const open=box.classList.toggle("open");
+  btn.setAttribute("aria-expanded",open);btn.textContent=open?"✕":"💬";
+  if(open){render();count(0)}else{input.blur();count(unread)}
+};
+/* Tipp ins Leere schließt den Chat */
+addEventListener("click",e=>{const path=e.composedPath();if(box.classList.contains("open")&&!path.includes(box)&&!path.includes(btn))btn.onclick()});
+box.querySelector("#chatForm").onsubmit=e=>{
+  e.preventDefault();
+  const text=input.value.trim();if(!text)return;
+  const out={text};dispatchEvent(new CustomEvent("chat-out",{detail:out}));
+  if(out.handled){input.value="";input.focus();return}
+  msgs=[...msgs,{text,time:Date.now()}].slice(-200);
+  try{localStorage.setItem(KEY,JSON.stringify(msgs))}catch(err){}
+  input.value="";render();input.focus();
+};
+/* Tastatur darf das Fenster nicht verdecken */
+const vv=window.visualViewport;
+if(vv)vv.addEventListener("resize",()=>{const k=innerHeight-vv.height-vv.offsetTop;box.style.bottom=k>100?k+8+"px":"";box.style.height=k>100?vv.height-24+"px":""});
+})();
+</script>
+<script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+<script src="chat-online.js"></script>
 </body>
 </html>
