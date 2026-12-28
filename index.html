@@ -1792,6 +1792,19 @@ const watch=new MutationObserver(update);
 for(const s of ["#chat","#call","#fbPanel","#chatBtn"]){const el=q(s);if(el)watch.observe(el,{attributes:true,childList:true,subtree:s==="#chatBtn",characterData:true,attributeFilter:s==="#chatBtn"?["hidden"]:["class","hidden"]})}
 update();
 })();</script>
+<script>(()=>{
+/* Fenster über die Handy-Tastatur schieben */
+const vv=window.visualViewport;if(!vv)return;
+function lift(){
+ const k=innerHeight-vv.height-vv.offsetTop,up=vv.scale<1.05&&innerHeight-vv.height>100;
+ for(const s of ["#fbPanel","#call"]){
+  const el=document.querySelector(s);if(!el)continue;
+  el.style.bottom=up?Math.max(k,0)+8+"px":"";
+  el.style.maxHeight=up?vv.height-16+"px":"";
+ }
+}
+vv.addEventListener("resize",lift);vv.addEventListener("scroll",lift);
+})();</script>
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 <script src="chat-online.js"></script>
 <script>
