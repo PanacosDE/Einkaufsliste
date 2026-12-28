@@ -1096,7 +1096,7 @@ Object.entries({
 "Anrufen":["Call","Bellen","Ara","Appeler","Zadzwoń","Ring","Ring","電話"],
 "Aus Kontakten wählen":["Choose from contacts","Kies uit contacten","Rehberden seç","Choisir dans les contacts","Wybierz z kontaktów","Välj från kontakter","Velg fra kontakter","連絡先から選ぶ"],
 "Telefonnummer":["Phone number","Telefoonnummer","Telefon numarası","Numéro de téléphone","Numer telefonu","Telefonnummer","Telefonnummer","電話番号"],
-"Ecken":["Corners","Hoeken","Köşeler","Coins","Rogi","Hörn","Hjørner","角"],"Waagerecht":["Horizontal","Horizontaal","Yatay","Horizontal","Poziomo","Vågrätt","Vannrett","左右"],"Senkrecht":["Vertical","Verticaal","Dikey","Vertical","Pionowo","Lodrätt","Loddrett","上下"],"Vergrößern":["Zoom","Zoom","Yakınlaştır","Zoom","Powiększenie","Zooma","Zoom","拡大"],"Prospekte":["Flyers","Folders","Broşürler","Prospectus","Gazetki","Reklamblad","Kundeaviser","チラシ"],"Prospekt öffnen":["Open flyer","Folder openen","Broşürü aç","Ouvrir le prospectus","Otwórz gazetkę","Öppna reklambladet","Åpne kundeavisen","チラシを開く"],"Ecken zurücksetzen":["Reset corners","Hoeken herstellen","Köşeleri sıfırla","Réinitialiser les coins","Przywróć rogi","Återställ hörn","Tilbakestill hjørner","角をリセット"],"Die Rezeptsammlung wird noch erweitert.":["The recipe collection will be expanded.","De receptenverzameling wordt nog uitgebreid.","Tarif koleksiyonu genişletilecek.","La collection de recettes va s’agrandir.","Zbiór przepisów będzie rozszerzany.","Receptsamlingen kommer att utökas.","Oppskriftssamlingen blir utvidet.","レシピは今後追加されます。"],
+"Ecken":["Corners","Hoeken","Köşeler","Coins","Rogi","Hörn","Hjørner","角"],"Waagerecht":["Horizontal","Horizontaal","Yatay","Horizontal","Poziomo","Vågrätt","Vannrett","左右"],"Senkrecht":["Vertical","Verticaal","Dikey","Vertical","Pionowo","Lodrätt","Loddrett","上下"],"Vergrößern":["Zoom","Zoom","Yakınlaştır","Zoom","Powiększenie","Zooma","Zoom","拡大"],"Prospekte":["Flyers","Folders","Broşürler","Prospectus","Gazetki","Reklamblad","Kundeaviser","チラシ"],"Prospekt öffnen":["Open flyer","Folder openen","Broşürü aç","Ouvrir le prospectus","Otwórz gazetkę","Öppna reklambladet","Åpne kundeavisen","チラシを開く"],"Ecken zurücksetzen":["Reset corners","Hoeken herstellen","Köşeleri sıfırla","Réinitialiser les coins","Przywróć rogi","Återställ hörn","Tilbakestill hjørner","角をリセット"],"Willkommen!":["Welcome!","Welkom!","Hoş geldin!","Bienvenue !","Witaj!","Välkommen!","Velkommen!","ようこそ！"],"Wähle ein Bild und deinen Namen.":["Choose a picture and your name.","Kies een foto en je naam.","Bir resim seç ve adını yaz.","Choisis une photo et ton nom.","Wybierz zdjęcie i wpisz imię.","Välj en bild och ditt namn.","Velg et bilde og navnet ditt.","写真と名前を選んでください。"],"Los geht's":["Let's go","Aan de slag","Başlayalım","C'est parti","Zaczynamy","Nu kör vi","Kom i gang","始める"],"Bitte gib deinen Namen ein.":["Please enter your name.","Vul je naam in.","Lütfen adını yaz.","Saisis ton nom.","Wpisz swoje imię.","Skriv ditt namn.","Skriv inn navnet ditt.","名前を入力してください。"],"Die Rezeptsammlung wird noch erweitert.":["The recipe collection will be expanded.","De receptenverzameling wordt nog uitgebreid.","Tarif koleksiyonu genişletilecek.","La collection de recettes va s’agrandir.","Zbiór przepisów będzie rozszerzany.","Receptsamlingen kommer att utökas.","Oppskriftssamlingen blir utvidet.","レシピは今後追加されます。"],
 "Wieder als Liste":["Use as list again","Opnieuw als lijst","Tekrar liste yap","Refaire une liste","Utwórz listę ponownie","Gör till lista igen","Lag liste igjen","もう一度リストにする"],
 "Dieses Bild konnte nicht gelesen werden.":["This image could not be read.","Afbeelding niet leesbaar.","Resim okunamadı.","Image illisible.","Nie można odczytać obrazu.","Bilden kunde inte läsas.","Bildet kunne ikke leses.","画像を読み込めません。"]
 }).forEach(([k,v])=>["en","nl","tr","fr","pl","sv","no","ja"].forEach((c,n)=>DICT[c][k]=v[n]));
@@ -1578,6 +1578,36 @@ function pick(name){
 }
 $("shops").append(...SHOPS.map(([name])=>{const b=document.createElement("button");b.type="button";b.textContent=name;b.onclick=()=>pick(name);return b}));
 pick(current);
+})();</script>
+<style>
+#welcome{position:fixed;inset:0;z-index:100;display:flex;overflow-y:auto;padding:24px;background:var(--bg);color:var(--ink)}
+#welcome>div{margin:auto;width:100%;max-width:340px;display:flex;flex-direction:column;gap:14px;text-align:center}
+#welcome h2,#welcome p{margin:0}
+#welcome p{color:var(--mute)}
+#welcome #profile{margin:0}
+#welcome #myName{width:100%}
+#welcomeGo{min-height:52px;background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
+#welcome #welcomeErr{color:var(--no)}
+</style>
+<script>(()=>{
+const KEY="einkaufszettel-v1-profile";
+let p={};try{p=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+if((p.name||"").trim())return;
+const panel=document.getElementById("profile");if(!panel)return;
+const home=panel.previousElementSibling,box=document.createElement("div");box.id="welcome";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");
+box.innerHTML='<div><h2>Willkommen!</h2><p>Wähle ein Bild und deinen Namen.</p><p id="welcomeErr" role="status" hidden>Bitte gib deinen Namen ein.</p><button type="button" id="welcomeGo">Los geht\'s</button></div>';
+const inner=box.firstElementChild,err=box.querySelector("#welcomeErr"),go=box.querySelector("#welcomeGo");
+inner.insertBefore(panel,err);panel.hidden=false;
+const behind=[...document.body.children].filter(el=>el.tagName!=="SCRIPT"&&el.tagName!=="STYLE");
+behind.forEach(el=>el.inert=true);
+box.addEventListener("click",e=>e.stopPropagation());
+document.body.append(box);
+const name=panel.querySelector("#myName");
+const done=()=>{
+ if(!name.value.trim()){err.hidden=false;name.focus();return}
+ name.blur();panel.hidden=true;home.after(panel);behind.forEach(el=>el.inert=false);box.remove();
+};
+go.onclick=done;name.addEventListener("input",()=>{err.hidden=true});name.addEventListener("keydown",e=>{if(e.key==="Enter"&&box.isConnected)done()});
 })();</script>
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 <script src="chat-online.js"></script>
