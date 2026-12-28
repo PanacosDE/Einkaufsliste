@@ -55,7 +55,7 @@ async function sendProfile(){
   profileSent=s;
 }
 function show(fresh){
-  const msgs=raw.map(m=>{const p=members[m.uid]||{};return {text:String(m.text),time:m.time,from:{name:String(p.name||"Gast"),img:safe(p.img)}}});
+  const msgs=raw.map(m=>{const p=members[m.uid]||{};return {text:String(m.text),time:m.time,mine:m.uid===me,from:{name:String(p.name||"Gast"),img:safe(p.img)}}});
   dispatchEvent(new CustomEvent("chat-set",{detail:{msgs,fresh}}));
 }
 async function notify(text,name){
