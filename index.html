@@ -9,7 +9,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Eine Einkaufslisten-App auf Deutsch für das Handy. Man legt mehrere Listen an, schreibt zu jedem Artikel eine Notiz und markiert ihn mit Haken (hab ich) oder Kreuz (hab ich nicht). Ein zweiter Tab ist ein Taschenrechner, ein dritter sammelt freie Notizen, ein vierter sucht Rezepte im Internet.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>html,body{touch-action:pan-x pan-y}</style>
+<script>for(const t of ["gesturestart","gesturechange"])document.addEventListener(t,e=>e.preventDefault(),{passive:false});document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false})</script>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fff;--paper:#fff;--ink:#1a1a1a;--mute:#666;--line:#d9d9d9;--yes:#1f7a45;--no:#b8382f;--on:#fff;color-scheme:light}
