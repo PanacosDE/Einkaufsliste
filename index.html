@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Meine Einkaufszettel</title>
+<meta name="apple-mobile-web-app-title" content="Einkauf">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="claude:search" content="Eine Einkaufslisten-App auf Deutsch für das Handy. Man legt mehrere Listen an, schreibt zu jedem Artikel eine Notiz und markiert ihn mit Haken (hab ich) oder Kreuz (hab ich nicht). Ein zweiter Tab ist ein Taschenrechner, ein dritter sammelt freie Notizen, ein vierter sucht Rezepte im Internet.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--paper:#fff;--ink:#1a1a1a;--mute:#666;--line:#d9d9d9;--yes:#1f7a45;--no:#b8382f;--on:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121212;--paper:#1e1e1e;--ink:#ececec;--mute:#a3a3a3;--line:#383838;--yes:#56c483;--no:#f07c72;--on:#121212;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121212;--paper:#1e1e1e;--ink:#ececec;--mute:#a3a3a3;--line:#383838;--yes:#56c483;--no:#f07c72;--on:#121212;color-scheme:dark}
+:root[data-app="light"]{--bg:#fff;--paper:#fff;--ink:#1a1a1a;--mute:#666;--line:#d9d9d9;--yes:#1f7a45;--no:#b8382f;--on:#fff;color-scheme:light}
+:root[data-app="dark"]{--bg:#121212;--paper:#1e1e1e;--ink:#ececec;--mute:#a3a3a3;--line:#383838;--yes:#56c483;--no:#f07c72;--on:#121212;color-scheme:dark}
+:root{--accent:var(--ink);--on-accent:var(--bg)}
+:root[data-color]{--on-accent:#fff;--mute:color-mix(in srgb,var(--ink) 75%,var(--bg))}
+:root[data-color] body{background:color-mix(in srgb,var(--accent) 22%,var(--bg))}
+:root[data-color] :is(#sheet,#menu){background:color-mix(in srgb,var(--accent) 10%,var(--paper))}
+:root[data-color="blau"]{--accent:#1d4ed8}
+:root[data-color="lila"]{--accent:#7c3aed}
+:root[data-color="orange"]{--accent:#c2410c}
+:root[data-color="pink"]{--accent:#be185d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Atkinson Hyperlegible",system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:14px}
+h1,h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0;line-height:1.15;overflow-wrap:anywhere}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--paper);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px}
+button:disabled,input:disabled{opacity:.5;cursor:default}
+input{background:transparent;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;width:100%;min-width:0;font-size:16px}
+:focus-visible{outline:3px solid var(--yes);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+h1{font-size:28px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#theme{flex:none;border-radius:22px;font-size:15px}
+#status{color:var(--mute);font-size:14px;margin:0}
+#tabs{display:flex;gap:8px;overflow-x:auto;padding:3px}
+#tabs button{white-space:nowrap;flex:none;border-radius:22px}
+#tabs button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+#menu{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0;display:flex;flex-direction:column;gap:8px}
+.modes{display:flex;gap:8px}
+.modes button{flex:1;padding:0 6px}
+.modes button[aria-pressed="true"]{background:#6b7280;color:#fff;border-color:#6b7280;font-weight:700}
+#tabs button[data-p="done"]{background:#15803d;border-color:#15803d;color:#fff}
+#tabs button[data-p="wip"]{background:#c2650a;border-color:#c2650a;color:#fff}
+#tabs button[data-p][aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink);font-weight:700}
+button{transition:transform .12s ease-out,background-color .2s,color .2s,border-color .2s}
+button:active:not(:disabled){transform:scale(.95)}
+body,#sheet,#menu{transition:background-color .3s,color .3s}
+#menu:not([hidden]),.rename:not([hidden]){animation:drop-in .2s ease-out}
+@keyframes drop-in{from{opacity:0;transform:translateY(-6px)}}
+#colors{flex-wrap:wrap;display:flex;align-items:center;gap:6px}
+#colors span{color:var(--mute);font-size:14px;margin-right:4px}
+#colors button{width:44px;padding:0;border:0;background:transparent;display:grid;place-items:center}
+#colors button::before{content:"";width:28px;height:28px;border-radius:50%;background:var(--c)}
+#colors button[aria-pressed="true"]::before{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.row{display:flex;gap:8px}
+.row>input{flex:1}
+.go{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700;flex:none}
+</style>
+<style>
+.apps{display:flex;gap:4px;border:1px solid var(--line);border-radius:14px;padding:4px}
+.apps button{flex:1;border:0;background:transparent}
+.apps button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:700}
+.view{display:flex;flex-direction:column;gap:14px}
+#view-calc:not([hidden]){animation:drop-in .2s ease-out}
+#screen{text-align:right;border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#expr{min-height:22px;color:var(--mute)}
+#result{font-size:40px;font-weight:700;line-height:1.2}
+#keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;touch-action:manipulation}
+#keys button{min-height:64px;font-size:26px;padding:0}
+#keys .op{font-weight:700}
+#keys .eq{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+#keys .wide{grid-column:span 2}
+#view-notes .memo{position:relative;overflow:hidden;flex:none;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+.memo .front{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;padding:12px}
+.memo.open .acts,.memo.moving .acts{visibility:visible}
+.memo input{font-weight:700}
+.memo textarea{font:inherit;font-size:16px;color:inherit;background:transparent;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:110px;resize:vertical}
+.memo textarea{grid-column:1/-1}
+.memo .fold{width:44px;padding:0;border:0;background:transparent;font-size:20px}
+.memo.shut textarea,.memo.shut .tolist{display:none}
+.memo textarea{field-sizing:content;max-height:60vh}
+.memo .tolist{grid-column:1/-1;background:var(--accent);color:var(--on-accent);border:0}
+.memo:not(.shut) textarea{animation:drop-in .2s ease-out}
+#addNote{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
+#memos{display:flex;flex-direction:column;gap:14px}
+#noMemo{color:var(--mute);margin:0}
+</style>
+<nav class="apps" aria-label="Bereich"><button type="button" data-v="list" aria-pressed="true">Einkaufszettel</button><button type="button" data-v="calc" aria-pressed="false">Rechner</button><button type="button" data-v="notes" aria-pressed="false">Notizen</button><button type="button" data-v="recipes" aria-pressed="false">Rezepte</button><button type="button" data-v="bought" aria-pressed="false">Gekauft</button></nav>
+<header><div class="head"><h1 id="heading">Einkaufszettel</h1><button type="button" id="lang" aria-label="Sprache wechseln"></button><button type="button" id="theme" aria-expanded="false" aria-controls="menu" aria-label="Hellmodus">☀️</button></div>
+<div id="menu" hidden><div class="modes"><button type="button" data-m="light" aria-label="Hellmodus">☀️</button><button type="button" data-m="dark" aria-label="Dunkelmodus">🌙</button></div>
+<div id="colors" role="group" aria-label="Farbe wählen"><span>Farbe</span><button type="button" data-c="blau" style="--c:#1d4ed8" aria-label="Blau" aria-pressed="false"></button><button type="button" data-c="lila" style="--c:#7c3aed" aria-label="Lila" aria-pressed="false"></button><button type="button" data-c="orange" style="--c:#c2410c" aria-label="Orange" aria-pressed="false"></button><button type="button" data-c="pink" style="--c:#be185d" aria-label="Pink" aria-pressed="false"></button><label class="own"><input type="color" id="ownColor" value="#10a37f" aria-label="Eigene Farbe"></label></div>
+<button type="button" id="noColor">Farbe entfernen</button>
+<div id="bg"><label class="pickbg"><span>Hintergrundbild wählen</span><input type="file" id="bgFile" accept="image/*"></label>
+<div id="bgTools" hidden><label><span>Helligkeit</span><input type="range" id="bgLight" min="30" max="150" value="100"></label><label><span>Unschärfe</span><input type="range" id="bgBlur" min="0" max="20" value="0"></label><label><span>Durchsichtigkeit</span><input type="range" id="bgSee" min="0" max="90" value="25"></label><button type="button" id="bgOff">Bild entfernen</button></div>
+<p id="bgNote" role="status" hidden></p></div></div><p id="status" role="status">Listen werden geladen …</p></header>
+<div class="view" id="view-list">
+<nav id="tabs" aria-label="Meine Listen"></nav>
+<form class="row" id="newForm"><input id="newName" placeholder="Name der neuen Liste" aria-label="Name der neuen Liste" maxlength="40" disabled><button id="newBtn" disabled>Neue Liste</button></form>
+<style>
+#sheet{background:var(--paper);border:1px solid var(--line);border-radius:6px 6px 18px 18px;border-top:6px solid var(--accent);padding:16px;display:flex;flex-direction:column;gap:12px}
+h2{font-size:22px}
+#count{margin:2px 0 0;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+ul{list-style:none;margin:0;padding:0}
+ul,li,.front{background:inherit}
+li{position:relative;overflow:hidden;border-top:1px dashed var(--line)}
+.front{position:relative;z-index:1;display:flex;gap:10px;align-items:flex-start;padding:12px 0;touch-action:pan-y;transition:transform .18s ease-out}
+.front.drag{transition:none;user-select:none}
+.acts{position:absolute;top:0;bottom:0;right:0;width:168px;display:flex;visibility:hidden}
+li.open .acts,li.moving .acts{visibility:visible}
+.acts button{flex:1;border:0;border-radius:0;padding:0;font-size:14px;font-weight:700;color:#fff}
+.acts .edit{background:#4b5563}.acts .del{background:#b8382f}
+.more{border:0;background:transparent;color:var(--mute);width:28px;padding:0;flex:none;font-size:20px}
+.rename{font-weight:700;min-height:36px;padding:0 8px}
+#bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:10px}
+#fill{height:100%;width:0;background:var(--accent);transition:width .25s}
+#body{display:flex;flex-direction:column;gap:12px;background:inherit}
+#fold{flex:none;font-size:15px}
+#hint{margin:0;color:var(--mute);font-size:13px}
+.text{flex:1;min-width:0}
+.name{display:block;font-weight:700;overflow-wrap:anywhere;padding-top:2px}
+li[data-s="yes"] .name{text-decoration:line-through;color:var(--mute)}
+li[data-s="no"] .name{color:var(--no)}
+.note{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0;min-height:32px;color:var(--mute)}
+.box{display:flex;border:2px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
+.box button{border:0;border-radius:0;width:44px;padding:0;font-size:22px;font-weight:700;background:transparent}
+.box button+button{border-left:2px solid var(--line)}
+.box .y{color:var(--yes)}.box .n{color:var(--no)}
+.box .y[aria-pressed="true"]{background:var(--yes);color:var(--on)}
+.box .n[aria-pressed="true"]{background:var(--no);color:var(--on)}
+#empty{color:var(--mute);margin:0}
+#drop{border-color:#b8382f;background:#b8382f;color:#fff;font-weight:700}
+#drop.sure{border-color:#8f241d;background:#8f241d}
+</style>
+<section id="sheet" hidden>
+<div><div class="head"><h2 id="title"></h2><button type="button" id="fold" aria-controls="body"></button></div><div id="bar" role="progressbar" aria-label="Abgehakte Artikel" aria-valuemin="0"><div id="fill"></div></div><p id="count"></p></div>
+<div id="body">
+<form class="row" id="addForm"><input id="addName" placeholder="Artikel, z. B. Milch" aria-label="Neuer Artikel" maxlength="80" enterkeyhint="done"><button class="go">Dazu</button></form>
+<button type="button" id="reset" hidden>↺ Alle Haken und Kreuze zurücksetzen</button>
+<ul id="items"></ul>
+<p id="hint">Artikel nach links wischen, um ihn zu bearbeiten oder zu löschen.</p>
+</div>
+<button id="drop" type="button">🗑 Diese Liste löschen</button>
+</section>
+<p id="empty" hidden>Noch keine Liste. Gib oben einen Namen ein, z. B. „Wocheneinkauf“, und tippe auf „Neue Liste“.</p>
+</div>
+<div class="view" id="view-bought" hidden>
+<p id="noBought">Noch nichts gekauft. Komplett abgehakte Listen erscheinen hier.</p>
+<div id="boughtItems"></div>
+</div>
+<div class="view" id="view-calc" hidden>
+<div id="screen" aria-live="polite"><div id="expr"></div><div id="result">0</div></div>
+<div id="keys">
+<button type="button" data-k="C" aria-label="Alles löschen">C</button><button type="button" data-k="back" aria-label="Letztes Zeichen löschen">⌫</button><button type="button" data-k="sign" aria-label="Vorzeichen wechseln">±</button><button type="button" class="op" data-k="÷">÷</button>
+<button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" class="op" data-k="×">×</button>
+<button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" class="op" data-k="−">−</button>
+<button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" class="op" data-k="+">+</button>
+<button type="button" class="wide" data-k="0">0</button><button type="button" data-k=",">,</button><button type="button" class="eq" data-k="=">=</button>
+</div>
+</div>
+<div class="view" id="view-notes" hidden>
+<button type="button" id="addNote" disabled>+ Neue Notiz</button>
+<p id="noMemo" hidden>Noch keine Notiz. Tippe auf „+ Neue Notiz“.</p>
+<div id="memos"></div>
+</div>
+<div class="view" id="view-recipes" hidden>
+<form class="row" id="findForm"><input id="find" type="search" placeholder="z. B. Kuchen" aria-label="Rezept suchen" maxlength="80" enterkeyhint="search"><button class="go" id="findBtn">Suchen</button></form>
+<p id="rstate" role="status" hidden></p>
+<div id="web"></div>
+<p id="noRecipe" hidden>Dazu ist kein Rezept in der Sammlung. Versuch z. B. „Kuchen“, „Suppe“ oder eine Zutat.</p>
+<div id="recipes" hidden></div>
+</div>
+</main>
+<style id="design">
+body{--card:color-mix(in srgb,var(--ink) 6%,var(--bg))}
+:root[data-color] body{--card:var(--paper)}
+main{gap:18px}
+h1{font-size:36px;letter-spacing:-.02em}
+.apps{border:0;border-radius:999px;background:var(--card);padding:4px}
+.apps button{border-radius:999px;font-size:15px;padding:0 4px}
+button{border-radius:999px}
+#theme,#fold,#tabs button{border:0;background:var(--card)}
+#tabs button[aria-pressed="true"]{background:var(--accent)}
+#tabs button[data-p="done"]{background:#15803d}
+#tabs button[data-p="wip"]{background:#c2650a}
+.row>input,#addName{border:0;border-radius:999px;background:var(--card);padding:0 18px}
+#sheet,:root[data-color] #sheet{border:0;border-radius:0;background:transparent;padding:0;gap:14px}
+h2{font-size:26px}
+#bar{height:14px;border-radius:999px}
+#fill{border-radius:999px}
+#items li{border:0;border-radius:20px;margin-bottom:10px;background:var(--card)}
+#items .front{padding:14px 10px 14px 14px}
+.box{border:0;border-radius:0;overflow:visible;gap:6px}
+.box button,.box button+button{width:42px;min-height:42px;border-radius:50%;border:2px solid var(--line)}
+#view-notes .memo{border:0;border-radius:20px;background:var(--card)}
+.memo textarea{border:0;padding:4px 0}
+.memo input{border:0;padding:0}
+#screen{border:0;background:transparent;padding:14px 4px}
+#result{font-size:56px}
+#keys button{border:0;border-radius:999px;background:var(--card)}
+#keys .op{background:color-mix(in srgb,var(--ink) 16%,var(--bg))}
+#keys .eq{background:var(--accent)}
+#reset,.modes button{border-radius:999px}
+#menu{border-radius:22px}
+.apps button{flex:1 1 auto;font-size:14px;padding:0 2px}
+h1{font-size:28px;margin-right:auto;min-width:0}
+#lang{flex:none;width:48px;padding:0;border:0;background:var(--card);display:grid;place-items:center}
+#lang svg{width:28px;height:19px;border-radius:4px}
+main>header{order:-2}
+main>.apps{order:-1}
+header .head{flex-wrap:wrap;justify-content:flex-end;gap:8px}
+header h1{order:1;flex-basis:100%}
+#theme{width:48px;padding:0;font-size:22px}
+.modes button{font-size:22px}
+#langs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0;padding:8px;border-radius:20px;background:var(--card)}
+#langs button{border:2px solid transparent;background:transparent;padding:0;display:grid;place-items:center}
+#langs button[aria-pressed="true"]{border-color:var(--ink)}
+#langs svg{width:36px;height:24px;border-radius:4px;box-shadow:0 0 0 1px var(--line)}
+#find{border:0;border-radius:999px;background:var(--card);padding:0 18px}
+.apps{overflow-x:auto}
+.apps button{font-size:12.5px}
+#noBought{color:var(--mute);margin:0}
+#boughtItems{display:flex;flex-direction:column;gap:10px}
+#boughtItems details{border-radius:20px;background:var(--card);padding:0 16px}
+#boughtItems summary{cursor:pointer;padding:12px 0;overflow-wrap:anywhere}
+#boughtItems small{display:block;color:var(--mute)}
+#boughtItems ul{list-style:disc;padding-left:22px;margin:0 0 12px;background:transparent}
+#boughtItems li{border:0;overflow:visible}
+#boughtItems button{width:100%;margin-bottom:10px}
+#boughtItems .gone{background:#b8382f;border-color:#b8382f;color:#fff}
+#noRecipe,#rstate{color:var(--mute);margin:0}
+:is(#recipes,#web){display:flex;flex-direction:column;gap:10px}
+:is(#recipes,#web) details{border-radius:20px;background:var(--card);padding:0 16px}
+:is(#recipes,#web) summary{cursor:pointer;padding:14px 0;font-weight:700}
+:is(#recipes,#web) summary small{display:block;font-weight:400;color:var(--mute)}
+:is(#recipes,#web) :is(ul,ol){list-style:revert;padding-left:22px;margin:0 0 12px;background:transparent}
+:is(#recipes,#web) li{margin-bottom:4px;border:0;overflow:visible}
+:is(#recipes,#web) details>button{background:var(--accent);color:var(--on-accent);border:0;margin:0 0 16px;width:100%}
+#web a{display:block;margin:0 0 14px;color:inherit;overflow-wrap:anywhere}
+.recipe{position:relative;overflow:hidden;flex:none;border-radius:20px;background:var(--card)}
+.recipe .front{padding:0;gap:0;align-items:flex-start}
+.recipe.open .acts,.recipe.moving .acts{visibility:visible}
+#web .recipe details{flex:1;min-width:0;background:transparent;border-radius:0;padding:0 0 0 16px}
+#web .content{padding-right:8px}
+.content input,.content textarea{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;margin-bottom:10px}
+.content textarea{min-height:140px;resize:vertical}
+.content label{display:block;color:var(--mute);font-size:14px}
+.content button{width:100%;margin-bottom:12px}
+.content .main{background:var(--accent);color:var(--on-accent);border:0}
+.recipe .more{margin-top:6px}
+</style>
+<script>
+(async()=>{
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const KEY="einkaufszettel-v1";
+let lists={},current=null,col=null,sureTimer=0;
+const pending={},timers={},chains={},rows=new Map();
+try{current=localStorage.getItem(KEY+"-current")}catch(e){}
+
+const root=document.documentElement;
+const isDark=()=>{const t=root.dataset.app||root.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
+const modes=[...document.querySelectorAll(".modes button")];
+const label=()=>{const m=isDark()?"dark":"light";$("theme").textContent=m==="dark"?"🌙":"☀️";$("theme").setAttribute("aria-label",m==="dark"?"Dunkelmodus":"Hellmodus");modes.forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m))};
+try{const t=localStorage.getItem(KEY+"-theme");if(t)root.dataset.app=t}catch(e){}
+const openMenu=o=>{$("menu").hidden=!o;$("theme").setAttribute("aria-expanded",o)};
+$("theme").onclick=()=>openMenu($("menu").hidden);
+modes.forEach(b=>b.onclick=()=>{root.dataset.app=b.dataset.m;try{localStorage.setItem(KEY+"-theme",b.dataset.m)}catch(e){}label()});
+addEventListener("click",e=>{if(!e.target.closest("#menu,#theme"))openMenu(false)});
+addEventListener("keydown",e=>{if(e.key==="Escape")openMenu(false)});
+new MutationObserver(label).observe(root,{attributes:true,attributeFilter:["data-theme"]});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",label);
+label();
+
+const swatches=[...document.querySelectorAll("#colors button")];
+function paint(c){
+  const own=/^#[0-9a-f]{6}$/i.test(c);
+  if(c)root.dataset.color=own?"eigene":c;else delete root.dataset.color;
+  swatches.forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===c));
+  $("ownColor").parentElement.classList.toggle("on",own);
+  if(own){
+    const [r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+    $("ownColor").value=c;
+    root.style.setProperty("--accent",c);
+    root.style.setProperty("--on-accent",.299*r+.587*g+.114*b>150?"#111":"#fff");
+  }else{root.style.removeProperty("--accent");root.style.removeProperty("--on-accent")}
+}
+$("noColor").onclick=()=>{paint("");try{localStorage.removeItem(KEY+"-color")}catch(e){}};
+$("ownColor").oninput=()=>{const c=$("ownColor").value;paint(c);try{localStorage.setItem(KEY+"-color",c)}catch(e){}};
+try{paint(localStorage.getItem(KEY+"-color")||"")}catch(e){}
+swatches.forEach(b=>b.onclick=()=>{const c=b.dataset.c;paint(c);try{localStorage.setItem(KEY+"-color",c)}catch(e){}});
+
+let folded=new Set();
+try{folded=new Set(JSON.parse(localStorage.getItem(KEY+"-folded"))||[])}catch(e){}
+
+const say=t=>$("status").textContent=t;
+
+const appTabs=[...document.querySelectorAll(".apps button")];
+function show(v){
+  $("view-list").hidden=v!=="list";$("view-calc").hidden=v!=="calc";$("view-notes").hidden=v!=="notes";$("view-recipes").hidden=v!=="recipes";$("view-bought").hidden=v!=="bought";$("status").hidden=v==="calc"||v==="recipes"||v==="bought";
+  $("heading").textContent={calc:"Rechner",notes:"Notizen",recipes:"Rezepte",bought:"Gekauft"}[v]||"Einkaufszettel";
+  appTabs.forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
+  try{localStorage.setItem(KEY+"-view",v)}catch(e){}
+}
+appTabs.forEach(b=>b.onclick=()=>show(b.dataset.v));
+try{const v=localStorage.getItem(KEY+"-view");if(v==="calc"||v==="notes"||v==="recipes"||v==="bought")show(v)}catch(e){}
+
+let notes={},ncol=null,shutNotes=new Set();
+try{shutNotes=new Set(JSON.parse(localStorage.getItem(KEY+"-notes-folded"))||[])}catch(e){}
+const npend={},ntimers={},nchains={},cards=new Map();
+function saveNote(id,delay){
+  if(!ncol){try{localStorage.setItem(KEY+"-notes",JSON.stringify(notes))}catch(e){$("status").textContent="Speichern auf diesem Gerät nicht möglich."}return}
+  if(!ntimers[id])npend[id]=(npend[id]||0)+1;
+  clearTimeout(ntimers[id]);
+  ntimers[id]=setTimeout(()=>{
+    delete ntimers[id];
+    nchains[id]=(nchains[id]||Promise.resolve()).then(async()=>{
+      try{
+        if(notes[id])await ncol.doc(id).set(notes[id]);else await ncol.doc(id).delete();
+        $("status").textContent="Gespeichert. Nur du siehst deine Listen und Notizen.";
+      }catch(e){$("status").textContent="Nicht gespeichert. Prüfe deine Verbindung und ändere den Eintrag noch einmal."}
+      npend[id]--;
+    });
+  },delay||0);
+}
+function makeCard(id){
+  const el=document.createElement("div");el.className="memo";
+  el.innerHTML='<div class="acts"><button type="button" class="edit">Bearbeiten</button><button type="button" class="del">Löschen</button></div><div class="front"><input placeholder="Titel" aria-label="Titel der Notiz" maxlength="60"><button type="button" class="more" aria-label="Bearbeiten oder löschen">⋮</button><button type="button" class="fold"></button><textarea placeholder="Schreib hier …" aria-label="Text der Notiz" maxlength="5000"></textarea><button type="button" class="tolist">Zur Einkaufsliste</button></div>';
+  el.querySelector(".tolist").onclick=()=>noteToList(id);
+  const title=el.querySelector("input"),text=el.querySelector("textarea");
+  title.oninput=()=>{if(notes[id]){notes[id].title=title.value;saveNote(id,600)}};
+  text.oninput=()=>{if(notes[id]){notes[id].text=text.value;saveNote(id,600)}};
+  swipeable(el);
+  el.querySelector(".del").onclick=()=>fadeOut(el).then(()=>{if(!notes[id])return;delete notes[id];saveNote(id);renderNotes()});
+  el.querySelector(".edit").onclick=()=>{
+    swipe(el,false);
+    if(el.classList.contains("shut"))fold.click();
+    text.focus();
+  };
+  const fold=el.querySelector(".fold");
+  const setFold=shut=>{
+    el.classList.toggle("shut",shut);
+    fold.textContent=shut?"▾":"▴";
+    fold.setAttribute("aria-label",shut?"Notiz ausklappen":"Notiz einklappen");
+    fold.setAttribute("aria-expanded",!shut);
+  };
+  setFold(shutNotes.has(id));
+  fold.onclick=()=>{
+    const shut=!el.classList.contains("shut");
+    shut?shutNotes.add(id):shutNotes.delete(id);
+    try{localStorage.setItem(KEY+"-notes-folded",JSON.stringify([...shutNotes]))}catch(e){}
+    setFold(shut);
+  };
+  return el;
+}
+function renderNotes(){
+  $("addNote").disabled=false;
+  const ids=Object.keys(notes).sort((a,b)=>notes[b].created-notes[a].created);
+  for(const [id,el] of cards)if(!notes[id]){el.remove();cards.delete(id)}
+  ids.forEach((id,n)=>{
+    let el=cards.get(id);if(!el){el=makeCard(id);cards.set(id,el)}
+    const title=el.querySelector("input"),text=el.querySelector("textarea");
+    if(document.activeElement!==title)title.value=notes[id].title;
+    if(document.activeElement!==text)text.value=notes[id].text;
+    const box=$("memos");if(box.children[n]!==el)box.insertBefore(el,box.children[n]||null);
+  });
+  $("noMemo").hidden=!!ids.length;
+}
+$("addNote").onclick=()=>{
+  const id=uid();notes[id]={title:"",text:"",created:Date.now()};
+  saveNote(id);renderNotes();
+  const el=cards.get(id);fadeIn(el);el.querySelector("input").focus();
+};
+
+let tokens=[],solved=false,shown="";
+const isNum=t=>t!==undefined&&!["+","−","×","÷"].includes(t);
+const de=t=>t.replace(".",",");
+function solve(list){
+  const a=list.slice();if(!isNum(a[a.length-1]))a.pop();
+  const sum=[Number(a[0]||0)];
+  for(let i=1;i<a.length;i+=2){
+    const n=Number(a[i+1]),op=a[i];
+    if(op==="×")sum[sum.length-1]*=n;
+    else if(op==="÷")sum[sum.length-1]/=n;
+    else sum.push(op==="−"?-n:n);
+  }
+  const r=sum.reduce((x,y)=>x+y,0);
+  return Number.isFinite(r)?String(Number(r.toPrecision(12))):null;
+}
+function press(k){
+  let last=tokens[tokens.length-1];
+  const set=v=>tokens[tokens.length-1]=v;
+  if(k==="="){
+    if(!tokens.length||solved)return;
+    const r=solve(tokens);
+    shown=tokens.map(de).join(" ")+" =";
+    tokens=r===null?[]:[r];solved=true;
+    $("expr").textContent=shown;$("result").textContent=r===null?"Nicht möglich":de(r);return;
+  }
+  if(k==="C")tokens=[];
+  else if(k==="back"){
+    if(solved)tokens=[];
+    else if(isNum(last)){const v=last.slice(0,-1);v&&v!=="-"?set(v):tokens.pop()}
+    else tokens.pop();
+  }else if(k==="sign"){
+    if(isNum(last))set(last.startsWith("-")?last.slice(1):"-"+last);
+  }else if(!isNum(k)){
+    if(!tokens.length)tokens.push("0",k);else if(isNum(last))tokens.push(k);else set(k);
+  }else{
+    if(solved){tokens=[];last=undefined}
+    const d=k===","?".":k;
+    if(!isNum(last))tokens.push(d==="."?"0.":d);
+    else if(last.length<15&&!(d==="."&&last.includes(".")))set(last==="0"&&d!=="."?d:last+d);
+  }
+  solved=false;
+  $("expr").textContent=tokens.length>1?tokens.map(de).join(" "):"";
+  last=tokens[tokens.length-1];
+  $("result").textContent=!tokens.length?"0":isNum(last)?de(last):de(solve(tokens)??"0");
+}
+document.querySelectorAll("#keys button").forEach(b=>b.onclick=()=>press(b.dataset.k));
+addEventListener("keydown",e=>{
+  if($("view-calc").hidden||e.ctrlKey||e.metaKey||e.altKey||(e.key==="Enter"&&e.target.closest("button")))return;
+  const k={"*":"×","/":"÷","-":"−",".":",","Enter":"=","Backspace":"back","Delete":"C"}[e.key]||e.key;
+  if(/^[0-9,+=×÷−]$|^(back|C)$/.test(k)){e.preventDefault();press(k)}
+});
+function ready(){$("newName").disabled=$("newBtn").disabled=false;render()}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(lists))}catch(e){say("Speichern auf diesem Gerät nicht möglich.")}}
+
+/* one write at a time per list */
+function save(id,delay){
+  if(!col){saveLocal();return}
+  if(!timers[id])pending[id]=(pending[id]||0)+1;
+  clearTimeout(timers[id]);
+  timers[id]=setTimeout(()=>{
+    delete timers[id];
+    chains[id]=(chains[id]||Promise.resolve()).then(async()=>{
+      try{
+        if(lists[id])await col.doc(id).set(lists[id]);else await col.doc(id).delete();
+        say("Gespeichert. Nur du siehst deine Listen.");
+      }catch(e){say("Nicht gespeichert. Prüfe deine Verbindung und ändere den Eintrag noch einmal.")}
+      pending[id]--;
+    });
+  },delay||0);
+}
+
+const still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+const anim=(el,frames,ms=220)=>still()?Promise.resolve():el.animate(frames,{duration:ms,easing:"ease-out"}).finished.catch(()=>{});
+const fadeIn=el=>anim(el,[{opacity:0,transform:"translateY(-8px)"},{opacity:1,transform:"none"}]);
+const fadeOut=el=>anim(el,[{opacity:1,transform:"none"},{opacity:0,transform:"translateX(-32px)"}],180);
+function select(id){current=id;try{localStorage.setItem(KEY+"-current",id)}catch(e){}render();fadeIn($("sheet"))}
+
+function makeRow(listId,itemId){
+  const li=document.createElement("li");
+  li.innerHTML='<div class="acts"><button type="button" class="edit">Bearbeiten</button><button type="button" class="del">Löschen</button></div><div class="front"><div class="box" role="group"><button type="button" class="y">✓</button><button type="button" class="n">✗</button></div><div class="text"><span class="name"></span><input class="rename" maxlength="80" aria-label="Artikelname" enterkeyhint="done" hidden><input class="note" placeholder="Notiz …" maxlength="200"></div><button type="button" class="more" aria-label="Bearbeiten oder löschen">⋮</button></div>';
+  const item=()=>lists[listId]?.items[itemId];
+  const mark=v=>{const i=item();if(!i)return;i.state=i.state===v?"":v;save(listId);render();checkDone(listId);anim(li.querySelector(v==="yes"?".y":".n"),[{transform:"scale(1)"},{transform:"scale(1.3)"},{transform:"scale(1)"}],250)};
+  li.querySelector(".y").onclick=()=>mark("yes");
+  li.querySelector(".n").onclick=()=>mark("no");
+  const note=li.querySelector(".note");
+  note.oninput=()=>{const i=item();if(i){i.note=note.value;save(listId,600)}};
+  li.querySelector(".del").onclick=()=>fadeOut(li).then(()=>{if(lists[listId]?.items[itemId]){delete lists[listId].items[itemId];save(listId);render()}});
+  swipeable(li);
+  const name=li.querySelector(".name"),rename=li.querySelector(".rename");
+  const finish=keep=>{
+    if(rename.hidden)return;
+    rename.hidden=true;name.hidden=false;
+    const i=item(),v=rename.value.trim();
+    if(keep&&i&&v&&v!==i.name){i.name=v;save(listId);render()}
+  };
+  li.querySelector(".edit").onclick=()=>{const i=item();if(!i)return;swipe(li,false);rename.value=i.name;name.hidden=true;rename.hidden=false;rename.focus()};
+  rename.onblur=()=>finish(true);
+  rename.onkeydown=e=>{if(e.key==="Enter")finish(true);if(e.key==="Escape")finish(false)};
+  return li;
+}
+
+function swipeable(li){
+  const front=li.querySelector(".front");
+  li.querySelector(".more").onclick=()=>swipe(li,!li.classList.contains("open"));
+  let start=null,dx=0,sideways=false;
+  front.addEventListener("pointerdown",e=>{
+    if(e.target.closest("button")||li.classList.contains("editing")||e.target===document.activeElement||e.button)return;
+    start={x:e.clientX,y:e.clientY,base:li.classList.contains("open")?-168:0};sideways=false;
+  });
+  front.addEventListener("pointermove",e=>{
+    if(!start)return;
+    const mx=e.clientX-start.x,my=e.clientY-start.y;
+    if(!sideways){
+      if(Math.abs(my)>10&&Math.abs(my)>Math.abs(mx)){start=null;return}
+      if(Math.abs(mx)<10)return;
+      sideways=true;front.setPointerCapture(e.pointerId);front.classList.add("drag");li.classList.add("moving");
+    }
+    dx=Math.max(-168,Math.min(0,start.base+mx));front.style.transform=`translateX(${dx}px)`;
+  });
+  const end=()=>{if(start&&sideways)swipe(li,dx<(start.base?-120:-50));start=null};
+  front.addEventListener("pointerup",end);
+  front.addEventListener("pointercancel",end);
+}
+
+function swipe(li,open){
+  if(open)for(const other of [...rows.values(),...cards.values(),...rcards.values()])if(other!==li)swipe(other,false);
+  const front=li.querySelector(".front");
+  front.classList.remove("drag");li.classList.remove("moving");
+  li.classList.toggle("open",open);
+  front.style.transform=open?"translateX(-168px)":"";
+}
+addEventListener("pointerdown",e=>{for(const li of [...rows.values(),...cards.values(),...rcards.values()])if(li.classList.contains("open")&&!li.contains(e.target))swipe(li,false)});
+
+function render(){
+  const ids=Object.keys(lists).sort((a,b)=>lists[b].created-lists[a].created);
+  if(!lists[current])current=ids[0]||null;
+  $("tabs").replaceChildren(...ids.map(id=>{
+    const b=document.createElement("button");b.type="button";b.textContent=lists[id].name;
+    b.setAttribute("aria-pressed",id===current);
+    const states=Object.values(lists[id].items).map(i=>i.state);
+    if(states.length&&states.every(s=>s==="yes")){b.dataset.p="done";b.setAttribute("aria-label",lists[id].name+", fertig")}
+    else if(states.some(s=>s)){b.dataset.p="wip";b.setAttribute("aria-label",lists[id].name+", in Bearbeitung")}b.onclick=()=>select(id);return b}));
+  $("empty").hidden=!!current;$("sheet").hidden=!current;
+  if(!current)return;
+  const list=lists[current],ul=$("items");
+  $("title").textContent=list.name;
+  const shut=folded.has(current);
+  $("body").hidden=shut;
+  $("fold").textContent=shut?"Ausklappen ▾":"Einklappen ▴";
+  $("fold").setAttribute("aria-expanded",!shut);
+  const down=e=>({yes:2,no:1})[e[1].state]||0;
+  const entries=Object.entries(list.items).sort((a,b)=>down(a)-down(b)||a[1].created-b[1].created);
+  const before=new Map([...rows.values()].filter(li=>li.isConnected).map(li=>[li,li.getBoundingClientRect().top]));
+  const keep=new Set(entries.map(([k])=>current+"/"+k));
+  for(const [key,li] of rows)if(!keep.has(key)){li.remove();rows.delete(key)}
+  entries.forEach(([k,i],n)=>{
+    const key=current+"/"+k;
+    let li=rows.get(key);if(!li){li=makeRow(current,k);rows.set(key,li)}
+    li.dataset.s=i.state;
+    li.querySelector(".name").textContent=i.name;
+    const note=li.querySelector(".note");
+    if(document.activeElement!==note)note.value=i.note;
+    note.setAttribute("aria-label","Notiz zu "+i.name);
+    li.querySelector(".box").setAttribute("aria-label",i.name);
+    const y=li.querySelector(".y"),no=li.querySelector(".n");
+    y.setAttribute("aria-pressed",i.state==="yes");y.setAttribute("aria-label","Hab ich: "+i.name);
+    no.setAttribute("aria-pressed",i.state==="no");no.setAttribute("aria-label","Hab ich nicht: "+i.name);
+    li.querySelector(".del").setAttribute("aria-label",i.name+" entfernen");
+    if(ul.children[n]!==li)ul.insertBefore(li,ul.children[n]||null);
+  });
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches)for(const [li,top] of before){
+    const d=top-li.getBoundingClientRect().top;
+    if(li.isConnected&&d)li.animate([{transform:`translateY(${d}px)`},{transform:"none"}],{duration:300,easing:"ease-out"});
+  }
+  $("reset").hidden=!entries.some(e=>e[1].state);
+  const c=s=>entries.filter(e=>e[1].state===s).length;
+  const done=c("yes"),total=entries.length;
+  $("count").textContent=total?`${done} von ${total} abgehakt`+(c("no")?` · ${c("no")} hab ich nicht`:""):"Noch keine Artikel auf dieser Liste.";
+  $("bar").hidden=$("hint").hidden=!total;
+  $("bar").setAttribute("aria-valuemax",total);$("bar").setAttribute("aria-valuenow",done);
+  $("fill").style.width=total?done/total*100+"%":"0";
+}
+
+$("fold").onclick=async()=>{
+  const id=current,shut=!folded.has(id);
+  if(shut)await anim($("body"),[{opacity:1,transform:"none"},{opacity:0,transform:"translateY(-8px)"}],160);
+  shut?folded.add(id):folded.delete(id);
+  try{localStorage.setItem(KEY+"-folded",JSON.stringify([...folded]))}catch(e){}
+  render();
+  if(!shut)fadeIn($("body"));
+};
+/* [Name, Art, Zeit, Portionen, Zutaten "Name|Menge", Schritte] */
+const RECIPES=[
+["Marmorkuchen","kuchen","80 Min.","1 Gugelhupf",["Butter|250 g","Zucker|200 g","Eier|4","Mehl|500 g","Backpulver|1 Päckchen","Milch|150 ml","Kakao|30 g"],["Ofen auf 180 °C Ober-/Unterhitze vorheizen, Form fetten.","Butter und Zucker cremig rühren, Eier einzeln dazugeben.","Mehl, Backpulver und Milch unterrühren.","Ein Drittel Teig mit Kakao und einem Schuss Milch mischen.","Hell und dunkel einfüllen, mit einer Gabel durchziehen, 55 bis 60 Minuten backen."]],
+["Apfelkuchen","kuchen","60 Min.","1 Springform 26 cm",["Äpfel|4","Butter|125 g","Zucker|125 g","Eier|3","Mehl|200 g","Backpulver|2 TL","Milch|3 EL"],["Ofen auf 180 °C vorheizen.","Äpfel schälen, vierteln und oben einritzen.","Butter, Zucker und Eier schaumig rühren, Mehl, Backpulver und Milch dazugeben.","Teig in die Form geben, Äpfel darauf verteilen, 40 bis 45 Minuten backen."]],
+["Zitronenkuchen","kuchen","75 Min.","1 Kastenform",["Butter|200 g","Zucker|200 g","Eier|4","Mehl|250 g","Backpulver|2 TL","Bio-Zitronen|2","Puderzucker|150 g"],["Ofen auf 175 °C vorheizen.","Butter, Zucker und Eier cremig rühren.","Mehl, Backpulver, Zitronenschale und Saft einer Zitrone unterrühren.","50 bis 55 Minuten backen und abkühlen lassen.","Puderzucker mit Zitronensaft verrühren und darübergießen."]],
+["Schokoladenkuchen","kuchen","55 Min.","1 Springform 24 cm",["Zartbitterschokolade|200 g","Butter|150 g","Zucker|150 g","Eier|4","Mehl|100 g","Backpulver|1 TL"],["Ofen auf 175 °C vorheizen.","Schokolade und Butter vorsichtig schmelzen.","Zucker und Eier schaumig schlagen, Schokomasse unterrühren.","Mehl und Backpulver unterheben, 30 bis 35 Minuten backen."]],
+["Käsekuchen ohne Boden","kuchen","75 Min.","1 Springform 26 cm",["Magerquark|1 kg","Zucker|200 g","Eier|4","Butter|100 g","Vanillepuddingpulver|1 Päckchen","Zitrone|1"],["Ofen auf 170 °C vorheizen, Form fetten.","Weiche Butter mit Zucker und Eiern verrühren.","Quark, Puddingpulver und Zitronensaft unterrühren.","Etwa 60 Minuten backen und im leicht geöffneten Ofen abkühlen lassen."]],
+["Pfannkuchen","süß","25 Min.","4 Portionen",["Mehl|250 g","Eier|3","Milch|500 ml","Salz|1 Prise","Butter|zum Braten"],["Mehl, Eier, Milch und Salz glatt rühren.","Teig 10 Minuten ruhen lassen.","Portionsweise in Butter von beiden Seiten goldbraun backen."]],
+["Waffeln","süß","30 Min.","ca. 8 Stück",["Butter|125 g","Zucker|80 g","Eier|3","Mehl|250 g","Backpulver|1 TL","Milch|200 ml"],["Butter, Zucker und Eier cremig rühren.","Mehl, Backpulver und Milch unterrühren.","Im gefetteten Waffeleisen goldbraun backen."]],
+["Spaghetti Bolognese","nudeln","45 Min.","4 Portionen",["Spaghetti|400 g","Hackfleisch|400 g","Zwiebel|1","Karotte|1","Knoblauch|2 Zehen","Tomatenmark|2 EL","Gehackte Tomaten|2 Dosen"],["Zwiebel, Karotte und Knoblauch fein schneiden und andünsten.","Hackfleisch dazugeben und krümelig durchbraten.","Tomatenmark und Tomaten zugeben, 25 Minuten köcheln, würzen.","Spaghetti kochen und mit der Soße servieren."]],
+["Tomatensuppe","suppe","35 Min.","4 Portionen",["Gehackte Tomaten|2 Dosen","Zwiebel|1","Knoblauch|1 Zehe","Gemüsebrühe|400 ml","Sahne|100 ml"],["Zwiebel und Knoblauch in etwas Öl andünsten.","Tomaten und Brühe zugeben, 20 Minuten köcheln.","Pürieren, Sahne einrühren und abschmecken."]],
+["Kartoffelsuppe","suppe","45 Min.","4 Portionen",["Kartoffeln|800 g","Karotten|2","Lauch|1 Stange","Zwiebel|1","Gemüsebrühe|1 Liter","Sahne|100 ml"],["Gemüse schälen und klein schneiden.","Zwiebel andünsten, restliches Gemüse und Brühe zugeben.","25 Minuten kochen, teilweise pürieren, Sahne zugeben und würzen."]],
+["Gemüsecurry","curry","35 Min.","4 Portionen",["Reis|300 g","Kokosmilch|1 Dose","Currypaste|2 EL","Paprika|2","Zucchini|1","Karotten|2","Zwiebel|1"],["Reis nach Packung kochen.","Gemüse schneiden und mit der Currypaste anbraten.","Kokosmilch zugeben und 15 Minuten köcheln."]],
+["Chili con Carne","eintopf","50 Min.","4 Portionen",["Hackfleisch|500 g","Kidneybohnen|1 Dose","Mais|1 Dose","Gehackte Tomaten|2 Dosen","Zwiebel|1","Paprika|1","Chilipulver|1 TL"],["Hackfleisch mit Zwiebel durchbraten.","Paprika, Tomaten und Chili zugeben, 25 Minuten köcheln.","Bohnen und Mais abspülen, 10 Minuten mitkochen und abschmecken."]],
+["Pizza","pizza","100 Min.","2 Bleche",["Mehl|500 g","Trockenhefe|1 Päckchen","Olivenöl|3 EL","Salz|2 TL","Passierte Tomaten|400 g","Mozzarella|2 Kugeln"],["Mehl, Hefe, Salz, Öl und 300 ml lauwarmes Wasser verkneten.","Teig 1 Stunde gehen lassen.","Ausrollen, mit Tomaten und Mozzarella belegen.","Bei 230 °C 12 bis 15 Minuten backen."]]
+];
+function addRecipe(r){
+  if($("newName").disabled)return;
+  const id=uid(),items={},now=Date.now();
+  r[4].forEach((z,n)=>{const [name,amount]=z.split("|");items[uid()+n]={name,note:amount,state:"",created:now+n}});
+  lists[id]={name:r[0],created:now,items};
+  save(id);show("list");select(id);
+}
+const cardsR=RECIPES.map(r=>{
+  const d=document.createElement("details"),s=document.createElement("summary"),small=document.createElement("small");
+  s.textContent=r[0];small.textContent=r[2]+" · "+r[3];s.append(small);
+  const fill=(tag,texts)=>{const l=document.createElement(tag);for(const t of texts){const li=document.createElement("li");li.textContent=t;l.append(li)}return l};
+  const b=document.createElement("button");b.type="button";b.textContent="Zutaten als Einkaufsliste";b.onclick=()=>addRecipe(r);
+  d.append(s,fill("ul",r[4].map(z=>z.split("|").reverse().join(" "))),fill("ol",r[5]),b);
+  const nb=document.createElement("button");nb.type="button";nb.textContent="In Notizen speichern";
+  nb.onclick=()=>toNote(r[0],r[4].map(z=>{const [name,amount]=z.split("|");return {name,amount}}),r[5],"");
+  d.append(nb);
+  $("recipes").append(d);return d;
+});
+$("find").oninput=()=>{
+  const q=$("find").value.trim().toLowerCase();
+  const byKind=RECIPES.some(r=>r[1]===q);
+  let found=0;
+  RECIPES.forEach((r,n)=>{
+    const hit=!q||(byKind?r[1]===q:(r[0]+" "+r[1]+" "+r[4].join(" ")).toLowerCase().includes(q));
+    cardsR[n].hidden=!hit;if(hit)found++;
+  });
+  $("noRecipe").hidden=found>0||$("recipes").hidden;
+};
+function toNote(title,ingredients,steps,url){
+  if($("addNote").disabled)return;
+  const text="Zutaten:\n"+ingredients.map(z=>"- "+(z.amount?z.name+": "+z.amount:z.name)).join("\n")+"\n\nZubereitung:\n"+steps.map((s,n)=>(n+1)+". "+s).join("\n")+(url?"\n\nQuelle: "+url:"");
+  const id=uid();notes[id]={title:title.slice(0,60),text:text.slice(0,5000),created:Date.now()};
+  shutNotes.delete(id);saveNote(id);renderNotes();show("notes");
+  const el=cards.get(id);el.scrollIntoView({block:"start"});fadeIn(el);
+}
+/* Zeilen mit "- " sind die Zutaten, sonst zählt jede Zeile */
+function noteToList(id){
+  const n=notes[id];if(!n)return;
+  let lines=n.text.split("\n").map(t=>t.trim()).filter(Boolean);
+  const marked=lines.filter(t=>/^[-•*]\s/.test(t));
+  if(marked.length)lines=marked.map(t=>t.slice(1).trim());
+  if(!lines.length)return;
+  addRecipe([(n.title.trim()||"Einkauf").slice(0,40),"","","",lines.map(t=>{
+    const p=t.lastIndexOf(":"),x=v=>v.trim().replaceAll("|","/").slice(0,80);
+    return p<0?x(t)+"|":x(t.slice(0,p))+"|"+x(t.slice(p+1));
+  })]);
+}
+let search=null,recipes={},rcol=null;
+const rcards=new Map(),rpend={},rchains={};
+const tell=t=>{$("rstate").textContent=t;$("rstate").hidden=!t};
+function offline(why){
+  tell(why+" Hier ist die eingebaute Sammlung.");
+  $("recipes").hidden=false;$("find").oninput();
+}
+function showWeb(r,n){
+  const id=uid();
+  recipes[id]={
+    title:String(r.title),info:String(r.info||""),url:String(r.url||""),created:Date.now()+(n||0),
+    ingredients:(Array.isArray(r.ingredients)?r.ingredients:[]).map(z=>({name:String(z.name||""),amount:String(z.amount||"")})),
+    steps:(Array.isArray(r.steps)?r.steps:[]).map(String)
+  };
+  saveRecipe(id);renderRecipes();
+  
+}
+function saveRecipe(id){
+  if(!rcol){try{localStorage.setItem(KEY+"-recipes",JSON.stringify(recipes))}catch(e){tell("Speichern auf diesem Gerät nicht möglich.")}return}
+  rpend[id]=(rpend[id]||0)+1;
+  rchains[id]=(rchains[id]||Promise.resolve()).then(async()=>{
+    try{if(recipes[id])await rcol.doc(id).set(recipes[id]);else await rcol.doc(id).delete()}
+    catch(e){tell("Rezept nicht gespeichert. Prüfe deine Verbindung.")}
+    rpend[id]--;
+  });
+}
+const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;if(tag==="button")n.type="button";return n};
+function fillRecipe(el,id){
+  if(el.classList.contains("editing"))return;
+  const r=recipes[id];
+  el.querySelector("summary span").textContent=r.title;
+  el.querySelector("summary small").textContent=r.info;
+  const list=(tag,texts)=>{const l=make(tag);l.append(...texts.map(t=>make("li",t)));return l};
+  const b=make("button","Zutaten als Einkaufsliste","main");
+  b.onclick=()=>addRecipe([r.title.slice(0,40),"","","",r.ingredients.map(z=>z.name.replaceAll("|","/")+"|"+z.amount.replaceAll("|","/"))]);
+  const parts=[list("ul",r.ingredients.map(z=>(z.amount+" "+z.name).trim())),list("ol",r.steps),b];
+  const nb=make("button","In Notizen speichern");nb.onclick=()=>toNote(r.title,r.ingredients,r.steps,r.url);parts.push(nb);
+  if(/^https?:\/\//i.test(r.url)){const a=make("a","Quelle: "+r.url);a.href=r.url;a.target="_blank";a.rel="noopener";parts.push(a)}
+  el.querySelector(".content").replaceChildren(...parts);
+}
+function editRecipe(el,id){
+  const r=recipes[id];if(!r)return;
+  swipe(el,false);el.querySelector("details").open=true;el.classList.add("editing");
+  const field=(label,tag,value)=>{const l=make("label",label),f=make(tag);f.value=value;l.append(f);return [l,f]};
+  const [l1,title]=field("Name","input",r.title);
+  const [l2,ing]=field("Zutaten (eine pro Zeile, Zutat: Menge)","textarea",r.ingredients.map(z=>z.amount?z.name+": "+z.amount:z.name).join("\n"));
+  const [l3,steps]=field("Schritte (einer pro Zeile)","textarea",r.steps.join("\n"));
+  const ok=make("button","Speichern","main"),no=make("button","Abbrechen");
+  const close=()=>{el.classList.remove("editing");renderRecipes()};
+  no.onclick=close;
+  ok.onclick=()=>{
+    const now=recipes[id];
+    if(now){
+      const lines=v=>v.split("\n").map(t=>t.trim()).filter(Boolean);
+      recipes[id]={...now,title:title.value.trim()||now.title,steps:lines(steps.value),
+        ingredients:lines(ing.value).map(t=>{const p=t.lastIndexOf(":");return p<0?{name:t,amount:""}:{name:t.slice(0,p).trim(),amount:t.slice(p+1).trim()}})};
+      saveRecipe(id);
+    }
+    close();
+  };
+  el.querySelector(".content").replaceChildren(l1,l2,l3,ok,no);
+}
+function renderRecipes(){
+  const ids=Object.keys(recipes).sort((a,b)=>recipes[b].created-recipes[a].created);
+  for(const [id,el] of rcards)if(!recipes[id]){el.remove();rcards.delete(id)}
+  ids.forEach((id,n)=>{
+    let el=rcards.get(id);
+    if(!el){
+      el=make("div","","recipe");
+      el.innerHTML='<div class="acts"><button type="button" class="edit">Bearbeiten</button><button type="button" class="del">Löschen</button></div><div class="front"><details><summary><span></span><small></small></summary><div class="content"></div></details><button type="button" class="more" aria-label="Rezept bearbeiten oder löschen">⋮</button></div>';
+      swipeable(el);
+      const card=el;
+      el.querySelector(".edit").onclick=()=>editRecipe(card,id);
+      el.querySelector(".del").onclick=()=>fadeOut(card).then(()=>{if(!recipes[id])return;delete recipes[id];saveRecipe(id);renderRecipes()});
+      rcards.set(id,el);
+    }
+    fillRecipe(el,id);
+    const box=$("web");if(box.children[n]!==el)box.insertBefore(el,box.children[n]||null);
+  });
+}
+$("findForm").onsubmit=async e=>{
+  e.preventDefault();
+  const q=$("find").value.trim();
+  if(!window.claude){$("find").oninput();$("find").blur();return}
+  if(!q)return;
+  search?.abort();const ctrl=search=new AbortController();
+  $("recipes").hidden=true;$("noRecipe").hidden=true;
+  $("findBtn").disabled=true;tell("Suche läuft. Das kann eine Weile dauern …");
+  try{
+    const sample=await window.claude?.use("sample");
+    if(!sample||!(await sample.limits()).webSearch)return offline("Die Internetsuche ist hier nicht verfügbar.");
+    const r=await sample.json("Suche im Internet nach 4 verschiedenen Rezepten zu dieser Eingabe: "+JSON.stringify(q)+". Antworte auf "+({en:"Englisch",nl:"Niederländisch",tr:"Türkisch",fr:"Französisch",pl:"Polnisch",sv:"Schwedisch",no:"Norwegisch",ja:"Japanisch"}[document.documentElement.lang]||"Deutsch")+" und nur mit JSON in diesem Format: {\"recipes\":[{\"title\":\"\",\"info\":\"Dauer und Portionen\",\"ingredients\":[{\"name\":\"\",\"amount\":\"\"}],\"steps\":[\"\"],\"url\":\"Seite, auf der das Rezept beruht\"}]}. Schreibe die Schritte kurz in eigenen Worten. Erfinde keine URL. Wenn die Eingabe nichts mit Essen oder Trinken zu tun hat oder du nichts findest, gib eine leere Liste in recipes zurück.",{webSearch:true,signal:ctrl.signal});
+    if(ctrl!==search)return;
+    const hits=(Array.isArray(r?.recipes)?r.recipes:[]).filter(x=>x?.title).slice(0,4);
+    if(!hits.length)return tell("Dazu habe ich kein Rezept gefunden. Versuch einen anderen Begriff.");
+    tell("");hits.forEach((x,i)=>showWeb(x,hits.length-i));
+    fadeIn($("web"));
+  }catch(err){
+    if(ctrl!==search)return;
+    if(err?.code==="not_granted")offline("Die Internetsuche wurde nicht erlaubt.");
+    else if(err?.code==="rate_limited")offline("Dein Kontingent ist gerade ausgeschöpft.");
+    else tell("Die Suche hat nicht geklappt. Tippe noch einmal auf Suchen.");
+  }finally{if(ctrl===search)$("findBtn").disabled=false}
+};
+let tap=null;
+addEventListener("pointerdown",e=>{tap={x:e.clientX,y:e.clientY}});
+addEventListener("pointercancel",()=>{tap=null});
+addEventListener("pointerup",e=>{
+  const a=document.activeElement;
+  if(tap&&/^(INPUT|TEXTAREA)$/.test(a?.tagName)&&!e.target.closest("input,textarea,button")&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<10)a.blur();
+  tap=null;
+});
+let resetTimer=0;
+const resetText=$("reset").textContent;
+function calmReset(){clearTimeout(resetTimer);delete $("reset").dataset.id;$("reset").textContent=resetText}
+$("reset").onclick=()=>{
+  const b=$("reset");
+  if(b.dataset.id!==current){
+    clearTimeout(resetTimer);b.dataset.id=current;b.textContent="Wirklich zurücksetzen? Noch einmal tippen";
+    resetTimer=setTimeout(calmReset,4000);return}
+  calmReset();
+  for(const i of Object.values(lists[current]?.items||{}))i.state="";
+  save(current);render();
+};
+
+$("newForm").onsubmit=e=>{
+  e.preventDefault();
+  const name=$("newName").value.trim()||"Einkauf vom "+new Date().toLocaleDateString("de-DE");
+  const id=uid();lists[id]={name,created:Date.now(),items:{}};
+  $("newName").value="";save(id);select(id);$("addName").focus();
+};
+$("addForm").onsubmit=e=>{
+  e.preventDefault();
+  const name=$("addName").value.trim();
+  if(!name||!lists[current])return;
+  const itemId=uid();
+  lists[current].items[itemId]={name,note:"",state:"",created:Date.now()};
+  $("addName").value="";save(current);render();$("addName").focus();
+  const added=rows.get(current+"/"+itemId);if(added)fadeIn(added);
+};
+function calm(){clearTimeout(sureTimer);$("drop").classList.remove("sure");$("drop").textContent="🗑 Diese Liste löschen"}
+$("drop").onclick=()=>{
+  const b=$("drop");
+  if(b.dataset.id!==current||!b.classList.contains("sure")){
+    b.dataset.id=current;b.classList.add("sure");b.textContent="Wirklich löschen? Noch einmal tippen";
+    sureTimer=setTimeout(calm,4000);return}
+  const id=current;calm();
+  fadeOut($("sheet")).then(()=>{if(!lists[id])return;delete lists[id];save(id);render();if(current)fadeIn($("sheet"))});
+};
+
+/* Gekauft: komplett abgehakte Listen wandern hierher */
+let bought={},hcol=null;
+const doneTimers={};
+async function saveDone(h){
+  try{
+    if(!hcol)localStorage.setItem(KEY+"-bought",JSON.stringify(bought));
+    else if(bought[h])await hcol.doc(h).set(bought[h]);
+    else await hcol.doc(h).delete();
+    return true;
+  }catch(e){say("Nicht gespeichert. Prüfe deine Verbindung und ändere den Eintrag noch einmal.");return false}
+}
+function checkDone(id){
+  clearTimeout(doneTimers[id]);
+  const full=()=>{const all=Object.values(lists[id]?.items||{});return all.length>0&&all.every(x=>x.state==="yes")};
+  if(!full())return;
+  doneTimers[id]=setTimeout(async()=>{
+    if(!full())return;
+    const l=lists[id],h=uid();
+    bought[h]={name:l.name,date:Date.now(),items:Object.values(l.items).sort((a,b)=>a.created-b.created).map(x=>({name:x.name,note:x.note}))};
+    if(!await saveDone(h)){delete bought[h];return}
+    delete lists[id];save(id);render();renderDone();
+  },1500);
+}
+function renderDone(){
+  const box=$("boughtItems"),open=new Set([...box.querySelectorAll("details[open]")].map(d=>d.dataset.id));
+  const ids=Object.keys(bought).sort((a,b)=>bought[b].date-bought[a].date);
+  $("noBought").hidden=!!ids.length;
+  box.replaceChildren(...ids.map(h=>{
+    const e=bought[h],d=make("details"),s=make("summary"),ul=make("ul");
+    d.dataset.id=h;d.open=open.has(h);
+    s.append(make("b",e.name),make("small",new Date(e.date).toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit",year:"numeric"})));
+    ul.append(...e.items.map(x=>make("li",x.note?x.name+" ("+x.note+")":x.name)));
+    const again=make("button","Wieder als Liste"),del=make("button","Löschen","gone");
+    again.onclick=()=>{
+      if($("newName").disabled)return;
+      const id=uid(),items={},now=Date.now();
+      e.items.forEach((x,n)=>items[uid()+n]={name:x.name,note:x.note,state:"",created:now+n});
+      lists[id]={name:e.name,created:now,items};save(id);show("list");select(id);
+    };
+    del.onclick=()=>{
+      if(!del.dataset.sure){del.dataset.sure=1;del.textContent="Wirklich löschen? Noch einmal tippen";setTimeout(()=>{delete del.dataset.sure;del.textContent="Löschen"},4000);return}
+      delete bought[h];saveDone(h);renderDone();
+    };
+    d.append(s,ul,again,del);return d;
+  }));
+}
+function useLocal(){
+  try{bought=JSON.parse(localStorage.getItem(KEY+"-bought"))||{}}catch(e){}
+  renderDone();
+  try{lists=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+  say("Gespeichert wird nur in diesem Browser.");ready();
+  try{notes=JSON.parse(localStorage.getItem(KEY+"-notes"))||{}}catch(e){}
+  renderNotes();
+  try{recipes=JSON.parse(localStorage.getItem(KEY+"-recipes"))||{}}catch(e){}
+  renderRecipes();
+  if(!window.claude)$("recipes").hidden=false;
+}
+try{
+  const [db,user]=await Promise.all([window.claude?.use("db"),window.claude?.use("user")]);
+  if(!db||!user)return useLocal();
+  const me=await user.id();
+  col=db.collection("data/users/"+me);
+  ncol=db.collection("data/users/"+me+"/notes/all");
+  rcol=db.collection("data/users/"+me+"/recipes/all");
+  hcol=db.collection("data/users/"+me+"/history/all");
+  hcol.onSnapshot(snap=>{
+    if(snap.metadata?.fromCache&&!snap.docs.length)return;
+    const next={};
+    snap.docs.forEach(d=>next[d.id]=structuredClone(d.data()));
+    bought=next;renderDone();
+  },()=>say("Listen konnten nicht geladen werden. Öffne die Seite neu."));
+  rcol.onSnapshot(snap=>{
+    if(snap.metadata?.fromCache&&!snap.docs.length)return;
+    const next={};
+    snap.docs.forEach(d=>next[d.id]=structuredClone(d.data()));
+    for(const id in rpend)if(rpend[id]>0){if(recipes[id])next[id]=recipes[id];else delete next[id]}
+    recipes=next;renderRecipes();
+  },()=>tell("Gespeicherte Rezepte konnten nicht geladen werden."));
+  ncol.onSnapshot(snap=>{
+    if(snap.metadata?.fromCache&&!snap.docs.length)return;
+    const next={};
+    snap.docs.forEach(d=>next[d.id]=structuredClone(d.data()));
+    for(const id in npend)if(npend[id]>0){if(notes[id])next[id]=notes[id];else delete next[id]}
+    notes=next;renderNotes();
+  },()=>{$("status").textContent="Notizen konnten nicht geladen werden. Öffne die Seite neu."});
+  const slow=setTimeout(()=>say("Das Laden dauert. Prüfe deine Verbindung."),10000);
+  col.onSnapshot(snap=>{
+    if(snap.metadata?.fromCache&&!snap.docs.length)return;
+    clearTimeout(slow);
+    const next={};
+    snap.docs.forEach(d=>next[d.id]=structuredClone(d.data()));
+    for(const id in pending)if(pending[id]>0){if(lists[id])next[id]=lists[id];else delete next[id]}
+    lists=next;say("Gespeichert. Nur du siehst deine Listen.");ready();
+  },()=>{clearTimeout(slow);say("Listen konnten nicht geladen werden. Öffne die Seite neu.")});
+}catch(e){say("Listen konnten nicht geladen werden. Öffne die Seite neu.")}
+})();
+</script>
+<style>
+#wall{position:fixed;inset:-40px;z-index:-1;background:center/cover no-repeat;pointer-events:none}
+#bg,#bgTools{display:flex;flex-direction:column;gap:8px}
+#colors .own{width:36px;height:36px;margin:4px;border-radius:50%;position:relative;cursor:pointer;background:conic-gradient(red,#ff0,#0f0,#0ff,#00f,#f0f,red)}
+#colors .own.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+#colors .own.on::after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--accent);border:2px solid #fff;pointer-events:none}
+#ownColor{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;padding:0;border:0;cursor:pointer}
+#colors .own:focus-within{outline:3px solid var(--yes);outline-offset:2px}
+#bg label{display:flex;align-items:center;gap:10px}
+#bg label span{min-width:96px;font-size:15px}
+#bg input[type=range]{flex:1;border:0;padding:0;accent-color:var(--accent)}
+.pickbg{justify-content:center;min-height:44px;border:1px dashed var(--mute);border-radius:999px;cursor:pointer;position:relative}
+.pickbg input{position:absolute;inset:0;opacity:0;cursor:pointer;padding:0}
+.pickbg:focus-within{outline:3px solid var(--yes)}
+#bgNote{margin:0;color:var(--no);font-size:14px}
+:root.wall main>header,:root.wall .view{background:color-mix(in srgb,var(--bg) var(--solid),transparent);border-radius:22px;padding:12px}
+:root.wall body{--card:color-mix(in srgb,color-mix(in srgb,var(--ink) 6%,var(--bg)) var(--solid),transparent)}
+</style>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),KEY="einkaufszettel-v1-wall";
+const wall=document.createElement("div");wall.id="wall";wall.hidden=true;wall.setAttribute("aria-hidden","true");document.body.prepend(wall);
+let state={img:"",light:100,blur:0,see:25};
+try{state={...state,...JSON.parse(localStorage.getItem(KEY))}}catch(e){}
+const note=t=>{$("bgNote").textContent=t;$("bgNote").hidden=!t};
+function show(){
+  wall.hidden=!state.img;$("bgTools").hidden=!state.img;
+  document.documentElement.classList.toggle("wall",!!state.img);
+  wall.style.backgroundImage=state.img?`url("${state.img}")`:"";
+  wall.style.filter=`brightness(${state.light}%) blur(${state.blur}px)`;
+  $("bgLight").value=state.light;$("bgBlur").value=state.blur;$("bgSee").value=state.see;
+  document.documentElement.style.setProperty("--solid",(100-state.see)+"%");
+}
+function keep(){try{localStorage.setItem(KEY,JSON.stringify(state));note("")}catch(e){note("Das Bild konnte nicht gespeichert werden.")}}
+$("bgFile").onchange=()=>{
+  const file=$("bgFile").files[0];if(!file)return;
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{
+    const f=Math.min(1,1400/Math.max(img.width,img.height)),c=document.createElement("canvas");
+    c.width=Math.round(img.width*f);c.height=Math.round(img.height*f);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(url);
+    state.img=c.toDataURL("image/jpeg",.8);show();keep();$("bgFile").value="";
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);note("Dieses Bild konnte nicht gelesen werden.")};
+  img.src=url;
+};
+for(const [id,key] of [["bgLight","light"],["bgBlur","blur"],["bgSee","see"]]){
+  $(id).oninput=()=>{state[key]=Number($(id).value);show()};
+  $(id).onchange=keep;
+}
+$("bgOff").onclick=e=>{e.stopPropagation();state={img:"",light:100,blur:0,see:25};show();keep()};
+show();
+})();
+</script>
+<script>
+(()=>{
+const FLAGS={
+de:'<svg viewBox="0 0 30 20" aria-hidden="true"><path fill="#000" d="M0 0h30v7H0z"/><path fill="#d00" d="M0 7h30v6H0z"/><path fill="#fc0" d="M0 13h30v7H0z"/></svg>',
+en:'<svg viewBox="0 0 30 20" aria-hidden="true"><path fill="#012169" d="M0 0h30v20H0z"/><path stroke="#fff" stroke-width="4" d="M0 0l30 20M30 0L0 20"/><path stroke="#c8102e" stroke-width="1.6" d="M0 0l30 20M30 0L0 20"/><path stroke="#fff" stroke-width="7" d="M15 0v20M0 10h30"/><path stroke="#c8102e" stroke-width="4" d="M15 0v20M0 10h30"/></svg>'};
+const EN={
+"Einkaufszettel":"Shopping list","Rechner":"Calculator","Notizen":"Notes","Rezepte":"Recipes","Bereich":"Section",
+"Hellmodus ▾":"Light ▾","Dunkelmodus ▾":"Dark ▾","Hellmodus":"Light mode","Dunkelmodus":"Dark mode","Farbe":"Color","Farbe wählen":"Choose color","Blau":"Blue","Lila":"Purple","Sprache wechseln":"Change language",
+"Listen werden geladen …":"Loading lists …","Gespeichert. Nur du siehst deine Listen.":"Saved. Only you can see your lists.","Gespeichert. Nur du siehst deine Listen und Notizen.":"Saved. Only you can see your lists and notes.","Gespeichert wird nur in diesem Browser.":"Saved in this browser only.","Nicht gespeichert. Prüfe deine Verbindung und ändere den Eintrag noch einmal.":"Not saved. Check your connection and change the entry again.",
+"Meine Listen":"My lists","Name der neuen Liste":"Name of the new list","Neue Liste":"New list","Artikel, z. B. Milch":"Item, e.g. milk","Neuer Artikel":"New item","Dazu":"Add","Einklappen ▴":"Collapse ▴","Ausklappen ▾":"Expand ▾",
+"↺ Alle Haken und Kreuze zurücksetzen":"↺ Reset all ticks and crosses","Wirklich zurücksetzen? Noch einmal tippen":"Really reset? Tap again","🗑 Diese Liste löschen":"🗑 Delete this list","Wirklich löschen? Noch einmal tippen":"Really delete? Tap again",
+"Artikel nach links wischen, um ihn zu bearbeiten oder zu löschen.":"Swipe an item left to edit or delete it.","Noch keine Artikel auf dieser Liste.":"No items on this list yet.","Noch keine Liste. Gib oben einen Namen ein, z. B. „Wocheneinkauf“, und tippe auf „Neue Liste“.":"No list yet. Enter a name above and tap “New list”.",
+"Bearbeiten":"Edit","Löschen":"Delete","Bearbeiten oder löschen":"Edit or delete","+ Notiz":"+ Note","Notiz …":"Note …","Artikelname":"Item name",
+"+ Neue Notiz":"+ New note","Noch keine Notiz. Tippe auf „+ Neue Notiz“.":"No note yet. Tap “+ New note”.","Titel":"Title","Titel der Notiz":"Note title","Schreib hier …":"Write here …","Text der Notiz":"Note text",
+"Alles löschen":"Clear all","Letztes Zeichen löschen":"Delete last character","Vorzeichen wechseln":"Change sign","Nicht möglich":"Not possible",
+"Suchen":"Search","z. B. Kuchen":"e.g. cake","Rezept suchen":"Search recipe","Zutaten als Einkaufsliste":"Ingredients to shopping list","Suche läuft. Das kann eine Weile dauern …":"Searching. This can take a while …","Dazu habe ich kein Rezept gefunden. Versuch einen anderen Begriff.":"No recipe found. Try another word.","Die Suche hat nicht geklappt. Tippe noch einmal auf Suchen.":"The search failed. Tap Search again.","Name":"Name","Zutaten (eine pro Zeile, Zutat: Menge)":"Ingredients (one per line, ingredient: amount)","Schritte (einer pro Zeile)":"Steps (one per line)","Speichern":"Save","Abbrechen":"Cancel","Rezept bearbeiten oder löschen":"Edit or delete recipe"};
+const svg=body=>'<svg viewBox="0 0 30 20" aria-hidden="true">'+body+'</svg>';
+Object.assign(FLAGS,{
+nl:svg('<path fill="#ae1c28" d="M0 0h30v7H0z"/><path fill="#fff" d="M0 7h30v6H0z"/><path fill="#21468b" d="M0 13h30v7H0z"/>'),
+tr:svg('<path fill="#e30a17" d="M0 0h30v20H0z"/><circle cx="11" cy="10" r="5" fill="#fff"/><circle cx="12.4" cy="10" r="4" fill="#e30a17"/><path fill="#fff" d="M15.5 10l5-1.6-3.1 4.2V7.4l3.1 4.2z"/>'),
+fr:svg('<path fill="#0055a4" d="M0 0h10v20H0z"/><path fill="#fff" d="M10 0h10v20H10z"/><path fill="#ef4135" d="M20 0h10v20H20z"/>'),
+pl:svg('<path fill="#fff" d="M0 0h30v10H0z"/><path fill="#dc143c" d="M0 10h30v10H0z"/>'),
+sv:svg('<path fill="#006aa7" d="M0 0h30v20H0z"/><path fill="#fecc00" d="M9 0h4v20H9zM0 8h30v4H0z"/>'),
+no:svg('<path fill="#ba0c2f" d="M0 0h30v20H0z"/><path fill="#fff" d="M8 0h6v20H8zM0 7h30v6H0z"/><path fill="#00205b" d="M9.5 0h3v20h-3zM0 8.5h30v3H0z"/>')});
+const NAMES={de:"Deutsch",en:"English",nl:"Nederlands",tr:"Türkçe",fr:"Français",pl:"Polski",sv:"Svenska",no:"Norsk",ja:"日本語"};
+const ORDER=["nl","tr","fr","pl","sv","no"];
+const ROWS={
+"Einkaufszettel":["Boodschappen","Alışveriş listesi","Courses","Zakupy","Inköpslista","Handleliste"],
+"Rechner":["Rekenen","Hesap","Calcul","Kalkulator","Räknare","Kalkulator"],
+"Notizen":["Notities","Notlar","Notes","Notatki","Anteckningar","Notater"],
+"Rezepte":["Recepten","Tarifler","Recettes","Przepisy","Recept","Oppskrifter"],
+"Bereich":["Onderdeel","Bölüm","Section","Sekcja","Avsnitt","Del"],
+"Hellmodus":["Lichte modus","Açık mod","Mode clair","Tryb jasny","Ljust läge","Lys modus"],
+"Dunkelmodus":["Donkere modus","Koyu mod","Mode sombre","Tryb ciemny","Mörkt läge","Mørk modus"],
+"Farbe":["Kleur","Renk","Couleur","Kolor","Färg","Farge"],
+"Farbe wählen":["Kies een kleur","Renk seç","Choisir la couleur","Wybierz kolor","Välj färg","Velg farge"],
+"Blau":["Blauw","Mavi","Bleu","Niebieski","Blå","Blå"],
+"Lila":["Paars","Mor","Violet","Fioletowy","Lila","Lilla"],
+"Sprache wechseln":["Taal wijzigen","Dili değiştir","Changer de langue","Zmień język","Byt språk","Bytt språk"],
+"Listen werden geladen …":["Lijsten laden …","Listeler yükleniyor …","Chargement des listes …","Ładowanie list …","Laddar listor …","Laster lister …"],
+"Gespeichert. Nur du siehst deine Listen.":["Opgeslagen. Alleen jij ziet je lijsten.","Kaydedildi. Listelerini yalnızca sen görürsün.","Enregistré. Vous seul voyez vos listes.","Zapisano. Tylko Ty widzisz swoje listy.","Sparat. Bara du ser dina listor.","Lagret. Bare du ser listene dine."],
+"Gespeichert. Nur du siehst deine Listen und Notizen.":["Opgeslagen. Alleen jij ziet je lijsten en notities.","Kaydedildi. Listelerini ve notlarını yalnızca sen görürsün.","Enregistré. Vous seul voyez vos listes et notes.","Zapisano. Tylko Ty widzisz swoje listy i notatki.","Sparat. Bara du ser dina listor och anteckningar.","Lagret. Bare du ser listene og notatene dine."],
+"Gespeichert wird nur in diesem Browser.":["Alleen in deze browser opgeslagen.","Yalnızca bu tarayıcıda kaydedilir.","Enregistré uniquement dans ce navigateur.","Zapis tylko w tej przeglądarce.","Sparas bara i den här webbläsaren.","Lagres bare i denne nettleseren."],
+"Nicht gespeichert. Prüfe deine Verbindung und ändere den Eintrag noch einmal.":["Niet opgeslagen. Controleer je verbinding en wijzig opnieuw.","Kaydedilmedi. Bağlantını kontrol et ve tekrar değiştir.","Non enregistré. Vérifiez la connexion et modifiez à nouveau.","Nie zapisano. Sprawdź połączenie i zmień ponownie.","Inte sparat. Kontrollera anslutningen och ändra igen.","Ikke lagret. Sjekk tilkoblingen og endre igjen."],
+"Meine Listen":["Mijn lijsten","Listelerim","Mes listes","Moje listy","Mina listor","Mine lister"],
+"Name der neuen Liste":["Naam van de nieuwe lijst","Yeni listenin adı","Nom de la nouvelle liste","Nazwa nowej listy","Namn på ny lista","Navn på ny liste"],
+"Neue Liste":["Nieuwe lijst","Yeni liste","Nouvelle liste","Nowa lista","Ny lista","Ny liste"],
+"Artikel, z. B. Milch":["Artikel, bv. melk","Ürün, örn. süt","Article, p. ex. lait","Produkt, np. mleko","Vara, t.ex. mjölk","Vare, f.eks. melk"],
+"Neuer Artikel":["Nieuw artikel","Yeni ürün","Nouvel article","Nowy produkt","Ny vara","Ny vare"],
+"Dazu":["Voeg toe","Ekle","Ajouter","Dodaj","Lägg till","Legg til"],
+"Einklappen ▴":["Inklappen ▴","Daralt ▴","Réduire ▴","Zwiń ▴","Fäll ihop ▴","Skjul ▴"],
+"Ausklappen ▾":["Uitklappen ▾","Genişlet ▾","Développer ▾","Rozwiń ▾","Fäll ut ▾","Vis ▾"],
+"↺ Alle Haken und Kreuze zurücksetzen":["↺ Alle vinkjes en kruisjes wissen","↺ Tüm işaretleri sıfırla","↺ Réinitialiser les coches et croix","↺ Wyczyść wszystkie zaznaczenia","↺ Återställ alla bockar och kryss","↺ Nullstill alle haker og kryss"],
+"Wirklich zurücksetzen? Noch einmal tippen":["Echt wissen? Tik nogmaals","Emin misin? Tekrar dokun","Vraiment ? Touchez encore","Na pewno? Dotknij ponownie","Säkert? Tryck igen","Sikker? Trykk igjen"],
+"🗑 Diese Liste löschen":["🗑 Deze lijst verwijderen","🗑 Bu listeyi sil","🗑 Supprimer cette liste","🗑 Usuń tę listę","🗑 Ta bort listan","🗑 Slett denne listen"],
+"Wirklich löschen? Noch einmal tippen":["Echt verwijderen? Tik nogmaals","Silinsin mi? Tekrar dokun","Vraiment supprimer ? Touchez encore","Na pewno usunąć? Dotknij ponownie","Ta bort? Tryck igen","Slette? Trykk igjen"],
+"Artikel nach links wischen, um ihn zu bearbeiten oder zu löschen.":["Veeg een artikel naar links om te bewerken of verwijderen.","Düzenlemek veya silmek için ürünü sola kaydır.","Glissez un article vers la gauche pour modifier ou supprimer.","Przesuń produkt w lewo, aby edytować lub usunąć.","Svep en vara åt vänster för att ändra eller ta bort.","Sveip en vare til venstre for å endre eller slette."],
+"Noch keine Artikel auf dieser Liste.":["Nog geen artikelen op deze lijst.","Bu listede henüz ürün yok.","Aucun article dans cette liste.","Brak produktów na tej liście.","Inga varor i listan ännu.","Ingen varer i listen ennå."],
+"Noch keine Liste. Gib oben einen Namen ein, z. B. „Wocheneinkauf“, und tippe auf „Neue Liste“.":["Nog geen lijst. Typ boven een naam en tik op “Nieuwe lijst”.","Henüz liste yok. Yukarıya bir ad yaz ve “Yeni liste”ye dokun.","Aucune liste. Saisissez un nom puis touchez « Nouvelle liste ».","Brak list. Wpisz nazwę i dotknij „Nowa lista”.","Ingen lista ännu. Skriv ett namn och tryck på ”Ny lista”.","Ingen liste ennå. Skriv et navn og trykk «Ny liste»."],
+"Bearbeiten":["Bewerken","Düzenle","Modifier","Edytuj","Ändra","Rediger"],
+"Löschen":["Verwijderen","Sil","Supprimer","Usuń","Ta bort","Slett"],
+"Bearbeiten oder löschen":["Bewerken of verwijderen","Düzenle veya sil","Modifier ou supprimer","Edytuj lub usuń","Ändra eller ta bort","Rediger eller slett"],
+"+ Notiz":["+ Notitie","+ Not","+ Note","+ Notatka","+ Anteckning","+ Notat"],
+"Notiz …":["Notitie …","Not …","Note …","Notatka …","Anteckning …","Notat …"],
+"Artikelname":["Artikelnaam","Ürün adı","Nom de l’article","Nazwa produktu","Varans namn","Varenavn"],
+"+ Neue Notiz":["+ Nieuwe notitie","+ Yeni not","+ Nouvelle note","+ Nowa notatka","+ Ny anteckning","+ Nytt notat"],
+"Noch keine Notiz. Tippe auf „+ Neue Notiz“.":["Nog geen notitie. Tik op “+ Nieuwe notitie”.","Henüz not yok. “+ Yeni not”a dokun.","Aucune note. Touchez « + Nouvelle note ».","Brak notatek. Dotknij „+ Nowa notatka”.","Ingen anteckning ännu. Tryck på ”+ Ny anteckning”.","Ingen notater ennå. Trykk «+ Nytt notat»."],
+"Titel":["Titel","Başlık","Titre","Tytuł","Titel","Tittel"],
+"Titel der Notiz":["Titel van de notitie","Not başlığı","Titre de la note","Tytuł notatki","Anteckningens titel","Notatets tittel"],
+"Schreib hier …":["Schrijf hier …","Buraya yaz …","Écrivez ici …","Pisz tutaj …","Skriv här …","Skriv her …"],
+"Text der Notiz":["Tekst van de notitie","Not metni","Texte de la note","Treść notatki","Anteckningens text","Notatets tekst"],
+"Alles löschen":["Alles wissen","Tümünü sil","Tout effacer","Wyczyść wszystko","Rensa allt","Tøm alt"],
+"Letztes Zeichen löschen":["Laatste teken wissen","Son karakteri sil","Effacer le dernier caractère","Usuń ostatni znak","Ta bort sista tecknet","Slett siste tegn"],
+"Vorzeichen wechseln":["Plus/min wisselen","İşareti değiştir","Changer le signe","Zmień znak","Byt tecken","Bytt fortegn"],
+"Nicht möglich":["Niet mogelijk","Mümkün değil","Impossible","Niemożliwe","Inte möjligt","Ikke mulig"],
+"Suchen":["Zoeken","Ara","Chercher","Szukaj","Sök","Søk"],
+"z. B. Kuchen":["bv. taart","örn. pasta","p. ex. gâteau","np. ciasto","t.ex. kaka","f.eks. kake"],
+"Rezept suchen":["Recept zoeken","Tarif ara","Chercher une recette","Szukaj przepisu","Sök recept","Søk oppskrift"],
+"Zutaten als Einkaufsliste":["Ingrediënten als boodschappenlijst","Malzemeleri listeye ekle","Ingrédients en liste de courses","Składniki na listę zakupów","Ingredienser till inköpslista","Ingredienser til handleliste"],
+"Suche läuft. Das kann eine Weile dauern …":["Zoeken. Dit kan even duren …","Aranıyor. Biraz sürebilir …","Recherche en cours. Patientez …","Szukam. To może chwilę potrwać …","Söker. Det kan ta en stund …","Søker. Det kan ta litt tid …"],
+"Dazu habe ich kein Rezept gefunden. Versuch einen anderen Begriff.":["Geen recept gevonden. Probeer een ander woord.","Tarif bulunamadı. Başka bir kelime dene.","Aucune recette trouvée. Essayez un autre mot.","Nie znaleziono przepisu. Spróbuj innego słowa.","Inget recept hittades. Prova ett annat ord.","Fant ingen oppskrift. Prøv et annet ord."],
+"Die Suche hat nicht geklappt. Tippe noch einmal auf Suchen.":["Zoeken mislukt. Tik nogmaals op Zoeken.","Arama başarısız. Tekrar Ara’ya dokun.","La recherche a échoué. Réessayez.","Wyszukiwanie nieudane. Dotknij Szukaj ponownie.","Sökningen misslyckades. Tryck på Sök igen.","Søket mislyktes. Trykk Søk igjen."],
+"Name":["Naam","Ad","Nom","Nazwa","Namn","Navn"],
+"Zutaten (eine pro Zeile, Zutat: Menge)":["Ingrediënten (één per regel, ingrediënt: hoeveelheid)","Malzemeler (her satıra bir tane, malzeme: miktar)","Ingrédients (un par ligne, ingrédient : quantité)","Składniki (po jednym w wierszu, składnik: ilość)","Ingredienser (en per rad, ingrediens: mängd)","Ingredienser (én per linje, ingrediens: mengde)"],
+"Schritte (einer pro Zeile)":["Stappen (één per regel)","Adımlar (her satıra bir tane)","Étapes (une par ligne)","Kroki (po jednym w wierszu)","Steg (ett per rad)","Trinn (ett per linje)"],
+"Speichern":["Opslaan","Kaydet","Enregistrer","Zapisz","Spara","Lagre"],
+"Abbrechen":["Annuleren","İptal","Annuler","Anuluj","Avbryt","Avbryt"],
+"Rezept bearbeiten oder löschen":["Recept bewerken of verwijderen","Tarifi düzenle veya sil","Modifier ou supprimer la recette","Edytuj lub usuń przepis","Ändra eller ta bort recept","Rediger eller slett oppskrift"]};
+const DICT={en:EN};
+ORDER.forEach((c,n)=>DICT[c]=Object.fromEntries(Object.entries(ROWS).map(([k,v])=>[k,v[n]])));
+/* abgehakt, nicht da, Notiz zu, hab nicht, hab ich, entfernen, Quelle */
+const PH={
+en:["{a} of {b} ticked","{c} not found","Note for ","Don't have: ","Got it: ","Remove ","Source: "],
+nl:["{a} van {b} afgevinkt","{c} niet gevonden","Notitie bij ","Heb ik niet: ","Heb ik: ","Verwijder ","Bron: "],
+tr:["{a}/{b} alındı","{c} bulunamadı","Not: ","Yok: ","Aldım: ","Kaldır: ","Kaynak: "],
+fr:["{a} sur {b} cochés","{c} introuvables","Note pour ","Pas trouvé : ","Pris : ","Retirer ","Source : "],
+pl:["Zaznaczone: {a} z {b}","brak: {c}","Notatka do ","Nie mam: ","Mam: ","Usuń ","Źródło: "],
+sv:["{a} av {b} avbockade","{c} saknas","Anteckning för ","Har inte: ","Har: ","Ta bort ","Källa: "],
+no:["{a} av {b} huket av","{c} mangler","Notat for ","Har ikke: ","Har: ","Fjern ","Kilde: "]};
+FLAGS.ja=svg('<path fill="#fff" d="M0 0h30v20H0z"/><circle cx="15" cy="10" r="6" fill="#bc002d"/>');
+PH.ja=["{b}個中{a}個チェック済み","{c}個なし","メモ: ","ない: ","ある: ","削除: ","出典: "];
+DICT.ja={"Einkaufszettel":"買い物リスト","Rechner":"電卓","Notizen":"メモ","Rezepte":"レシピ","Bereich":"セクション","Hellmodus":"ライトモード","Dunkelmodus":"ダークモード","Farbe":"色","Farbe wählen":"色を選ぶ","Blau":"青","Lila":"紫","Sprache wechseln":"言語を変更","Listen werden geladen …":"リストを読み込み中 …","Gespeichert. Nur du siehst deine Listen.":"保存しました。リストはあなただけが見られます。","Gespeichert. Nur du siehst deine Listen und Notizen.":"保存しました。リストとメモはあなただけが見られます。","Gespeichert wird nur in diesem Browser.":"このブラウザにのみ保存されます。","Nicht gespeichert. Prüfe deine Verbindung und ändere den Eintrag noch einmal.":"保存できませんでした。接続を確認してもう一度変更してください。","Meine Listen":"マイリスト","Name der neuen Liste":"新しいリスト名","Neue Liste":"新規リスト","Artikel, z. B. Milch":"商品（例：牛乳）","Neuer Artikel":"新しい商品","Dazu":"追加","Einklappen ▴":"閉じる ▴","Ausklappen ▾":"開く ▾","↺ Alle Haken und Kreuze zurücksetzen":"↺ チェックをすべてリセット","Wirklich zurücksetzen? Noch einmal tippen":"リセットしますか？もう一度タップ","🗑 Diese Liste löschen":"🗑 このリストを削除","Wirklich löschen? Noch einmal tippen":"削除しますか？もう一度タップ","Artikel nach links wischen, um ihn zu bearbeiten oder zu löschen.":"商品を左にスワイプすると編集・削除できます。","Noch keine Artikel auf dieser Liste.":"このリストにはまだ商品がありません。","Noch keine Liste. Gib oben einen Namen ein, z. B. „Wocheneinkauf“, und tippe auf „Neue Liste“.":"リストがありません。上に名前を入力して「新規リスト」をタップしてください。","Bearbeiten":"編集","Löschen":"削除","Bearbeiten oder löschen":"編集または削除","+ Notiz":"+ メモ","Notiz …":"メモ …","Artikelname":"商品名","+ Neue Notiz":"+ 新しいメモ","Noch keine Notiz. Tippe auf „+ Neue Notiz“.":"メモがありません。「+ 新しいメモ」をタップしてください。","Titel":"タイトル","Titel der Notiz":"メモのタイトル","Schreib hier …":"ここに入力 …","Text der Notiz":"メモの本文","Alles löschen":"すべて消去","Letztes Zeichen löschen":"1文字削除","Vorzeichen wechseln":"符号を変更","Nicht möglich":"計算できません","Suchen":"検索","z. B. Kuchen":"例：ケーキ","Rezept suchen":"レシピを検索","Zutaten als Einkaufsliste":"材料を買い物リストに","Suche läuft. Das kann eine Weile dauern …":"検索中です。少し時間がかかります …","Dazu habe ich kein Rezept gefunden. Versuch einen anderen Begriff.":"レシピが見つかりません。別の言葉で試してください。","Die Suche hat nicht geklappt. Tippe noch einmal auf Suchen.":"検索に失敗しました。もう一度「検索」をタップしてください。","Name":"名前","Zutaten (eine pro Zeile, Zutat: Menge)":"材料（1行に1つ、材料: 分量）","Schritte (einer pro Zeile)":"手順（1行に1つ）","Speichern":"保存","Abbrechen":"キャンセル","Rezept bearbeiten oder löschen":"レシピを編集または削除"};
+Object.entries({
+"Hintergrundbild wählen":["Choose background image","Achtergrond kiezen","Arka plan seç","Choisir un fond","Wybierz tło","Välj bakgrund","Velg bakgrunn","背景画像を選ぶ"],
+"Helligkeit":["Brightness","Helderheid","Parlaklık","Luminosité","Jasność","Ljusstyrka","Lysstyrke","明るさ"],
+"Unschärfe":["Blur","Vervaging","Bulanıklık","Flou","Rozmycie","Oskärpa","Uskarphet","ぼかし"],
+"In Notizen speichern":["Save to notes","In notities opslaan","Notlara kaydet","Ajouter aux notes","Zapisz w notatkach","Spara i anteckningar","Lagre i notater","メモに保存"],
+"Zur Einkaufsliste":["To shopping list","Naar boodschappenlijst","Alışveriş listesine ekle","Vers la liste de courses","Na listę zakupów","Till inköpslistan","Til handlelisten","買い物リストへ"],
+"Durchsichtigkeit":["Transparency","Doorzichtigheid","Saydamlık","Transparence","Przezroczystość","Genomskinlighet","Gjennomsiktighet","透明度"],
+"Eigene Farbe":["Custom color","Eigen kleur","Özel renk","Couleur personnalisée","Własny kolor","Egen färg","Egen farge","カスタムカラー"],
+"Farbe entfernen":["Remove color","Kleur verwijderen","Rengi kaldır","Retirer la couleur","Usuń kolor","Ta bort färgen","Fjern fargen","色を解除"],
+"Bild entfernen":["Remove image","Afbeelding verwijderen","Resmi kaldır","Retirer l’image","Usuń obraz","Ta bort bilden","Fjern bildet","画像を削除"],
+"Das Bild konnte nicht gespeichert werden.":["The image could not be saved.","Afbeelding niet opgeslagen.","Resim kaydedilemedi.","Image non enregistrée.","Nie zapisano obrazu.","Bilden kunde inte sparas.","Bildet kunne ikke lagres.","画像を保存できませんでした。"],
+"Gekauft":["Bought","Gekocht","Alınanlar","Achetés","Kupione","Köpt","Kjøpt","購入済み"],
+"Noch nichts gekauft. Komplett abgehakte Listen erscheinen hier.":["Nothing bought yet. Fully ticked lists appear here.","Nog niets gekocht. Volledig afgevinkte lijsten komen hier.","Henüz alışveriş yok. Tamamlanan listeler burada görünür.","Aucun achat. Les listes entièrement cochées apparaissent ici.","Nic jeszcze nie kupiono. Ukończone listy pojawią się tutaj.","Inget köpt ännu. Helt avbockade listor visas här.","Ingenting kjøpt ennå. Ferdige lister vises her.","まだ購入はありません。すべてチェックしたリストがここに表示されます。"],
+"Wieder als Liste":["Use as list again","Opnieuw als lijst","Tekrar liste yap","Refaire une liste","Utwórz listę ponownie","Gör till lista igen","Lag liste igjen","もう一度リストにする"],
+"Dieses Bild konnte nicht gelesen werden.":["This image could not be read.","Afbeelding niet leesbaar.","Resim okunamadı.","Image illisible.","Nie można odczytać obrazu.","Bilden kunde inte läsas.","Bildet kunne ikke leses.","画像を読み込めません。"]
+}).forEach(([k,v])=>["en","nl","tr","fr","pl","sv","no","ja"].forEach((c,n)=>DICT[c][k]=v[n]));
+const RULES=[
+[/^(\d+) von (\d+) abgehakt(?: · (\d+) hab ich nicht)?$/,(p,a,b,c)=>p[0].replace("{a}",a).replace("{b}",b)+(c?" · "+p[1].replace("{c}",c):"")],
+[/^Notiz zu (.*)$/,(p,a)=>p[2]+a],[/^Hab ich nicht: (.*)$/,(p,a)=>p[3]+a],[/^Hab ich: (.*)$/,(p,a)=>p[4]+a],[/^(.*) entfernen$/,(p,a)=>p[5]+a],[/^Quelle: (.*)$/,(p,a)=>p[6]+a]];
+const SKIP="script,style,textarea,#title,.name,#tabs button,#web summary,#web ul,#web ol,#recipes summary,#recipes ul,#recipes ol,#result,#expr,#boughtItems summary,#boughtItems ul";
+let lang="de";try{const v=localStorage.getItem("einkaufszettel-v1-lang");if(Object.hasOwn(NAMES,v||""))lang=v}catch(e){}
+const memo=new WeakMap();
+function tr(s){
+  const t=s.trim();if(lang==="de"||!t)return s;
+  if(Object.hasOwn(DICT[lang],t))return s.replace(t,()=>DICT[lang][t]);
+  for(const [re,fn] of RULES){const m=t.match(re);if(m)return s.replace(t,()=>fn(PH[lang],...m.slice(1)))}
+  return s;
+}
+function swap(node,key,now,write){
+  let m=memo.get(node);if(!m)memo.set(node,m={});
+  const e=m[key]&&m[key].out===now?m[key]:(m[key]={de:now});
+  e.out=tr(e.de);if(e.out!==now)write(e.out);
+}
+function walk(n){
+  if(n.nodeType===3){if(!n.parentElement?.closest(SKIP))swap(n,"text",n.data,v=>n.data=v);return}
+  if(n.nodeType!==1||n.matches("script,style,svg,#tabs button"))return;
+  for(const a of ["placeholder","aria-label"])if(n.hasAttribute(a))swap(n,a,n.getAttribute(a),v=>n.setAttribute(a,v));
+  n.childNodes.forEach(walk);
+}
+const btn=document.getElementById("lang");
+const panel=document.createElement("div");panel.id="langs";panel.hidden=true;
+const open=o=>{panel.hidden=!o;btn.setAttribute("aria-expanded",o)};
+function apply(){document.documentElement.lang=lang;btn.innerHTML=FLAGS[lang];for(const b of panel.children)b.setAttribute("aria-pressed",b.dataset.l===lang);walk(document.body)}
+for(const code in NAMES){
+  const b=document.createElement("button");b.type="button";b.dataset.l=code;b.setAttribute("aria-label",NAMES[code]);b.innerHTML=FLAGS[code];
+  b.onclick=()=>{lang=code;try{localStorage.setItem("einkaufszettel-v1-lang",lang)}catch(e){}open(false);apply()};
+  panel.append(b);
+}
+document.querySelector("header .head").after(panel);
+btn.onclick=()=>open(panel.hidden);
+addEventListener("click",e=>{if(!e.target.closest("#langs,#lang"))open(false)});
+new MutationObserver(list=>{for(const m of list){if(m.type==="childList")m.addedNodes.forEach(walk);else walk(m.target)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["placeholder","aria-label"]});
+apply();
+})();
+</script>
+</body>
+</html>
