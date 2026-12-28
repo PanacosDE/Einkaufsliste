@@ -1727,7 +1727,7 @@ document.body.append(box);
 const $=s=>box.querySelector(s),form=$("#fbForm"),text=$("#fbText"),info=$("#fbInfo"),open=$("#fbOpen"),send=form.querySelector("button"),panel=$("#fbPanel");
 const set=on=>{panel.hidden=!on;open.setAttribute("aria-expanded",on)};
 open.onclick=()=>{set(panel.hidden);info.textContent="";if(!panel.hidden)text.focus()};
-addEventListener("pointerdown",e=>{if(!box.contains(e.target))set(false)},true);
+addEventListener("pointerdown",e=>{if(!box.contains(e.target)&&!e.target.closest("#fab"))set(false)},true);
 form.onsubmit=async e=>{
  e.preventDefault();
  const msg=text.value.trim();if(!msg){text.focus();return}
@@ -1747,6 +1747,49 @@ form.onsubmit=async e=>{
 .msg.mine div{background:color-mix(in srgb,var(--accent) 22%,var(--paper));border-bottom-right-radius:6px}
 .msg:not(.mine) div{border-bottom-left-radius:6px}
 </style>
+<style>
+main{padding-bottom:100px}
+#fab{position:fixed;left:20px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:22;width:52px;height:52px;padding:0;border:0;border-radius:50%;background:var(--accent);color:var(--on-accent);box-shadow:0 4px 14px rgba(0,0,0,.3);font:400 30px/1 system-ui,sans-serif}
+#fab span{display:block;transition:transform .25s}
+#fab[aria-expanded="true"] span{transform:rotate(90deg);font-size:24px}
+#fab b{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#b8382f;color:#fff;font:700 13px/22px system-ui,sans-serif}
+#fab b[hidden]{display:none}
+body #chatBtn{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+body #callBtn{bottom:calc(146px + env(safe-area-inset-bottom,0px))}
+body #fbOpen{bottom:calc(214px + env(safe-area-inset-bottom,0px))}
+body :is(#chatBtn,#callBtn,#fbOpen){transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1),visibility .25s}
+body:not(.fab-open) :is(#chatBtn,#callBtn,#fbOpen){opacity:0;visibility:hidden;pointer-events:none;transform:translateY(40px) scale(.3)}
+body :is(#chat,#call){bottom:calc(78px + env(safe-area-inset-bottom,0px));transform-origin:26px 100%}
+body #fbPanel{bottom:calc(78px + env(safe-area-inset-bottom,0px));max-height:calc(100% - 100px)}
+:root:not([data-design]) #fab{background-image:linear-gradient(rgba(255,255,255,.14),rgba(0,0,0,.08))}
+:root[data-design="glas"][data-design] #fab{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.72));color:#1b2a5e}
+</style>
+<script>(()=>{
+const fab=document.createElement("button");fab.type="button";fab.id="fab";fab.setAttribute("aria-label","Menü");
+fab.innerHTML="<span>⋯</span><b hidden></b>";document.body.append(fab);
+const q=s=>document.querySelector(s),mark=fab.querySelector("b");
+const panels=()=>[q("#chat.open")&&q("#chatBtn"),q("#call.open")&&q("#callBtn"),q("#fbPanel:not([hidden])")&&q("#fbOpen")].filter(Boolean);
+function update(){
+ const busy=panels().length>0,menu=document.body.classList.contains("fab-open"),badge=q("#chatBadge");
+ fab.setAttribute("aria-expanded",busy||menu);
+ const n=badge&&!badge.hidden?badge.textContent:"";
+ if(mark.textContent!==n)mark.textContent=n;
+ mark.hidden=!n||menu||busy;
+ const icon=busy||menu?"✕":"⋯",span=fab.firstChild;
+ if(span.textContent!==icon)span.textContent=icon;
+}
+const menu=on=>{document.body.classList.toggle("fab-open",on);update()};
+fab.onclick=e=>{
+ e.stopPropagation();
+ const open=panels();
+ if(open.length){open.forEach(b=>b.click());menu(false)}else menu(!document.body.classList.contains("fab-open"));
+};
+/* Jeder andere Tipp klappt die drei Knöpfe wieder ein */
+addEventListener("click",e=>{if(!fab.contains(e.target))menu(false)},true);
+const watch=new MutationObserver(update);
+for(const s of ["#chat","#call","#fbPanel","#chatBtn"]){const el=q(s);if(el)watch.observe(el,{attributes:true,childList:true,subtree:s==="#chatBtn",characterData:true,attributeFilter:s==="#chatBtn"?["hidden"]:["class","hidden"]})}
+update();
+})();</script>
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 <script src="chat-online.js"></script>
 <script>
