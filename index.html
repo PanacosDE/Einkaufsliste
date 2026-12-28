@@ -98,13 +98,13 @@ body,#sheet,#menu{transition:background-color .3s,color .3s}
 #memos{display:flex;flex-direction:column;gap:14px}
 #noMemo{color:var(--mute);margin:0}
 </style>
-<nav class="apps" aria-label="Bereich"><button type="button" data-v="list" aria-pressed="true">Einkaufszettel</button><button type="button" data-v="calc" aria-pressed="false">Rechner</button><button type="button" data-v="notes" aria-pressed="false">Notizen</button><button type="button" data-v="recipes" aria-pressed="false">Rezepte</button><button type="button" data-v="bought" aria-pressed="false">Gekauft</button></nav>
+<nav class="apps" aria-label="Bereich"><button type="button" data-v="list" aria-pressed="true">Einkaufszettel</button><button type="button" data-v="calc" aria-pressed="false">Rechner</button><button type="button" data-v="notes" aria-pressed="false">Notizen</button><button type="button" data-v="recipes" aria-pressed="false">Rezepte</button><button type="button" data-v="bought" aria-pressed="false">Gekauft</button><button type="button" data-v="flyers" aria-pressed="false">Prospekte</button></nav>
 <header><div class="head"><h1 id="heading">Einkaufszettel</h1><button type="button" id="lang" aria-label="Sprache wechseln"></button><button type="button" id="theme" aria-expanded="false" aria-controls="menu" aria-label="Hellmodus">☀️</button></div>
 <div id="menu" hidden><div class="modes"><button type="button" data-m="light" aria-label="Hellmodus">☀️</button><button type="button" data-m="dark" aria-label="Dunkelmodus">🌙</button></div>
 <div id="colors" role="group" aria-label="Farbe wählen"><span>Farbe</span><button type="button" data-c="blau" style="--c:#1d4ed8" aria-label="Blau" aria-pressed="false"></button><button type="button" data-c="lila" style="--c:#7c3aed" aria-label="Lila" aria-pressed="false"></button><button type="button" data-c="orange" style="--c:#c2410c" aria-label="Orange" aria-pressed="false"></button><button type="button" data-c="pink" style="--c:#be185d" aria-label="Pink" aria-pressed="false"></button><label class="own"><input type="color" id="ownColor" value="#10a37f" aria-label="Eigene Farbe"></label></div>
 <button type="button" id="noColor">Farbe entfernen</button>
 <div id="bg"><label class="pickbg"><span>Hintergrundbild wählen</span><input type="file" id="bgFile" accept="image/*"></label>
-<div id="bgTools" hidden><label><span>Helligkeit</span><input type="range" id="bgLight" min="30" max="150" value="100"></label><label><span>Unschärfe</span><input type="range" id="bgBlur" min="0" max="20" value="0"></label><label><span>Durchsichtigkeit</span><input type="range" id="bgSee" min="0" max="90" value="25"></label><button type="button" id="bgOff">Bild entfernen</button></div>
+<div id="bgTools" hidden><label><span>Helligkeit</span><input type="range" id="bgLight" min="30" max="150" value="100"></label><label><span>Unschärfe</span><input type="range" id="bgBlur" min="0" max="20" value="0"></label><label><span>Durchsichtigkeit</span><input type="range" id="bgSee" min="0" max="90" value="25"></label><label><span>Waagerecht</span><input type="range" id="bgX" min="0" max="100" value="50"></label><label><span>Senkrecht</span><input type="range" id="bgY" min="0" max="100" value="50"></label><label><span>Vergrößern</span><input type="range" id="bgZoom" min="100" max="250" value="100"></label><button type="button" id="bgOff">Bild entfernen</button></div>
 <p id="bgNote" role="status" hidden></p></div></div><p id="status" role="status">Listen werden geladen …</p></header>
 <div class="view" id="view-list">
 <nav id="tabs" aria-label="Meine Listen"></nav>
@@ -160,6 +160,7 @@ li[data-s="no"] .name{color:var(--no)}
 <p id="noBought">Noch nichts gekauft. Komplett abgehakte Listen erscheinen hier.</p>
 <div id="boughtItems"></div>
 </div>
+<div class="view" id="view-flyers" hidden><nav id="shops" aria-label="Laden"></nav><section id="flyer"><h2 id="flyerName"></h2><p>Zeigt die aktuellen Angebote auf der Seite des Ladens.</p><a id="flyerLink" target="_blank" rel="noopener">Prospekt öffnen</a></section></div>
 <div class="view" id="view-calc" hidden>
 <div id="screen" aria-live="polite"><div id="expr"></div><div id="result">0</div></div>
 <div id="keys">
@@ -230,6 +231,15 @@ header h1{order:1;flex-basis:100%}
 #langs button[aria-pressed="true"]{border-color:var(--ink)}
 #langs svg{width:36px;height:24px;border-radius:4px;box-shadow:0 0 0 1px var(--line)}
 #find{border:0;border-radius:999px;background:var(--card);padding:0 18px}
+:root:not([data-design]){--soft:0 1px 2px rgba(0,0,0,.12),0 6px 16px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent)}
+:root:not([data-design]) :is(.apps,#items li,.row>input,#addName,#find,#theme,#lang,#fold,#reset,#view-notes .memo,.recipe,#keys button,#menu){box-shadow:var(--soft)}
+:root:not([data-design]) :is(.go,#tabs button,.apps button[aria-pressed="true"],#keys .eq,#chatBtn,#callBtn){box-shadow:0 4px 12px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.3);background-image:linear-gradient(rgba(255,255,255,.14),rgba(0,0,0,.08))}
+:root:not([data-design]) #tabs button[data-p][aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink),0 6px 14px rgba(0,0,0,.25)}
+:root:not([data-design]) .box button{box-shadow:0 2px 5px rgba(0,0,0,.15)}
+:root:not([data-design]) #bar{box-shadow:inset 0 2px 4px rgba(0,0,0,.2)}
+:root:not([data-design]) #fill{background-image:linear-gradient(rgba(255,255,255,.3),transparent)}
+:root:not([data-design]) :is(h1,h2){text-shadow:0 2px 6px rgba(0,0,0,.15)}
+:root:not([data-design]) button:not(:disabled):active{transform:scale(.96)}
 .apps{overflow-x:auto}
 .apps button{font-size:12.5px}
 #noBought{color:var(--mute);margin:0}
@@ -310,13 +320,13 @@ const say=t=>$("status").textContent=t;
 
 const appTabs=[...document.querySelectorAll(".apps button")];
 function show(v){
-  $("view-list").hidden=v!=="list";$("view-calc").hidden=v!=="calc";$("view-notes").hidden=v!=="notes";$("view-recipes").hidden=v!=="recipes";$("view-bought").hidden=v!=="bought";$("status").hidden=v==="calc"||v==="recipes"||v==="bought";
-  $("heading").textContent={calc:"Rechner",notes:"Notizen",recipes:"Rezepte",bought:"Gekauft"}[v]||"Einkaufszettel";
+  $("view-list").hidden=v!=="list";$("view-calc").hidden=v!=="calc";$("view-notes").hidden=v!=="notes";$("view-recipes").hidden=v!=="recipes";$("view-bought").hidden=v!=="bought";$("view-flyers").hidden=v!=="flyers";$("status").hidden=v==="flyers"||v==="calc"||v==="recipes"||v==="bought";
+  $("heading").textContent={calc:"Rechner",notes:"Notizen",recipes:"Rezepte",bought:"Gekauft",flyers:"Prospekte"}[v]||"Einkaufszettel";
   appTabs.forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
   try{localStorage.setItem(KEY+"-view",v)}catch(e){}
 }
 appTabs.forEach(b=>b.onclick=()=>show(b.dataset.v));
-try{const v=localStorage.getItem(KEY+"-view");if(v==="calc"||v==="notes"||v==="recipes"||v==="bought")show(v)}catch(e){}
+try{const v=localStorage.getItem(KEY+"-view");if(v==="calc"||v==="notes"||v==="recipes"||v==="bought"||v==="flyers")show(v)}catch(e){}
 
 let notes={},ncol=null,shutNotes=new Set();
 try{shutNotes=new Set(JSON.parse(localStorage.getItem(KEY+"-notes-folded"))||[])}catch(e){}
@@ -818,8 +828,8 @@ function renderDone(){
   $("noBought").hidden=!!ids.length;
   box.replaceChildren(...ids.map(h=>{
     const e=bought[h],d=make("details"),s=make("summary"),ul=make("ul");
-    d.dataset.id=h;d.open=open.has(h);
-    s.append(make("b",e.name),make("small",new Date(e.date).toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit",year:"numeric"})));
+    d.dataset.id=h;d.dataset.date=e.date;d.open=open.has(h);
+    s.append(make("b",e.name),make("small",new Date(e.date).toLocaleString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})+" Uhr"));
     ul.append(...e.items.map(x=>make("li",x.note?x.name+" ("+x.note+")":x.name)));
     const again=make("button","Wieder als Liste"),del=make("button","Löschen","gone");
     again.onclick=()=>{
@@ -921,7 +931,7 @@ try{
 (()=>{
 const $=id=>document.getElementById(id),KEY="einkaufszettel-v1-wall";
 const wall=document.createElement("div");wall.id="wall";wall.hidden=true;wall.setAttribute("aria-hidden","true");document.body.prepend(wall);
-let state={img:"",light:100,blur:0,see:25};
+let state={img:"",light:100,blur:0,see:25,x:50,y:50,zoom:100};
 try{state={...state,...JSON.parse(localStorage.getItem(KEY))}}catch(e){}
 const note=t=>{$("bgNote").textContent=t;$("bgNote").hidden=!t};
 function show(){
@@ -930,6 +940,10 @@ function show(){
   wall.style.backgroundImage=state.img?`url("${state.img}")`:"";
   wall.style.filter=`brightness(${state.light}%) blur(${state.blur}px)`;
   $("bgLight").value=state.light;$("bgBlur").value=state.blur;$("bgSee").value=state.see;
+  $("bgX").value=state.x;$("bgY").value=state.y;$("bgZoom").value=state.zoom;
+  wall.style.backgroundPosition=`${state.x}% ${state.y}%`;
+  wall.style.transformOrigin=`${state.x}% ${state.y}%`;
+  wall.style.transform=`scale(${state.zoom/100})`;
   document.documentElement.style.setProperty("--solid",(100-state.see)+"%");
 }
 function keep(){try{localStorage.setItem(KEY,JSON.stringify(state));note("")}catch(e){note("Das Bild konnte nicht gespeichert werden.")}}
@@ -941,16 +955,16 @@ $("bgFile").onchange=()=>{
     c.width=Math.round(img.width*f);c.height=Math.round(img.height*f);
     c.getContext("2d").drawImage(img,0,0,c.width,c.height);
     URL.revokeObjectURL(url);
-    state.img=c.toDataURL("image/jpeg",.8);show();keep();$("bgFile").value="";
+    state.img=c.toDataURL("image/jpeg",.8);state.x=50;state.y=50;state.zoom=100;show();keep();$("bgFile").value="";
   };
   img.onerror=()=>{URL.revokeObjectURL(url);note("Dieses Bild konnte nicht gelesen werden.")};
   img.src=url;
 };
-for(const [id,key] of [["bgLight","light"],["bgBlur","blur"],["bgSee","see"]]){
+for(const [id,key] of [["bgLight","light"],["bgBlur","blur"],["bgSee","see"],["bgX","x"],["bgY","y"],["bgZoom","zoom"]]){
   $(id).oninput=()=>{state[key]=Number($(id).value);show()};
   $(id).onchange=keep;
 }
-$("bgOff").onclick=e=>{e.stopPropagation();state={img:"",light:100,blur:0,see:25};show();keep()};
+$("bgOff").onclick=e=>{e.stopPropagation();state={img:"",light:100,blur:0,see:25,x:50,y:50,zoom:100};show();keep()};
 show();
 })();
 </script>
@@ -1082,7 +1096,7 @@ Object.entries({
 "Anrufen":["Call","Bellen","Ara","Appeler","Zadzwoń","Ring","Ring","電話"],
 "Aus Kontakten wählen":["Choose from contacts","Kies uit contacten","Rehberden seç","Choisir dans les contacts","Wybierz z kontaktów","Välj från kontakter","Velg fra kontakter","連絡先から選ぶ"],
 "Telefonnummer":["Phone number","Telefoonnummer","Telefon numarası","Numéro de téléphone","Numer telefonu","Telefonnummer","Telefonnummer","電話番号"],
-"Die Rezeptsammlung wird noch erweitert.":["The recipe collection will be expanded.","De receptenverzameling wordt nog uitgebreid.","Tarif koleksiyonu genişletilecek.","La collection de recettes va s’agrandir.","Zbiór przepisów będzie rozszerzany.","Receptsamlingen kommer att utökas.","Oppskriftssamlingen blir utvidet.","レシピは今後追加されます。"],
+"Ecken":["Corners","Hoeken","Köşeler","Coins","Rogi","Hörn","Hjørner","角"],"Waagerecht":["Horizontal","Horizontaal","Yatay","Horizontal","Poziomo","Vågrätt","Vannrett","左右"],"Senkrecht":["Vertical","Verticaal","Dikey","Vertical","Pionowo","Lodrätt","Loddrett","上下"],"Vergrößern":["Zoom","Zoom","Yakınlaştır","Zoom","Powiększenie","Zooma","Zoom","拡大"],"Prospekte":["Flyers","Folders","Broşürler","Prospectus","Gazetki","Reklamblad","Kundeaviser","チラシ"],"Prospekt öffnen":["Open flyer","Folder openen","Broşürü aç","Ouvrir le prospectus","Otwórz gazetkę","Öppna reklambladet","Åpne kundeavisen","チラシを開く"],"Ecken zurücksetzen":["Reset corners","Hoeken herstellen","Köşeleri sıfırla","Réinitialiser les coins","Przywróć rogi","Återställ hörn","Tilbakestill hjørner","角をリセット"],"Die Rezeptsammlung wird noch erweitert.":["The recipe collection will be expanded.","De receptenverzameling wordt nog uitgebreid.","Tarif koleksiyonu genişletilecek.","La collection de recettes va s’agrandir.","Zbiór przepisów będzie rozszerzany.","Receptsamlingen kommer att utökas.","Oppskriftssamlingen blir utvidet.","レシピは今後追加されます。"],
 "Wieder als Liste":["Use as list again","Opnieuw als lijst","Tekrar liste yap","Refaire une liste","Utwórz listę ponownie","Gör till lista igen","Lag liste igjen","もう一度リストにする"],
 "Dieses Bild konnte nicht gelesen werden.":["This image could not be read.","Afbeelding niet leesbaar.","Resim okunamadı.","Image illisible.","Nie można odczytać obrazu.","Bilden kunde inte läsas.","Bildet kunne ikke leses.","画像を読み込めません。"]
 }).forEach(([k,v])=>["en","nl","tr","fr","pl","sv","no","ja"].forEach((c,n)=>DICT[c][k]=v[n]));
@@ -1331,6 +1345,240 @@ if(navigator.contacts&&navigator.contacts.select){
 render();
 })();
 </script>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+#designs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+#designs span{grid-column:1/-1;color:var(--mute);font-size:14px}
+#designs button{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:14px;text-align:left}
+#designs i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--p);border:1px solid var(--line)}
+#designs button[aria-pressed="true"]{border:2px solid var(--ink);font-weight:700}
+#menu{max-height:70vh;overflow-y:auto}
+
+:root[data-design][data-design]{--yes:#4cc38a;--no:#ff7a70}
+:root[data-design="ozean"][data-design]{--bg:#062b45;--paper:#0d3d5e;--ink:#eaf7ff;--mute:#a9cfe4;--line:#2b6286;--accent:#5ee0f0;--on-accent:#04263c;--on:#04263c;color-scheme:dark;
+ --scene:radial-gradient(circle at 15% 20%,rgba(255,255,255,.10) 0 18px,transparent 19px),radial-gradient(circle at 80% 35%,rgba(255,255,255,.07) 0 34px,transparent 35px),radial-gradient(circle at 60% 80%,rgba(255,255,255,.08) 0 12px,transparent 13px),linear-gradient(180deg,#0e6a93,#062b45 55%,#031524);
+ --tile:rgba(255,255,255,.10);--edge:1px solid rgba(160,230,255,.25);--round:26px;--shadow:0 8px 20px rgba(0,0,0,.25)}
+:root[data-design="sonne"][data-design]{--bg:#fff1e6;--paper:#fffaf5;--ink:#3b1b14;--mute:#7a4a3c;--line:#f0c4ac;--accent:#c2410c;--on-accent:#fff;--on:#fff;--yes:#1f7a45;--no:#b8382f;color-scheme:light;
+ --scene:radial-gradient(circle at 85% 8%,#fff3b0 0 46px,rgba(255,214,120,.55) 47px 70px,transparent 110px),linear-gradient(180deg,#ffd9a0,#ffc2b4 45%,#f3c4e0);
+ --tile:rgba(255,255,255,.62);--edge:1px solid rgba(255,255,255,.9);--round:22px;--shadow:0 6px 18px rgba(180,80,40,.18)}
+:root[data-design="galaxie"][data-design]{--bg:#0d0a1f;--paper:#1b1538;--ink:#f1ecff;--mute:#b4a9dc;--line:#463a7a;--accent:#b794ff;--on-accent:#160d33;--on:#160d33;color-scheme:dark;
+ --scene:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent) 0 0/130px 150px,radial-gradient(1px 1px at 90px 80px,#fff,transparent) 0 0/170px 190px,radial-gradient(2px 2px at 40px 120px,#cbb5ff,transparent) 0 0/230px 210px,radial-gradient(circle at 80% 15%,#4b2a85,transparent 55%),radial-gradient(circle at 10% 75%,#123a70,transparent 50%),#0d0a1f;
+ --tile:rgba(120,90,220,.22);--edge:1px solid rgba(183,148,255,.45);--round:18px;--shadow:0 0 16px rgba(150,110,255,.25)}
+:root[data-design="papier"][data-design]{--bg:#fdf8ea;--paper:#fffdf5;--ink:#1d2a4d;--mute:#566180;--line:#c9bd99;--accent:#1f4fa8;--on-accent:#fff;--on:#fff;--yes:#1f7a45;--no:#b8382f;color-scheme:light;
+ --scene:linear-gradient(90deg,transparent 30px,rgba(214,70,70,.45) 30px 32px,transparent 32px),repeating-linear-gradient(180deg,transparent 0 31px,rgba(70,120,200,.22) 31px 32px),#fdf8ea;
+ --tile:#fffdf5;--edge:2px solid #1d2a4d;--round:14px 4px 16px 5px;--shadow:3px 4px 0 rgba(29,42,77,.18)}
+:root[data-design="neon"][data-design]{--bg:#05050a;--paper:#0e0e18;--ink:#f4f4ff;--mute:#9fd9ff;--line:#2de2e6;--accent:#ff2fb3;--on-accent:#12000b;--on:#05050a;color-scheme:dark;
+ --scene:linear-gradient(rgba(45,226,230,.13) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,rgba(45,226,230,.13) 1px,transparent 1px) 0 0/34px 34px,radial-gradient(circle at 50% 110%,#4a0b4f,transparent 60%),#05050a;
+ --tile:#0e0e18;--edge:2px solid #2de2e6;--round:6px;--shadow:0 0 12px rgba(45,226,230,.5)}
+:root[data-design="kirsche"][data-design]{--bg:#fff0f4;--paper:#fff9fb;--ink:#4a1830;--mute:#86506a;--line:#f3bfd0;--accent:#b8235f;--on-accent:#fff;--on:#fff;--yes:#1f7a45;--no:#b8382f;color-scheme:light;
+ --scene:radial-gradient(ellipse 9px 6px at 30px 40px,#f7a8c0 90%,transparent) 0 0/150px 170px,radial-gradient(ellipse 6px 9px at 100px 110px,#fbc4d4 90%,transparent) 0 0/190px 160px,radial-gradient(ellipse 8px 5px at 60px 150px,#f48fb1 90%,transparent) 0 0/230px 240px,linear-gradient(180deg,#ffe3ec,#fff6f8);
+ --tile:#fffafc;--edge:1px solid #f3bfd0;--round:28px;--shadow:0 6px 16px rgba(184,35,95,.14)}
+
+:root[data-design="bloecke"][data-design]{--bg:#6fb6ee;--paper:#fffdf3;--ink:#1d1b33;--mute:#56546e;--line:#c8c4dd;--accent:#3d7a27;--on-accent:#fff;--on:#fff;--yes:#1f7a45;--no:#b8382f;color-scheme:light;
+ --scene:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='160' shape-rendering='crispEdges'><path fill='%23875a36' d='M0 16h64v144H0z'/><path fill='%23704828' d='M8 40h8v8H8zM40 32h8v8h-8zM24 64h8v8h-8zM56 80h8v8h-8zM0 96h8v8H0zM32 112h8v8h-8zM16 136h8v8h-8zM48 144h8v8h-8z'/><path fill='%23a0704a' d='M24 48h8v8h-8zM48 64h8v8h-8zM8 80h8v8H8zM40 96h8v8h-8zM56 128h8v8h-8z'/><path fill='%2357a639' d='M0 0h64v24H0zM8 24h8v8H8zM32 24h16v8H32z'/><path fill='%236fc04a' d='M0 0h16v8H0zM32 0h8v8h-8zM48 8h8v8h-8z'/></svg>") left bottom/64px 160px repeat-x,linear-gradient(#fff 0 0) 0 176px/96px 24px no-repeat,linear-gradient(#fff 0 0) 24px 152px/48px 24px no-repeat,linear-gradient(#fff 0 0) 100% 360px/120px 24px no-repeat,linear-gradient(#fff 0 0) 85% 336px/56px 24px no-repeat,linear-gradient(#6fb6ee,#bfe4ff);
+ --tile:#fffdf3;--edge:3px solid #1d1b33;--round:0px;--shadow:5px 5px 0 #1d1b33}
+:root[data-design="bloecke"][data-design] :is(button,input){border-radius:0!important}
+:root[data-design="bloecke"] h2{font-size:1.25rem}
+:root[data-design="lava"][data-design]{--bg:#160807;--paper:#2a100c;--ink:#ffeee6;--mute:#e0ab98;--line:#6e2a1c;--accent:#ff7a1f;--on-accent:#1d0900;--on:#160807;color-scheme:dark;
+ --scene:radial-gradient(circle at 20% 105%,#ff5a00,transparent 45%),radial-gradient(circle at 85% 95%,#c31500,transparent 50%),radial-gradient(circle at 70% 10%,#4a0f08,transparent 55%),#160807;
+ --tile:rgba(60,18,10,.82);--edge:1px solid #ff6a2a;--round:16px;--shadow:0 0 14px rgba(255,90,20,.35)}
+:root[data-design="winter"][data-design]{--bg:#eaf4fd;--paper:#fafdff;--ink:#142c46;--mute:#4d6a86;--line:#bcd6ee;--accent:#1769aa;--on-accent:#fff;--on:#fff;--yes:#1f7a45;--no:#b8382f;color-scheme:light;
+ --scene:radial-gradient(3px 3px at 25px 35px,#fff 60%,transparent) 0 0/110px 130px,radial-gradient(4px 4px at 80px 90px,#fff 60%,transparent) 0 0/170px 150px,radial-gradient(2px 2px at 50px 140px,#fff 60%,transparent) 0 0/90px 190px,linear-gradient(180deg,#8fbbe3,#cfe5f8 45%,#f4faff);
+ --tile:rgba(255,255,255,.86);--edge:1px solid #fff;--round:24px;--shadow:0 6px 16px rgba(30,80,130,.18)}
+:root[data-design="bloecke"][data-design] header,:root[data-design="bloecke"][data-design] #sheet>div:first-child{background:#fffdf3;border:3px solid #1d1b33;box-shadow:5px 5px 0 #1d1b33;padding:10px 12px}
+:root[data-design="bloecke"] :is(h1,h2){font-family:"Pixelify Sans",ui-monospace,monospace}
+:root[data-design="lava"] :is(h1,h2){text-shadow:0 0 12px #ff5a00}
+:root[data-design="bloecke"] h1::after{content:" ⛏️"}
+:root[data-design="lava"] h1::after{content:" 🔥"}
+:root[data-design="winter"] h1::after{content:" ❄️"}
+:root[data-design] body{background:var(--bg)}
+:root[data-design] body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--scene);pointer-events:none}
+:root[data-design]:not(.wall) body{--card:var(--tile)}
+:root[data-design] :is(#items li,.memo,.recipe,.apps,#screen,#keys button,#boughtItems details,#profile,#tabs button:not([data-p]):not([aria-pressed="true"]),#theme,#lang,#fold,.row>input,#addName,.phone a,.msg div){border:var(--edge);border-radius:var(--round);box-shadow:var(--shadow)}
+:root[data-design] :is(.go,#addNote,#newBtn){border-radius:var(--round);box-shadow:var(--shadow);background:var(--accent);color:var(--on-accent);border:var(--edge)}
+:root[data-design] :is(#menu,#chat,#call){border:var(--edge);box-shadow:var(--shadow)}
+:root[data-design] #screen{background:var(--card);padding:14px}
+:root[data-design] header{padding:2px 0}
+:root[data-design="papier"] body{font-family:"Patrick Hand","Atkinson Hyperlegible",cursive;font-size:19px}
+:root[data-design="papier"] :is(h1,h2){font-family:"Patrick Hand",cursive}
+:root[data-design="neon"] :is(h1,h2){font-family:ui-monospace,monospace;text-transform:uppercase;text-shadow:0 0 8px #ff2fb3,0 0 18px #ff2fb3}
+:root[data-design="galaxie"] :is(h1,h2){text-shadow:0 0 12px #b794ff}
+:root[data-design="sonne"] :is(h1,h2),:root[data-design="kirsche"] :is(h1,h2){font-family:Georgia,serif}
+:root[data-design="ozean"] h1::after{content:" 🐚"}
+:root[data-design="kirsche"] h1::after{content:" 🌸"}
+:root[data-design="galaxie"] h1::after{content:" ✨"}
+:root[data-design="sonne"] h1::after{content:" 🌅"}
+</style>
+<script>
+(()=>{
+const KEY="einkaufszettel-v1-design",root=document.documentElement,$=id=>document.getElementById(id);
+const LIST=[["","Standard","linear-gradient(135deg,#fff 50%,#222 50%)"],["ozean","Ozean","linear-gradient(#0e6a93,#031524)"],["sonne","Abendrot","linear-gradient(#ffd9a0,#f3a0c0)"],["galaxie","Galaxie","radial-gradient(circle,#b794ff,#0d0a1f)"],["papier","Notizblock","repeating-linear-gradient(#fdf8ea 0 6px,#9db8e0 6px 8px)"],["neon","Neon","linear-gradient(135deg,#ff2fb3,#05050a 50%,#2de2e6)"],["kirsche","Kirschblüte","radial-gradient(circle,#f48fb1,#ffe3ec)"],["bloecke","Blockwelt","linear-gradient(#57a639 0 35%,#875a36 0)"],["glas","Liquid Glass","linear-gradient(135deg,#8ec5ff,#c9a7ff 55%,#ff9fc6)"],["pride","Pride","linear-gradient(#e40303 0 16.6%,#ff8c00 0 33.3%,#ffed00 0 50%,#008026 0 66.6%,#004dff 0 83.3%,#750787 0)"],["lava","Lava","radial-gradient(circle at 50% 100%,#ff7a1f,#160807)"],["winter","Winter","linear-gradient(#8fbbe3,#fff)"]];
+const box=document.createElement("div");box.id="designs";box.innerHTML="<span>Design</span>";
+function use(id){
+  if(id)root.dataset.design=id;else delete root.dataset.design;
+  box.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.d===id));
+  try{id?localStorage.setItem(KEY,id):localStorage.removeItem(KEY)}catch(e){}
+}
+for(const [id,name,preview] of LIST){
+  const b=document.createElement("button"),dot=document.createElement("i");
+  b.type="button";b.dataset.d=id;dot.style.setProperty("--p",preview);b.append(dot,document.createTextNode(name));
+  b.onclick=()=>{if(id)$("noColor").click();use(id)};
+  box.append(b);
+}
+$("menu").prepend(box);
+/* wer Hell, Dunkel oder eine Farbe wählt, verlässt das Design */
+document.querySelectorAll(".modes button,#colors button,#noColor").forEach(b=>b.addEventListener("click",()=>use("")));
+$("ownColor").addEventListener("input",()=>use(""));
+let saved="";try{saved=localStorage.getItem(KEY)||""}catch(e){}
+use(LIST.some(d=>d[0]===saved)?saved:"");
+})();
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=Lora:wght@400;700&family=Courier+Prime:wght@400;700&family=Baloo+2:wght@400;700&family=Caveat:wght@500;700&family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root[data-font][data-font] :is(body,h1,h2){font-family:var(--f)}
+:root[data-font="pixel"]{--f:"Pixelify Sans",ui-monospace,monospace}
+:root[data-font="rund"]{--f:"Nunito",ui-rounded,sans-serif}
+:root[data-font="serif"]{--f:"Lora",Georgia,serif}
+:root[data-font="hand"]{--f:"Patrick Hand",cursive}
+:root[data-font="schreib"]{--f:"Caveat",cursive}
+:root[data-font="maschine"]{--f:"Courier Prime","Courier New",monospace}
+:root[data-font="comic"]{--f:"Baloo 2","Comic Sans MS",sans-serif}
+#fonts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+#fonts span{grid-column:1/-1;color:var(--mute);font-size:14px}
+#fonts button{padding:6px 8px;font-size:16px}
+#fonts button[aria-pressed="true"]{border:2px solid var(--ink);font-weight:700}
+</style>
+<script>
+(()=>{
+const KEY="einkaufszettel-v1-font",root=document.documentElement;
+const LIST=[["","Standard",""],["rund","Rund",'"Nunito",sans-serif'],["serif","Klassisch",'"Lora",Georgia,serif'],["hand","Handschrift",'"Patrick Hand",cursive'],["schreib","Schreibschrift",'"Caveat",cursive'],["maschine","Schreibmaschine",'"Courier Prime",monospace'],["comic","Verspielt",'"Baloo 2",sans-serif'],["pixel","Pixel",'"Pixelify Sans",monospace']];
+const box=document.createElement("div");box.id="fonts";box.innerHTML="<span>Schrift</span>";
+function use(id){
+  if(id)root.dataset.font=id;else delete root.dataset.font;
+  box.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===id));
+  try{id?localStorage.setItem(KEY,id):localStorage.removeItem(KEY)}catch(e){}
+}
+for(const [id,name,family] of LIST){
+  const b=document.createElement("button");b.type="button";b.dataset.f=id;b.textContent=name;
+  if(family)b.style.fontFamily=family;
+  b.onclick=()=>use(id);box.append(b);
+}
+document.getElementById("designs").after(box);
+let saved="";try{saved=localStorage.getItem(KEY)||""}catch(e){}
+use(LIST.some(f=>f[0]===saved)?saved:"");
+})();
+</script>
+<style>
+#corners{display:flex;align-items:center;gap:10px}
+#corners input{flex:1;min-width:0;min-height:44px;padding:0;border:0;background:transparent;accent-color:var(--accent)}
+:root[data-radius] :is(button,input,select,textarea,.apps,#items li,#view-notes .memo,.recipe,#menu,#langs,#chat,#call,.msg div,.phone a,#flyer,#flyerLink){border-radius:var(--r)!important}
+:root[data-radius][data-design] :is(header,#sheet>div:first-child){border-radius:var(--r)!important}
+:root[data-radius] :is(#bar,#fill){border-radius:calc(var(--r)/3)!important}
+:root[data-radius] :is(#corners input,#items .note){border-radius:0!important}
+</style>
+<script>(()=>{
+const KEY="einkaufszettel-v1-radius",root=document.documentElement,menu=document.getElementById("menu");
+const row=document.createElement("label");row.id="corners";row.innerHTML='<span>Ecken</span><input type="range" min="0" max="30" step="1">';
+const s=row.querySelector("input");
+const set=v=>{root.dataset.radius=v;root.style.setProperty("--r",v+"px")};
+let v=null;try{v=localStorage.getItem(KEY)}catch(e){}
+s.value=v===null?22:v;if(v!==null)set(v);
+s.addEventListener("input",()=>{set(s.value);try{localStorage.setItem(KEY,s.value)}catch(e){}});
+const back=document.createElement("button");back.type="button";back.id="cornersOff";back.textContent="Ecken zurücksetzen";
+back.onclick=()=>{delete root.dataset.radius;root.style.removeProperty("--r");s.value=22;try{localStorage.removeItem(KEY)}catch(e){}};
+menu.append(row,back);
+})();</script>
+<style>
+:root[data-design="pride"][data-design]{--bg:#e9d9f2;--paper:#ffffff;--ink:#24132f;--mute:#5d4a6b;--line:#ddcbe8;--accent:#750787;--on-accent:#fff;--on:#fff;--yes:#00712a;--no:#c4101c;color-scheme:light;
+ --scene:linear-gradient(160deg,#e40303 0 16.6%,#ff8c00 0 33.3%,#ffed00 0 50%,#008026 0 66.6%,#004dff 0 83.3%,#750787 0);
+ --tile:rgba(255,255,255,.94);--edge:2px solid #fff;--round:20px;--shadow:0 6px 16px rgba(40,0,60,.3)}
+:root[data-design="pride"][data-design] header,:root[data-design="pride"][data-design] #sheet>div:first-child{background:rgba(255,255,255,.94);border-radius:20px;box-shadow:0 6px 16px rgba(40,0,60,.3);padding:10px 12px}
+:root[data-design="pride"][data-design] #fill{background:linear-gradient(90deg,#e40303,#ff8c00,#ffed00,#008026,#004dff,#750787)}
+:root[data-design="pride"] h1::after{content:" 🏳️‍🌈"}
+</style>
+<style>
+:root[data-design="glas"][data-design]{--bg:#1b2a5e;--paper:#2a3a78;--ink:#ffffff;--mute:#dbe4ff;--line:rgba(255,255,255,.35);--accent:#ffffff;--on-accent:#1b2a5e;--on:#06231a;--yes:#6ff0b0;--no:#ffb0b8;color-scheme:dark;
+ --scene:radial-gradient(circle at 12% 12%,#3fd0ff 0 70px,transparent 190px),radial-gradient(circle at 92% 28%,#ff5fae 0 60px,transparent 210px),radial-gradient(circle at 18% 62%,#8b5cff 0 80px,transparent 230px),radial-gradient(circle at 85% 88%,#ffb347 0 50px,transparent 200px),linear-gradient(160deg,#1b2a5e,#2b1b5a);
+ --tile:rgba(255,255,255,.13);--edge:1px solid rgba(255,255,255,.35);--round:26px;--shadow:0 10px 30px rgba(5,10,40,.35),inset 0 1px 1px rgba(255,255,255,.6),inset 0 -1px 1px rgba(255,255,255,.2)}
+:root[data-design="glas"][data-design] header,:root[data-design="glas"][data-design] #sheet>div:first-child{background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.07));border:var(--edge);border-radius:26px;box-shadow:var(--shadow);padding:10px 12px}
+:root[data-design="glas"][data-design] :is(header,#sheet>div:first-child,.apps,#items li,#view-notes .memo,.recipe,#theme,#lang,#fold,.row>input,#addName,#find,#reset,#keys button){-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%)}
+:root[data-design="glas"][data-design] :is(#menu,#chat,#call){background:rgba(35,45,100,.82);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%)}
+:root[data-design="glas"][data-design] :is(.go,#chatBtn,#callBtn,.apps button[aria-pressed="true"]){background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.72));color:#1b2a5e;box-shadow:0 6px 18px rgba(5,10,40,.35),inset 0 1px 1px #fff}
+:root[data-design="glas"] ::placeholder{color:rgba(255,255,255,.75)}
+:root[data-design="glas"][data-design] #reset{background:rgba(255,255,255,.16);border:var(--edge);color:#fff}
+:root[data-design="glas"] h1::after{content:" 💧"}
+</style>
+<style>
+.apps button[data-n]::after{content:attr(data-n);display:inline-block;min-width:16px;height:16px;margin-left:2px;padding:0 4px;border-radius:8px;background:#b8382f;color:#fff;font:700 11px/16px system-ui,sans-serif;vertical-align:top}
+</style>
+<script>(()=>{
+const KEY="einkaufszettel-v1-boughtseen",tab=document.querySelector('.apps [data-v="bought"]'),box=document.getElementById("boughtItems");
+let seen=0;try{seen=Number(localStorage.getItem(KEY))}catch(e){}
+const store=v=>{seen=v;try{localStorage.setItem(KEY,v)}catch(e){}};
+if(!seen)store(Date.now());
+function update(){
+ if(tab.getAttribute("aria-pressed")==="true")store(Date.now());
+ const n=[...box.querySelectorAll("details")].filter(d=>Number(d.dataset.date)>seen).length;
+ if(n)tab.dataset.n=n;else delete tab.dataset.n;
+}
+new MutationObserver(update).observe(box,{childList:true});
+new MutationObserver(update).observe(tab,{attributes:true,attributeFilter:["aria-pressed"]});
+update();
+})();</script>
+<style>
+@keyframes soft-in{from{opacity:0;transform:translateY(10px)}}
+@keyframes pop-in{from{opacity:0;transform:scale(.94)}}
+@keyframes pulse{50%{transform:scale(1.18)}}
+.view:not([hidden]),#sheet:not([hidden]){animation:soft-in .28s cubic-bezier(.2,.8,.2,1)}
+#chat:not([hidden]),#call:not([hidden]),.takeForm{animation:pop-in .24s cubic-bezier(.2,.8,.2,1);transform-origin:bottom left}
+#langs:not([hidden]){animation:pop-in .2s ease-out}
+details[open]>:not(summary){animation:soft-in .24s ease-out}
+.box button[aria-pressed="true"]{animation:pulse .28s ease-out}
+.apps button,#tabs button,.box button,#bar,input,select,textarea,.recipe,#items li,.memo,#chatBtn,#callBtn{transition:background-color .25s,color .25s,border-color .25s,box-shadow .25s,transform .12s ease-out,border-radius .2s}
+button:active{transform:scale(.96)}
+html{scroll-behavior:smooth}
+</style>
+<script>(()=>{
+const reduce=matchMedia("(prefers-reduced-motion: reduce)");
+function watch(id){
+ const box=document.getElementById(id);if(!box)return;
+ const key=el=>(el.querySelector(".name,summary,b")||el).textContent;
+ let known=new Set([...box.children].map(key));
+ new MutationObserver(()=>{
+  const all=[...box.children];let n=0;
+  if(!reduce.matches)for(const el of all)if(!known.has(key(el)))el.animate([{opacity:0,transform:"translateY(12px) scale(.97)"},{opacity:1,transform:"none"}],{duration:280,delay:Math.min(n++,6)*40,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"});
+  known=new Set(all.map(key));
+ }).observe(box,{childList:true});
+}
+["items","tabs","boughtItems","msgs","phones"].forEach(watch);
+})();</script>
+<style>
+.apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:24px}
+.apps button{position:relative}
+.apps{position:relative}
+.apps::after{content:"";position:absolute;left:18px;right:18px;top:50%;height:1px;background:color-mix(in srgb,var(--ink) 30%,transparent);pointer-events:none}
+.apps button:not(:nth-child(3n+1))::before{content:"";position:absolute;left:-3px;top:28%;bottom:28%;width:1px;background:color-mix(in srgb,var(--ink) 30%,transparent);pointer-events:none}
+#shops{display:flex;flex-wrap:wrap;gap:8px}
+#shops button{padding:0 16px;min-height:44px}
+#shops button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
+#flyer{display:flex;flex-direction:column;gap:12px;padding:20px;border:1px solid var(--line);border-radius:20px;background:var(--paper)}
+#flyer h2,#flyer p{margin:0}
+#flyer p{color:var(--mute)}
+#flyerLink{display:block;text-align:center;padding:14px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:700;text-decoration:none}
+</style>
+<script>(()=>{
+const KEY="einkaufszettel-v1-shop",$=id=>document.getElementById(id);
+const SHOPS=[["Lidl","https://www.lidl.de/c/online-prospekte/s10005610"],["ALDI Süd","https://www.aldi-sued.de/prospekte"],["ALDI Nord","https://www.aldi-nord.de/prospekte.html"],["REWE","https://www.rewe.de/angebote"],["EDEKA","https://www.edeka.de/"],["Kaufland","https://filiale.kaufland.de/prospekte.html"],["PENNY","https://www.penny.de/angebote"],["Netto","https://www.netto-online.de/"],["Norma","https://www.norma-online.de/"],["Globus","https://www.globus.de/"],["Marktkauf","https://www.marktkauf.de/"],["dm","https://www.dm.de/"],["Rossmann","https://www.rossmann.de/"],["Müller","https://www.mueller.de/"],["Action","https://www.action.com/de-de/"],["TEDi","https://www.tedi.com/"],["OBI","https://www.obi.de/"],["toom","https://toom.de/"]];
+let current="Lidl";try{current=localStorage.getItem(KEY)||current}catch(e){}
+function pick(name){
+ const shop=SHOPS.find(s=>s[0]===name)||SHOPS[0];
+ $("flyerName").textContent=shop[0];$("flyerLink").href=shop[1];
+ for(const b of $("shops").children)b.setAttribute("aria-pressed",b.textContent===shop[0]);
+ try{localStorage.setItem(KEY,shop[0])}catch(e){}
+}
+$("shops").append(...SHOPS.map(([name])=>{const b=document.createElement("button");b.type="button";b.textContent=name;b.onclick=()=>pick(name);return b}));
+pick(current);
+})();</script>
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 <script src="chat-online.js"></script>
 </body>
