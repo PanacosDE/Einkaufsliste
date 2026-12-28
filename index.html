@@ -1079,6 +1079,9 @@ Object.entries({
 "+ Neue Liste":["+ New list","+ Nieuwe lijst","+ Yeni liste","+ Nouvelle liste","+ Nowa lista","+ Ny lista","+ Ny liste","+ 新規リスト"],
 "Liste auswählen":["Choose list","Lijst kiezen","Liste seç","Choisir la liste","Wybierz listę","Välj lista","Velg liste","リストを選ぶ"],
 "+ Zur Liste":["+ To list","+ Naar lijst","+ Listeye","+ Vers la liste","+ Na listę","+ Till listan","+ Til listen","+ リストへ"],
+"Anrufen":["Call","Bellen","Ara","Appeler","Zadzwoń","Ring","Ring","電話"],
+"Aus Kontakten wählen":["Choose from contacts","Kies uit contacten","Rehberden seç","Choisir dans les contacts","Wybierz z kontaktów","Välj från kontakter","Velg fra kontakter","連絡先から選ぶ"],
+"Telefonnummer":["Phone number","Telefoonnummer","Telefon numarası","Numéro de téléphone","Numer telefonu","Telefonnummer","Telefonnummer","電話番号"],
 "Die Rezeptsammlung wird noch erweitert.":["The recipe collection will be expanded.","De receptenverzameling wordt nog uitgebreid.","Tarif koleksiyonu genişletilecek.","La collection de recettes va s’agrandir.","Zbiór przepisów będzie rozszerzany.","Receptsamlingen kommer att utökas.","Oppskriftssamlingen blir utvidet.","レシピは今後追加されます。"],
 "Wieder als Liste":["Use as list again","Opnieuw als lijst","Tekrar liste yap","Refaire une liste","Utwórz listę ponownie","Gör till lista igen","Lag liste igjen","もう一度リストにする"],
 "Dieses Bild konnte nicht gelesen werden.":["This image could not be read.","Afbeelding niet leesbaar.","Resim okunamadı.","Image illisible.","Nie można odczytać obrazu.","Bilden kunde inte läsas.","Bildet kunne ikke leses.","画像を読み込めません。"]
@@ -1086,7 +1089,7 @@ Object.entries({
 const RULES=[
 [/^(\d+) von (\d+) abgehakt(?: · (\d+) hab ich nicht)?$/,(p,a,b,c)=>p[0].replace("{a}",a).replace("{b}",b)+(c?" · "+p[1].replace("{c}",c):"")],
 [/^Notiz zu (.*)$/,(p,a)=>p[2]+a],[/^Hab ich nicht: (.*)$/,(p,a)=>p[3]+a],[/^Hab ich: (.*)$/,(p,a)=>p[4]+a],[/^(.*) entfernen$/,(p,a)=>p[5]+a],[/^Quelle: (.*)$/,(p,a)=>p[6]+a]];
-const SKIP="script,style,textarea,#title,.name,#tabs button,#web summary,#web ul,#web ol,#recipes summary,#recipes ul,#recipes ol,#result,#expr,#boughtItems summary,#boughtItems ul,#meName,#msgs .txt,#msgs small,#msgs option.txt";
+const SKIP="script,style,textarea,#title,.name,#tabs button,#web summary,#web ul,#web ol,#recipes summary,#recipes ul,#recipes ol,#result,#expr,#boughtItems summary,#boughtItems ul,#meName,#msgs .txt,#msgs small,#msgs option.txt,#phones a";
 let lang="de";try{const v=localStorage.getItem("einkaufszettel-v1-lang");if(Object.hasOwn(NAMES,v||""))lang=v}catch(e){}
 const memo=new WeakMap();
 function tr(s){
@@ -1271,6 +1274,61 @@ box.querySelector("#chatForm").onsubmit=e=>{
 /* Tastatur darf das Fenster nicht verdecken */
 const vv=window.visualViewport;
 if(vv)vv.addEventListener("resize",()=>{const k=innerHeight-vv.height-vv.offsetTop;box.style.bottom=k>100?k+8+"px":"";box.style.height=k>100?vv.height-24+"px":""});
+})();
+</script>
+<style>
+main{padding-bottom:180px}
+#callBtn{position:fixed;left:16px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:20;width:60px;height:60px;padding:0;border:0;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:26px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#chat.open~#callBtn{display:none}
+#call{position:fixed;left:12px;right:12px;bottom:160px;z-index:19;max-width:480px;max-height:calc(100% - 180px);overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:22px;background:var(--paper);box-shadow:0 10px 30px rgba(0,0,0,.35);transform-origin:30px 100%;transition:transform .25s ease-out,opacity .2s,visibility .25s}
+#call:not(.open){transform:scale(.2) translateY(40px);opacity:0;visibility:hidden}
+#call h2{font-size:20px}
+#phones{display:flex;flex-direction:column;gap:8px}
+.phone{display:flex;gap:8px;align-items:center}
+.phone a{flex:1;min-width:0;padding:10px 16px;border-radius:22px;background:var(--card);color:inherit;text-decoration:none;font-weight:700;overflow-wrap:anywhere}
+.phone a small{display:block;font-weight:400;color:var(--mute)}
+#callForm{display:flex;flex-direction:column;gap:8px}
+</style>
+<script>
+(()=>{
+const KEY="einkaufszettel-v1-phones";
+let phones=[];
+try{phones=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+const btn=document.createElement("button");btn.type="button";btn.id="callBtn";btn.textContent="📞";btn.setAttribute("aria-label","Anrufen");btn.setAttribute("aria-expanded","false");
+const box=document.createElement("section");box.id="call";
+box.innerHTML='<h2>Anrufen</h2><div id="phones"></div><button type="button" id="pickContact" hidden>Aus Kontakten wählen</button><form id="callForm"><input id="callName" placeholder="Name" aria-label="Name" maxlength="40"><input id="callNumber" type="tel" placeholder="Telefonnummer" aria-label="Telefonnummer" maxlength="30"><button class="go">Speichern</button></form>';
+document.body.append(box,btn);
+const $=id=>document.getElementById(id);
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(phones))}catch(e){}};
+function render(){
+  $("phones").replaceChildren(...phones.map((p,n)=>{
+    const row=document.createElement("div"),a=document.createElement("a"),num=document.createElement("small"),del=document.createElement("button");
+    row.className="phone";a.href="tel:"+p.tel.replace(/[^0-9+*#]/g,"");a.textContent=p.name;num.textContent=p.tel;a.append(num);
+    del.type="button";del.textContent="✕";del.setAttribute("aria-label","Löschen");
+    del.onclick=()=>{
+      if(!del.dataset.sure){del.dataset.sure=1;del.textContent="Löschen?";setTimeout(()=>{delete del.dataset.sure;del.textContent="✕"},3000);return}
+      phones.splice(n,1);keep();render();
+    };
+    row.append(a,del);return row;
+  }));
+}
+function add(name,tel){
+  tel=String(tel||"").trim();
+  if(!/[0-9]/.test(tel))return false;
+  phones.push({name:String(name||"").trim()||tel,tel});keep();render();return true;
+}
+const open=o=>{box.classList.toggle("open",o);btn.setAttribute("aria-expanded",o);if(!o)box.querySelectorAll("input").forEach(i=>i.blur())};
+btn.onclick=()=>open(!box.classList.contains("open"));
+addEventListener("click",e=>{const path=e.composedPath();if(!path.includes(box)&&!path.includes(btn))open(false)});
+$("callForm").onsubmit=e=>{e.preventDefault();if(add($("callName").value,$("callNumber").value)){$("callName").value=$("callNumber").value=""}else $("callNumber").focus()};
+/* Kontaktauswahl gibt es nur auf manchen Handys, z. B. Android mit Chrome */
+if(navigator.contacts&&navigator.contacts.select){
+  $("pickContact").hidden=false;
+  $("pickContact").onclick=async()=>{
+    try{const [c]=await navigator.contacts.select(["name","tel"],{multiple:false});if(c)add(c.name?.[0],c.tel?.[0])}catch(e){}
+  };
+}
+render();
 })();
 </script>
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
