@@ -1882,8 +1882,8 @@ vv.addEventListener("resize",lift);vv.addEventListener("scroll",lift);
 
 <style>
 /* Profil, Sprache und Design als Popup in der Mitte */
-header>:is(#profile,#langs,#menu):not([hidden]){position:fixed;inset:0;margin:auto;z-index:91;box-sizing:border-box;width:min(340px,calc(100vw - 32px));height:fit-content;max-height:calc(100% - 48px);overflow-y:auto;overscroll-behavior:contain;box-shadow:0 14px 40px rgba(0,0,0,.4)}
-header>:is(#profile,#langs):not([hidden]){background:var(--paper);border:1px solid var(--line)}
+header>:is(#profile,#langs,#menu):is(:not([hidden]),.closing){position:fixed;inset:0;margin:auto;z-index:91;box-sizing:border-box;width:min(340px,calc(100vw - 32px));height:fit-content;max-height:calc(100% - 48px);overflow-y:auto;overscroll-behavior:contain;box-shadow:0 14px 40px rgba(0,0,0,.4)}
+header>:is(#profile,#langs):is(:not([hidden]),.closing){background:var(--paper);border:1px solid var(--line)}
 header>#menu:not([hidden]),header>#profile:not([hidden]),header>#langs:not([hidden]){animation:pop-in .2s ease-out}
 header>#menu>*{flex:none}
 #popBack{display:none;position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.35);cursor:pointer}
@@ -1891,10 +1891,34 @@ header>#menu>*{flex:none}
 @media (hover:none){body{cursor:pointer;-webkit-tap-highlight-color:transparent}}
 body:has(header>:is(#profile,#langs,#menu):not([hidden])) #popBack{display:block}
 body:has(header>:is(#profile,#langs,#menu):not([hidden])){overflow:hidden}
+#popBack{animation:fade-in .2s ease-out}
+body:has(header>.closing) #popBack{display:block}
+body:not(:has(header>:is(#profile,#langs,#menu):not([hidden]))):has(header>.closing) #popBack{animation:fade-out .2s ease-in forwards;pointer-events:none}
+header>#profile.closing[hidden],header>#menu.closing[hidden]{display:flex!important}
+header>#langs.closing[hidden]{display:grid!important}
+body #fbPanel.closing[hidden]{display:flex!important}
+header>#profile.closing[hidden],header>#menu.closing[hidden],header>#langs.closing[hidden],body #fbPanel.closing[hidden]{animation:pop-out .2s ease-in forwards;pointer-events:none}
+@keyframes pop-out{to{opacity:0;transform:scale(.85)}}
+@keyframes fade-in{from{opacity:0}}
+@keyframes fade-out{to{opacity:0}}
 </style>
 <script>(()=>{
 /* dunkler Hintergrund: ein Tipp darauf schließt das Popup, ohne darunter etwas auszulösen */
 const back=document.createElement("div");back.id="popBack";document.body.append(back);
+/* Schließen mit Animation, passend zum Öffnen */
+let intro=!!document.getElementById("welcome");
+for(const id of ["profile","langs","menu","fbPanel"]){
+  const el=document.getElementById(id);if(!el)continue;
+  let timer;
+  new MutationObserver(list=>{
+    clearTimeout(timer);
+    if(!el.hidden){el.classList.remove("closing");return}
+    if(id==="profile"&&intro){intro=false;return}
+    if(list[0].oldValue!==null&&!el.classList.contains("closing"))return;
+    el.classList.add("closing");
+    timer=setTimeout(()=>el.classList.remove("closing"),200);
+  }).observe(el,{attributes:true,attributeFilter:["hidden"],attributeOldValue:true});
+}
 back.onclick=()=>{
   for(const id of ["profile","langs","menu"]){const el=document.getElementById(id);if(el&&el.closest("header"))el.hidden=true}
   for(const id of ["lang","theme","me"]){const b=document.getElementById(id);if(b)b.setAttribute("aria-expanded","false")}
