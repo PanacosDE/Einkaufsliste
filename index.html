@@ -2099,6 +2099,9 @@ $("foodHere").onclick=()=>{
   navigator.geolocation.getCurrentPosition(p=>{center={here:true,lat:p.coords.latitude,lon:p.coords.longitude};$("foodPlace").value="";run()},()=>state("Standort nicht verfügbar. Gib einen Ort ein."),{timeout:15000,maximumAge:60000});
 };
 })();</script>
+<style>
+.apps button:is([data-v="recipes"],[data-v="food"])::after{content:"BETA";position:absolute;top:1px;right:3px;padding:0 4px;border-radius:6px;background:#e8a317;color:#1a1300;font:700 8px/11px system-ui,sans-serif;letter-spacing:.3px;transform:rotate(20deg);pointer-events:none}
+</style>
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 <script src="chat-online.js"></script>
 <script>
