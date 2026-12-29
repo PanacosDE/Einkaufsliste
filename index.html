@@ -1886,13 +1886,19 @@ header>:is(#profile,#langs,#menu):not([hidden]){position:fixed;inset:0;margin:au
 header>:is(#profile,#langs):not([hidden]){background:var(--paper);border:1px solid var(--line)}
 header>#menu:not([hidden]),header>#profile:not([hidden]),header>#langs:not([hidden]){animation:pop-in .2s ease-out}
 header>#menu>*{flex:none}
-#popBack{display:none;position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.35)}
+#popBack{display:none;position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.35);cursor:pointer}
+/* iPhone meldet Tipps auf leere Flächen nur, wenn sie als antippbar gelten */
+@media (hover:none){body{cursor:pointer;-webkit-tap-highlight-color:transparent}}
 body:has(header>:is(#profile,#langs,#menu):not([hidden])) #popBack{display:block}
 body:has(header>:is(#profile,#langs,#menu):not([hidden])){overflow:hidden}
 </style>
 <script>(()=>{
 /* dunkler Hintergrund: ein Tipp darauf schließt das Popup, ohne darunter etwas auszulösen */
 const back=document.createElement("div");back.id="popBack";document.body.append(back);
+back.onclick=()=>{
+  for(const id of ["profile","langs","menu"]){const el=document.getElementById(id);if(el&&el.closest("header"))el.hidden=true}
+  for(const id of ["lang","theme","me"]){const b=document.getElementById(id);if(b)b.setAttribute("aria-expanded","false")}
+};
 })();</script>
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 <script src="chat-online.js"></script>
