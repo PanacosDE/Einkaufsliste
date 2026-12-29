@@ -326,10 +326,8 @@ function show(v){
   $("view-list").hidden=v!=="list";$("view-calc").hidden=v!=="calc";$("view-notes").hidden=v!=="notes";$("view-recipes").hidden=v!=="recipes";$("view-bought").hidden=v!=="bought";$("view-flyers").hidden=v!=="flyers";$("view-wish").hidden=v!=="wish";$("view-food").hidden=v!=="food";$("status").hidden=v==="food"||v==="wish"||v==="flyers"||v==="calc"||v==="recipes"||v==="bought";
   $("heading").textContent={calc:"Rechner",notes:"Notizen",recipes:"Rezepte",bought:"Gekauft",flyers:"Prospekte",wish:"Wunschliste",food:"Restaurants"}[v]||"Einkaufszettel";
   appTabs.forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
-  try{localStorage.setItem(KEY+"-view",v)}catch(e){}
 }
 appTabs.forEach(b=>b.onclick=()=>show(b.dataset.v));
-try{const v=localStorage.getItem(KEY+"-view");if(v==="calc"||v==="notes"||v==="recipes"||v==="bought"||v==="flyers"||v==="wish"||v==="food")show(v)}catch(e){}
 
 let notes={},ncol=null,shutNotes=new Set();
 try{shutNotes=new Set(JSON.parse(localStorage.getItem(KEY+"-notes-folded"))||[])}catch(e){}
