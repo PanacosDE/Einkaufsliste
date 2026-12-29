@@ -1880,6 +1880,20 @@ vv.addEventListener("resize",lift);vv.addEventListener("scroll",lift);
 :is(#kinds,#order) button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
 </style>
 
+<style>
+/* Profil, Sprache und Design als Popup in der Mitte */
+header>:is(#profile,#langs,#menu):not([hidden]){position:fixed;inset:0;margin:auto;z-index:91;box-sizing:border-box;width:min(340px,calc(100vw - 32px));height:fit-content;max-height:calc(100% - 48px);overflow-y:auto;overscroll-behavior:contain;box-shadow:0 14px 40px rgba(0,0,0,.4)}
+header>:is(#profile,#langs):not([hidden]){background:var(--paper);border:1px solid var(--line)}
+header>#menu:not([hidden]),header>#profile:not([hidden]),header>#langs:not([hidden]){animation:pop-in .2s ease-out}
+header>#menu>*{flex:none}
+#popBack{display:none;position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.35)}
+body:has(header>:is(#profile,#langs,#menu):not([hidden])) #popBack{display:block}
+body:has(header>:is(#profile,#langs,#menu):not([hidden])){overflow:hidden}
+</style>
+<script>(()=>{
+/* dunkler Hintergrund: ein Tipp darauf schließt das Popup, ohne darunter etwas auszulösen */
+const back=document.createElement("div");back.id="popBack";document.body.append(back);
+})();</script>
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 <script src="chat-online.js"></script>
 <script>
