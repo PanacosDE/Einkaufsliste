@@ -100,7 +100,7 @@ body,#sheet,#menu{transition:background-color .3s,color .3s}
 #memos{display:flex;flex-direction:column;gap:14px}
 #noMemo{color:var(--mute);margin:0}
 </style>
-<nav class="apps" aria-label="Bereich"><button type="button" data-v="list" aria-pressed="true">Einkaufszettel</button><button type="button" data-v="calc" aria-pressed="false">Rechner</button><button type="button" data-v="notes" aria-pressed="false">Notizen</button><button type="button" data-v="recipes" aria-pressed="false">Rezepte</button><button type="button" data-v="bought" aria-pressed="false">Gekauft</button><button type="button" data-v="flyers" aria-pressed="false">Prospekte</button><button type="button" data-v="wish" aria-pressed="false">Wunschliste</button></nav>
+<nav class="apps" aria-label="Bereich"><button type="button" data-v="list" aria-pressed="true">Einkaufszettel</button><button type="button" data-v="calc" aria-pressed="false">Rechner</button><button type="button" data-v="notes" aria-pressed="false">Notizen</button><button type="button" data-v="recipes" aria-pressed="false">Rezepte</button><button type="button" data-v="bought" aria-pressed="false">Gekauft</button><button type="button" data-v="flyers" aria-pressed="false">Prospekte</button><button type="button" data-v="wish" aria-pressed="false">Wunschliste</button><button type="button" data-v="food" aria-pressed="false">Restaurants</button></nav>
 <header><div class="head"><h1 id="heading">Einkaufszettel</h1><button type="button" id="lang" aria-label="Sprache wechseln"></button><button type="button" id="theme" aria-expanded="false" aria-controls="menu" aria-label="Hellmodus">☀️</button></div>
 <div id="menu" hidden><div class="modes"><button type="button" data-m="light" aria-label="Hellmodus">☀️</button><button type="button" data-m="dark" aria-label="Dunkelmodus">🌙</button></div>
 <div id="colors" role="group" aria-label="Farbe wählen"><span>Farbe</span><button type="button" data-c="blau" style="--c:#1d4ed8" aria-label="Blau" aria-pressed="false"></button><button type="button" data-c="lila" style="--c:#7c3aed" aria-label="Lila" aria-pressed="false"></button><button type="button" data-c="orange" style="--c:#c2410c" aria-label="Orange" aria-pressed="false"></button><button type="button" data-c="pink" style="--c:#be185d" aria-label="Pink" aria-pressed="false"></button><label class="own"><input type="color" id="ownColor" value="#10a37f" aria-label="Eigene Farbe"></label></div>
@@ -163,6 +163,7 @@ li[data-s="no"] .name{color:var(--no)}
 <div id="boughtItems"></div>
 </div>
 <div class="view" id="view-flyers" hidden><input type="search" id="shopFind" placeholder="Laden suchen" aria-label="Laden suchen" autocomplete="off"><nav id="shops" aria-label="Laden"></nav><p id="shopNone" role="status" hidden>Kein Laden gefunden.</p><section id="flyer"><h2 id="flyerName"></h2><p>Zeigt die aktuellen Angebote auf der Seite des Ladens.</p><a id="flyerLink" target="_blank" rel="noopener">Prospekt öffnen</a><button type="button" id="favBtn" aria-pressed="false">Als Favorit merken</button></section></div>
+<div class="view" id="view-food" hidden><form id="foodForm" autocomplete="off"><input id="foodPlace" placeholder="Ort oder PLZ" aria-label="Ort oder PLZ" maxlength="80" enterkeyhint="search"><button type="button" id="foodHere">📍 Mein Standort</button><input type="search" id="foodTerm" placeholder="Was suchst du? z. B. Hotdog" aria-label="Was suchst du? z. B. Hotdog" maxlength="40" enterkeyhint="search"><label>Umkreis <select id="foodRadius"><option value="1000">1 km</option><option value="3000" selected>3 km</option><option value="5000">5 km</option><option value="10000">10 km</option><option value="20000">20 km</option></select></label><button class="go">Suchen</button></form><div id="foodPair"><button type="button" id="foodOrder" aria-pressed="false">🛵 Bestellen</button><button type="button" id="foodLand" aria-expanded="false" aria-controls="foodLands">🌍 Länderküche</button></div><div id="foodLands" role="group" aria-label="Länderküche" hidden></div><div id="foodKinds" role="group" aria-label="Filter"></div><p id="foodState" role="status" hidden></p><a id="foodMaps" target="_blank" rel="noopener" hidden>Auf Google Maps suchen</a><div id="foodList"></div><button type="button" id="foodMore" hidden>Mehr anzeigen</button><p id="foodCredit">Daten: © OpenStreetMap-Mitwirkende</p></div>
 <div class="view" id="view-wish" hidden><form id="wishForm" autocomplete="off"><input id="wishName" placeholder="Was wünschst du dir?" aria-label="Was wünschst du dir?" maxlength="80"><input id="wishLink" type="url" inputmode="url" placeholder="Link (freiwillig)" aria-label="Link (freiwillig)"><button class="go">Wunsch speichern</button></form><p id="wishNone">Noch keine Wünsche.</p><div id="wishes"></div></div>
 <div class="view" id="view-calc" hidden>
 <div id="screen" aria-live="polite"><div id="expr"></div><div id="result">0</div></div>
@@ -322,13 +323,13 @@ const say=t=>$("status").textContent=t;
 
 const appTabs=[...document.querySelectorAll(".apps button")];
 function show(v){
-  $("view-list").hidden=v!=="list";$("view-calc").hidden=v!=="calc";$("view-notes").hidden=v!=="notes";$("view-recipes").hidden=v!=="recipes";$("view-bought").hidden=v!=="bought";$("view-flyers").hidden=v!=="flyers";$("view-wish").hidden=v!=="wish";$("status").hidden=v==="wish"||v==="flyers"||v==="calc"||v==="recipes"||v==="bought";
-  $("heading").textContent={calc:"Rechner",notes:"Notizen",recipes:"Rezepte",bought:"Gekauft",flyers:"Prospekte",wish:"Wunschliste"}[v]||"Einkaufszettel";
+  $("view-list").hidden=v!=="list";$("view-calc").hidden=v!=="calc";$("view-notes").hidden=v!=="notes";$("view-recipes").hidden=v!=="recipes";$("view-bought").hidden=v!=="bought";$("view-flyers").hidden=v!=="flyers";$("view-wish").hidden=v!=="wish";$("view-food").hidden=v!=="food";$("status").hidden=v==="food"||v==="wish"||v==="flyers"||v==="calc"||v==="recipes"||v==="bought";
+  $("heading").textContent={calc:"Rechner",notes:"Notizen",recipes:"Rezepte",bought:"Gekauft",flyers:"Prospekte",wish:"Wunschliste",food:"Restaurants"}[v]||"Einkaufszettel";
   appTabs.forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
   try{localStorage.setItem(KEY+"-view",v)}catch(e){}
 }
 appTabs.forEach(b=>b.onclick=()=>show(b.dataset.v));
-try{const v=localStorage.getItem(KEY+"-view");if(v==="calc"||v==="notes"||v==="recipes"||v==="bought"||v==="flyers"||v==="wish")show(v)}catch(e){}
+try{const v=localStorage.getItem(KEY+"-view");if(v==="calc"||v==="notes"||v==="recipes"||v==="bought"||v==="flyers"||v==="wish"||v==="food")show(v)}catch(e){}
 
 let notes={},ncol=null,shutNotes=new Set();
 try{shutNotes=new Set(JSON.parse(localStorage.getItem(KEY+"-notes-folded"))||[])}catch(e){}
@@ -1143,6 +1144,42 @@ Object.entries({
 "Zurück":["Back","Terug","Geri","Retour","Wstecz","Tillbaka","Tilbake","戻る"],
 "Noch keine Kontakte gespeichert.":["No contacts saved yet.","Nog geen contacten opgeslagen.","Henüz kayıtlı kişi yok.","Aucun contact enregistré.","Brak zapisanych kontaktów.","Inga kontakter sparade än.","Ingen kontakter lagret ennå.","連絡先はまだありません。"],
 "Kein Kontakt gefunden.":["No contact found.","Geen contact gevonden.","Kişi bulunamadı.","Aucun contact trouvé.","Nie znaleziono kontaktu.","Ingen kontakt hittades.","Fant ingen kontakt.","連絡先が見つかりません。"],
+"Restaurants":["Restaurants","Restaurants","Restoranlar","Restaurants","Restauracje","Restauranger","Restauranter","レストラン"],
+"Ort oder PLZ":["Town or postcode","Plaats of postcode","Şehir veya posta kodu","Ville ou code postal","Miejscowość lub kod","Ort eller postnummer","Sted eller postnummer","地名・郵便番号"],
+"📍 Mein Standort":["📍 My location","📍 Mijn locatie","📍 Konumum","📍 Ma position","📍 Moja lokalizacja","📍 Min plats","📍 Min posisjon","📍 現在地"],
+"Was suchst du? z. B. Hotdog":["What are you craving? e.g. hot dog","Wat zoek je? bv. hotdog","Ne arıyorsun? örn. hotdog","Que cherches-tu ? ex. hot-dog","Czego szukasz? np. hot dog","Vad söker du? t.ex. hotdog","Hva ser du etter? f.eks. hotdog","何を探す？例：ホットドッグ"],
+"Umkreis":["Radius","Straal","Mesafe","Rayon","Promień","Radie","Radius","範囲"],
+"Mehr anzeigen":["Show more","Meer tonen","Daha fazla","Voir plus","Pokaż więcej","Visa fler","Vis flere","もっと見る"],
+"Auf Google Maps suchen":["Search on Google Maps","Zoeken in Google Maps","Google Haritalar'da ara","Chercher sur Google Maps","Szukaj w Mapach Google","Sök på Google Maps","Søk i Google Maps","Googleマップで検索"],
+"Suche läuft …":["Searching …","Zoeken …","Aranıyor …","Recherche …","Szukam …","Söker …","Søker …","検索中…"],
+"Nichts gefunden. Vergrößere den Umkreis oder such auf Google Maps.":["Nothing found. Widen the radius or try Google Maps.","Niets gevonden. Vergroot de straal of probeer Google Maps.","Bir şey bulunamadı. Mesafeyi artır veya Google Haritalar'ı dene.","Aucun résultat. Élargis le rayon ou essaie Google Maps.","Nic nie znaleziono. Zwiększ promień lub użyj Map Google.","Inget hittades. Öka radien eller prova Google Maps.","Ingenting funnet. Øk radiusen eller prøv Google Maps.","見つかりません。範囲を広げるかGoogleマップで検索してください。"],
+"Diesen Ort kenne ich nicht.":["Place not found.","Plaats niet gevonden.","Yer bulunamadı.","Lieu introuvable.","Nie znaleziono miejsca.","Platsen hittades inte.","Fant ikke stedet.","場所が見つかりません。"],
+"Standort nicht verfügbar. Gib einen Ort ein.":["Location unavailable. Enter a town.","Locatie niet beschikbaar. Vul een plaats in.","Konum alınamadı. Bir yer yaz.","Position indisponible. Saisis une ville.","Brak lokalizacji. Wpisz miejscowość.","Platsen är inte tillgänglig. Skriv en ort.","Posisjon utilgjengelig. Skriv et sted.","現在地を取得できません。地名を入力してください。"],
+"Suche gerade nicht erreichbar. Versuch es gleich nochmal.":["Search unavailable right now. Try again shortly.","Zoeken lukt nu niet. Probeer zo opnieuw.","Arama şu an kullanılamıyor. Birazdan tekrar dene.","Recherche indisponible. Réessaie dans un instant.","Wyszukiwanie niedostępne. Spróbuj za chwilę.","Sökningen nås inte just nu. Försök snart igen.","Søket er utilgjengelig nå. Prøv igjen snart.","現在検索できません。少し後でお試しください。"],
+"Gib zuerst einen Ort ein.":["Enter a town first.","Vul eerst een plaats in.","Önce bir yer yaz.","Saisis d'abord une ville.","Najpierw wpisz miejscowość.","Skriv en ort först.","Skriv et sted først.","先に地名を入力してください。"],
+"Route":["Directions","Route","Yol tarifi","Itinéraire","Trasa","Vägbeskrivning","Veibeskrivelse","経路"],
+"Italienisch":["Italian","Italiaans","İtalyan","Italien","Włoska","Italienskt","Italiensk","イタリアン"],
+"Asiatisch":["Asian","Aziatisch","Asya","Asiatique","Azjatycka","Asiatiskt","Asiatisk","アジアン"],
+"Eis":["Ice cream","IJs","Dondurma","Glaces","Lody","Glass","Is","アイス"],
+"🛵 Bestellen":["🛵 Order","🛵 Bestellen","🛵 Sipariş ver","🛵 Commander","🛵 Zamów","🛵 Beställ","🛵 Bestill","🛵 注文"],
+"🌍 Länderküche":["🌍 Cuisine","🌍 Keuken","🌍 Mutfak","🌍 Cuisine du monde","🌍 Kuchnie świata","🌍 Kök","🌍 Kjøkken","🌍 各国料理"],
+"Länderküche":["Cuisine","Keuken","Mutfak","Cuisine du monde","Kuchnie świata","Kök","Kjøkken","各国料理"],
+"Alle Länder":["All countries","Alle landen","Tüm ülkeler","Tous les pays","Wszystkie kraje","Alla länder","Alle land","すべての国"],
+"Türkisch":["Turkish","Turks","Türk","Turc","Turecka","Turkiskt","Tyrkisk","トルコ"],
+"Griechisch":["Greek","Grieks","Yunan","Grec","Grecka","Grekiskt","Gresk","ギリシャ"],
+"Chinesisch":["Chinese","Chinees","Çin","Chinois","Chińska","Kinesiskt","Kinesisk","中華"],
+"Japanisch":["Japanese","Japans","Japon","Japonais","Japońska","Japanskt","Japansk","日本"],
+"Thailändisch":["Thai","Thais","Tayland","Thaï","Tajska","Thailändskt","Thailandsk","タイ"],
+"Vietnamesisch":["Vietnamese","Vietnamees","Vietnam","Vietnamien","Wietnamska","Vietnamesiskt","Vietnamesisk","ベトナム"],
+"Koreanisch":["Korean","Koreaans","Kore","Coréen","Koreańska","Koreanskt","Koreansk","韓国"],
+"Indisch":["Indian","Indiaas","Hint","Indien","Indyjska","Indiskt","Indisk","インド"],
+"Arabisch":["Arabic","Arabisch","Arap","Arabe","Arabska","Arabiskt","Arabisk","アラブ"],
+"Spanisch":["Spanish","Spaans","İspanyol","Espagnol","Hiszpańska","Spanskt","Spansk","スペイン"],
+"Französisch":["French","Frans","Fransız","Français","Francuska","Franskt","Fransk","フランス"],
+"Mexikanisch":["Mexican","Mexicaans","Meksika","Mexicain","Meksykańska","Mexikanskt","Meksikansk","メキシコ"],
+"Amerikanisch":["American","Amerikaans","Amerikan","Américain","Amerykańska","Amerikanskt","Amerikansk","アメリカ"],
+"Deutsch":["German","Duits","Alman","Allemand","Niemiecka","Tyskt","Tysk","ドイツ"],
+"📷 Fotos":["📷 Photos","📷 Foto’s","📷 Fotoğraflar","📷 Photos","📷 Zdjęcia","📷 Foton","📷 Bilder","📷 写真"],
 "Die Rezeptsammlung wird noch erweitert.":["The recipe collection will be expanded.","De receptenverzameling wordt nog uitgebreid.","Tarif koleksiyonu genişletilecek.","La collection de recettes va s’agrandir.","Zbiór przepisów będzie rozszerzany.","Receptsamlingen kommer att utökas.","Oppskriftssamlingen blir utvidet.","レシピは今後追加されます。"],
 "Wieder als Liste":["Use as list again","Opnieuw als lijst","Tekrar liste yap","Refaire une liste","Utwórz listę ponownie","Gör till lista igen","Lag liste igjen","もう一度リストにする"],
 "Dieses Bild konnte nicht gelesen werden.":["This image could not be read.","Afbeelding niet leesbaar.","Resim okunamadı.","Image illisible.","Nie można odczytać obrazu.","Bilden kunde inte läsas.","Bildet kunne ikke leses.","画像を読み込めません。"]
@@ -1621,13 +1658,12 @@ function watch(id){
 ["items","tabs","boughtItems","msgs","phones"].forEach(watch);
 })();</script>
 <style>
-.apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:24px}
+.apps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:24px}
 .apps button{position:relative}
 .apps{position:relative}
-.apps::after{content:"";position:absolute;left:18px;right:18px;top:33.33%;bottom:33.33%;border-block:1px solid color-mix(in srgb,var(--ink) 30%,transparent);pointer-events:none}
-.apps button[data-v="wish"]{grid-column:1/-1}
-.apps button[data-v="wish"]::before{content:none}
-.apps button:not(:nth-child(3n+1))::before{content:"";position:absolute;left:-3px;top:28%;bottom:28%;width:1px;background:color-mix(in srgb,var(--ink) 30%,transparent);pointer-events:none}
+.apps::after{content:"";position:absolute;left:18px;right:18px;top:50%;border-top:1px solid color-mix(in srgb,var(--ink) 30%,transparent);pointer-events:none}
+.apps button{min-width:0;padding-inline:0;font-size:clamp(9px,2.8vw,12px)!important;letter-spacing:-.2px;overflow-wrap:anywhere;line-height:1.2}
+.apps button:not(:nth-child(4n+1))::before{content:"";position:absolute;left:-3px;top:28%;bottom:28%;width:1px;background:color-mix(in srgb,var(--ink) 30%,transparent);pointer-events:none}
 #view-flyers #shopFind{width:100%;min-height:48px;padding:0 18px}
 #shops button[hidden],#flyer[hidden]{display:none}
 #shopNone{color:var(--mute);text-align:center}
@@ -1922,6 +1958,145 @@ for(const id of ["profile","langs","menu","fbPanel"]){
 back.onclick=()=>{
   for(const id of ["profile","langs","menu"]){const el=document.getElementById(id);if(el&&el.closest("header"))el.hidden=true}
   for(const id of ["lang","theme","me"]){const b=document.getElementById(id);if(b)b.setAttribute("aria-expanded","false")}
+};
+})();</script>
+<style>
+#foodForm{display:grid;grid-template-columns:1fr auto;gap:8px}
+#foodForm input,#foodForm select{font:inherit;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:inherit}
+#foodTerm{grid-column:1/-1}
+#foodForm label{display:flex;align-items:center;gap:8px}
+#foodForm button,#foodMore{font:inherit;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:inherit;cursor:pointer}
+#foodForm .go{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+#foodPair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#foodOrder,#foodLand{min-width:0;font:inherit;font-weight:700;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:inherit;cursor:pointer}
+#foodLands{position:fixed;left:50%;top:50%;translate:-50% -50%;z-index:91;box-sizing:border-box;width:min(340px,calc(100% - 32px));max-height:calc(100% - 48px);overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px;border:1px solid var(--line);border-radius:22px;background:var(--paper);box-shadow:0 10px 30px rgba(0,0,0,.35);animation:pop-in .24s cubic-bezier(.2,.8,.2,1)}
+#foodLands[hidden],#landBack[hidden]{display:none}
+#landBack{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);cursor:pointer;animation:fade-in .2s ease-out}
+#foodLands.closing{animation:pop-out .2s ease-in forwards;pointer-events:none}
+#landBack.closing{animation:fade-out .2s ease-in forwards;pointer-events:none}
+body:has(#foodLands:not([hidden]):not(.closing)){overflow:hidden}
+#foodLands button{font:inherit;font-size:14px;white-space:nowrap;text-align:left;padding:10px 8px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:inherit;cursor:pointer}
+#foodLands button[aria-pressed=true],#foodLand.on,#foodOrder[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+#foodKinds{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px}
+#foodKinds button{flex:none;font:inherit;padding:7px 14px;border:1px solid var(--line);border-radius:99px;background:var(--paper);color:inherit;cursor:pointer}
+#foodKinds button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+#foodMaps{display:inline-block;margin:10px 0;color:var(--accent);font-weight:700}
+#foodMaps[hidden],#foodMore[hidden]{display:none}
+#foodList{display:flex;flex-direction:column;gap:10px}
+.eat{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px 14px;animation:drop-in .2s ease-out}
+.eat h3{margin:0;font-size:17px}
+.eat p{margin:4px 0 0;font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.eat div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.eat a{padding:6px 12px;border:1px solid var(--line);border-radius:99px;color:inherit;text-decoration:none;font-size:14px}
+#foodCredit{font-size:12px;color:var(--mute)}
+#foodMore{margin-top:10px;width:100%}
+</style>
+<script>(()=>{
+const $=id=>document.getElementById(id),KEY="einkaufszettel-v1-place";
+const KINDS=[["","Alle",""],["vegan","🌱 Vegan",'["diet:vegan"~"^(yes|only)$"]'],["pizza","Pizza","pizza"],["doner","Döner","kebab|döner|doner"],["burger","Burger","burger"],["sushi","Sushi","sushi"],["cafe","Café",'["amenity"="cafe"]'],["eis","Eis",'[~"^(amenity|cuisine)$"~"ice_cream"]'],["fast","Fast Food",'["amenity"="fast_food"]']];
+const SAME={hotdog:"hot.?dog",hotdogs:"hot.?dog",döner:"kebab|döner|doner",doener:"kebab|döner|doner",kebab:"kebab|döner|doner",pommes:"pommes|fries|friture|imbiss",currywurst:"currywurst|sausage|wurst",italienisch:"italian|italien",griechisch:"greek|griech",indisch:"indian|indisch",chinesisch:"chinese|china",japanisch:"japanese|sushi|ramen",türkisch:"turkish|türk|kebab",mexikanisch:"mexican|mexik|taco|burrito",deutsch:"german|regional",eis:"ice_cream|gelat|eisdiele|eiscafé",kaffee:"coffee|café|kaffee",hähnchen:"chicken|hähnchen",fisch:"fish|fisch|seafood",nudeln:"noodle|pasta|nudel",frühstück:"breakfast|frühstück|brunch"};
+const LANDS=[["","🌍","Alle Länder",""],["asia","🥢","Asiatisch","asian|chinese|thai|vietnamese|japanese|korean|sushi|ramen|asia"],["it","🇮🇹","Italienisch","italian|italien|pizza|pasta|ristorante|trattoria"],["tr","🇹🇷","Türkisch","turkish|türk|kebab|döner"],["gr","🇬🇷","Griechisch","greek|griech|gyros|taverna"],["cn","🇨🇳","Chinesisch","chinese|china"],["jp","🇯🇵","Japanisch","japanese|sushi|ramen"],["th","🇹🇭","Thailändisch","thai"],["vn","🇻🇳","Vietnamesisch","vietnam|pho"],["kr","🇰🇷","Koreanisch","korea"],["in","🇮🇳","Indisch","indian|indisch"],["ar","🧆","Arabisch","arab|lebanese|libanes|syrian|syrisch|falafel"],["es","🇪🇸","Spanisch","spanish|spanisch|tapas"],["fr","🇫🇷","Französisch","french|französ|crepe|bistro"],["mx","🇲🇽","Mexikanisch","mexican|mexik|taco|burrito"],["us","🇺🇸","Amerikanisch","american|burger|diner"],["de","🇩🇪","Deutsch","german|regional|bavarian|schnitzel"]];
+let land="",center=null,kind="",found=[],shown=0,job=0,stop=null;
+const state=t=>{$("foodState").textContent=t;$("foodState").hidden=!t};
+const el=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e};
+$("foodKinds").append(...KINDS.map(([k,label])=>{const b=el("button",label);b.type="button";b.setAttribute("aria-pressed",k==="");b.onclick=()=>{kind=k;[...$("foodKinds").children].forEach(c=>c.setAttribute("aria-pressed",c===b));if(center||$("foodPlace").value.trim())run()};return b}));
+try{$("foodPlace").value=localStorage.getItem(KEY)||""}catch(e){}
+const ordering=()=>$("foodOrder").getAttribute("aria-pressed")==="true";
+function filters(){
+  let f="";const k=KINDS.find(x=>x[0]===kind)[2];
+  if(k)f+=k[0]==="["?k:'[~"^(name|cuisine)$"~"'+k+'",i]';
+  const l=LANDS.find(x=>x[0]===land)[3];if(l)f+='[~"^(name|cuisine)$"~"'+l+'",i]';
+  const t=$("foodTerm").value.trim().toLowerCase();
+  if(t){const re=SAME[t.replace(/[\s_-]/g,"")]||t.replace(/[^\p{L}\p{N} &']/gu,".").replace(/ /g,"[ _-]?");f+='[~"^(name|cuisine|description)$"~"'+re+'",i]'}
+  if(ordering())f+='["delivery"~"^(yes|only)$"]';
+  return f;
+}
+function maps(){
+  const what=$("foodTerm").value.trim()||(kind?KINDS.find(x=>x[0]===kind)[1].replace("🌱 ",""):"")||"";
+  const q=[land?LANDS.find(x=>x[0]===land)[2]:"",what||"Restaurant",ordering()?"Lieferservice":""].filter(Boolean).join(" ");
+  $("foodMaps").href=center&&center.here?"https://www.google.com/maps/search/"+encodeURIComponent(q)+"/@"+center.lat+","+center.lon+",14z":"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q+" "+$("foodPlace").value.trim());
+  $("foodMaps").hidden=false;
+}
+const dist=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742000*Math.asin(Math.sqrt(x))};
+async function overpass(q,signal){
+  let last;
+  for(const url of ["https://overpass-api.de/api/interpreter","https://overpass.private.coffee/api/interpreter"]){
+    try{const r=await fetch(url,{method:"POST",body:new URLSearchParams({data:q}),signal});if(!r.ok)throw new Error(r.status);const j=await r.json();if(j.remark&&!j.elements.length)throw new Error(j.remark);return j.elements}
+    catch(e){if(signal.aborted)throw e;last=e}
+  }
+  throw last;
+}
+async function run(){
+  const place=$("foodPlace").value.trim();
+  if(!place&&!(center&&center.here)){state("Gib zuerst einen Ort ein.");return}
+  const mine=++job;if(stop)stop.abort();stop=new AbortController();const signal=stop.signal,timer=setTimeout(()=>stop.abort(),45000),ctl=stop;
+  $("foodList").replaceChildren();$("foodMore").hidden=true;$("foodMaps").hidden=true;state("Suche läuft …");
+  try{
+    if(!(center&&center.here)&&(!center||center.name!==place)){
+      const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent(place),{signal});
+      if(!r.ok)throw new Error(r.status);
+      const hit=(await r.json())[0];
+      if(mine!==job)return;
+      if(!hit){state("Diesen Ort kenne ich nicht.");return}
+      center={name:place,lat:+hit.lat,lon:+hit.lon};
+      try{localStorage.setItem(KEY,place)}catch(e){}
+    }
+    maps();
+    const list=await overpass('[out:json][timeout:25];nwr["amenity"~"^(restaurant|fast_food|cafe|ice_cream|biergarten|pub|food_court)$"]["name"](around:'+$("foodRadius").value+","+center.lat+","+center.lon+")"+filters()+";out center 2000;",signal);
+    if(mine!==job)return;
+    found=list.map(e=>{const lat=e.lat??e.center.lat,lon=e.lon??e.center.lon;return{t:e.tags,lat,lon,d:dist(center.lat,center.lon,lat,lon)}}).sort((a,b)=>a.d-b.d);
+    shown=0;state(found.length?"":"Nichts gefunden. Vergrößere den Umkreis oder such auf Google Maps.");more();
+  }catch(e){if(mine===job){maps();state("Suche gerade nicht erreichbar. Versuch es gleich nochmal.")}}
+  finally{clearTimeout(timer)}
+}
+function more(){
+  $("foodList").append(...found.slice(shown,shown+=30).map(card));
+  $("foodMore").hidden=shown>=found.length;
+}
+function link(text,href){const a=el("a",text);a.href=href;if(!href.startsWith("tel:")){a.target="_blank";a.rel="noopener"}return a}
+function card({t,lat,lon,d}){
+  const c=el("article");c.className="eat";
+  const name=el("h3",t.name);name.setAttribute("translate","no");
+  const street=[t["addr:street"],t["addr:housenumber"]].filter(Boolean).join(" "),addr=[street,t["addr:city"]].filter(Boolean).join(", ");
+  const info=[d<1000?Math.round(d/10)*10+" m":(d/1000).toFixed(1).replace(".",",")+" km",(t.cuisine||"").replace(/_/g," ").replace(/;/g,", "),/^(yes|only)$/.test(t["diet:vegan"]||"")?"🌱":""].filter(Boolean).join(" · ");
+  c.append(name,el("p",info));
+  if(addr)c.append(el("p",addr));
+  if(t.opening_hours)c.append(el("p","🕒 "+t.opening_hours));
+  const row=el("div"),tel=t.phone||t["contact:phone"],web=t.website||t["contact:website"];
+  if(/^(yes|only)$/.test(t.delivery||""))row.append(link("🛵 Bestellen","https://www.google.com/search?q="+encodeURIComponent(t.name+" "+(t["addr:city"]||$("foodPlace").value.trim())+" online bestellen")));
+  row.append(link("📷 Fotos","https://www.google.com/search?tbm=isch&q="+encodeURIComponent(t.name+" "+(t["addr:city"]||(center&&center.here?street:$("foodPlace").value.trim())))));
+  row.append(link("Route","https://www.google.com/maps/dir/?api=1&destination="+lat+","+lon),link("Google Maps","https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(t.name+" "+(addr||lat+","+lon))));
+  if(tel)row.append(link("Anrufen","tel:"+tel.split(";")[0].replace(/[^0-9+]/g,"")));
+  if(web&&/^https?:\/\//i.test(web))row.append(link("Website",web));
+  c.append(row);return c;
+}
+$("foodMore").onclick=more;
+const landBack=el("div");landBack.id="landBack";landBack.hidden=true;document.body.append(landBack,$("foodLands"));
+let landTimer;
+const lands=open=>{
+  const both=[$("foodLands"),landBack];clearTimeout(landTimer);$("foodLand").setAttribute("aria-expanded",open);
+  both.forEach(e=>e.classList.toggle("closing",!open));
+  if(open)both.forEach(e=>e.hidden=false);else landTimer=setTimeout(()=>both.forEach(e=>{e.hidden=true;e.classList.remove("closing")}),200);
+};
+landBack.onclick=()=>lands(false);
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("foodLands").hidden)lands(false)});
+$("foodLand").onclick=()=>lands(true);
+$("foodLands").append(...LANDS.map(([k,icon,label])=>{
+  const b=el("button");b.type="button";b.setAttribute("aria-pressed",k==="");
+  const flag=el("span",icon+" ");flag.setAttribute("translate","no");b.append(flag,el("span",label));
+  b.onclick=()=>{
+    land=k;[...$("foodLands").children].forEach(c=>c.setAttribute("aria-pressed",c===b));
+    $("foodLand").classList.toggle("on",!!k);$("foodLand").replaceChildren(...(k?[el("span",icon+" "),el("span",label)]:[el("span","🌍 Länderküche")]));
+    lands(false);if(center||$("foodPlace").value.trim())run();
+  };return b}));
+$("foodOrder").onclick=()=>{$("foodOrder").setAttribute("aria-pressed",!ordering());if(center||$("foodPlace").value.trim())run()};
+$("foodForm").onsubmit=e=>{e.preventDefault();document.activeElement.blur();run()};
+$("foodPlace").oninput=()=>center=null;
+$("foodRadius").onchange=()=>{if(center)run()};
+$("foodHere").onclick=()=>{
+  if(!navigator.geolocation){state("Standort nicht verfügbar. Gib einen Ort ein.");return}
+  state("Suche läuft …");
+  navigator.geolocation.getCurrentPosition(p=>{center={here:true,lat:p.coords.latitude,lon:p.coords.longitude};$("foodPlace").value="";run()},()=>state("Standort nicht verfügbar. Gib einen Ort ein."),{timeout:15000,maximumAge:60000});
 };
 })();</script>
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
