@@ -145,6 +145,8 @@ li[data-s="no"] .name{color:var(--no)}
 #empty{color:var(--mute);margin:0}
 #drop{border-color:#b8382f;background:#b8382f;color:#fff;font-weight:700}
 #drop.sure{border-color:#8f241d;background:#8f241d}
+#drop:not(.sure){display:block;width:auto;margin-inline:auto;min-height:40px;padding:0 18px;border:1px solid var(--line);background:var(--paper);color:var(--no);font-weight:600;font-size:calc(14px*var(--fs,1));box-shadow:none}
+#menu :is(#noColor,#cornersOff){align-self:center;width:auto;min-height:32px;padding:0 8px;border:0;background:transparent;box-shadow:none;color:var(--mute);text-decoration:underline;font-size:calc(13px*var(--fs,1))}
 </style>
 <section id="sheet" hidden>
 <div><div class="head"><h2 id="title"></h2><button type="button" id="fold" aria-controls="body"></button></div><div id="bar" role="progressbar" aria-label="Abgehakte Artikel" aria-valuemin="0"><div id="fill"></div></div><p id="count"></p></div>
@@ -5038,7 +5040,7 @@ addEventListener("lists-saved",()=>{clearTimeout(timer);timer=setTimeout(push,40
 
 /* ---------- Alles, was man selbst einträgt: Notizen, Rezepte, Gekauft, Wünsche, Profil … ---------- */
 const P="einkaufszettel-v1-",DKEY=P+"database";
-const DATA=["notes","recipes","bought","wishes","profile","status","phones","place","favshops","chats"];
+const DATA=["username","notes","recipes","bought","wishes","profile","status","phones","place","favshops","chats"];
 const LIVE=["notes","recipes","bought"];       /* diese kann die App ohne Neustart neu laden */
 let dstop=null,dready=false,remote={},dbase={},ticker=0;
 const parse=s=>{try{return JSON.parse(s)}catch(e){return s}};
@@ -5126,6 +5128,11 @@ const style=make("style");
 style.textContent=".acc{display:flex;flex-direction:column;gap:8px;text-align:left}.acc button{min-height:44px}.acc small{color:var(--mute);font-size:calc(13px*var(--fs,1));overflow-wrap:anywhere}.acc input{width:100%;min-width:0}"+
 "#areas{display:flex;gap:4px;overflow-x:auto;padding:4px;margin:8px 0;border-radius:999px;background:var(--card)}#areas[hidden]{display:none}#areas button{flex:1 0 auto;min-height:38px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--ink);font-size:calc(14px*var(--fs,1));box-shadow:none}#areas button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);font-weight:700}"+
 ".pickList{display:flex;align-items:center;gap:10px;min-height:40px}.acc .pickList input{width:22px;height:22px;flex:none}"+
+"#me{position:relative}.fBadge{position:absolute;top:-2px;right:-2px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#b8382f;color:#fff;font:700 12px/20px system-ui,sans-serif}"+
+".fItem{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;text-align:left;border-radius:16px!important}.fItem span{min-width:0;flex:1}.fItem b,.fItem small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fFace{flex:none;width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--ink) 10%,var(--bg)) center/cover no-repeat;display:grid;place-items:center;font-style:normal}"+
+".fReq{padding:10px;border:2px solid var(--accent);border-radius:16px}.fRow{display:flex;gap:8px}.fRow button{flex:1}"+
+".tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tiles button{min-width:0;padding:8px 4px;font-size:calc(13px*var(--fs,1));border-radius:16px!important;overflow-wrap:anywhere}"+
+".fold_ summary{cursor:pointer;min-height:40px;display:flex;align-items:center;justify-content:space-between;color:var(--mute);font-weight:600}.fold_ summary::after{content:'▾'}.fold_[open] summary::after{content:'▴'}.fold_>div{display:flex;flex-direction:column;gap:8px;padding-top:4px}.fold_ p{margin:0}"+
 "#shareBtn{display:block;width:100%;min-height:48px;margin:14px 0 8px;font-weight:700}#accNote{margin:6px 0;color:var(--no);font-size:calc(14px*var(--fs,1))}#accNote:empty{display:none}"+
 "#accBox{width:min(340px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow-y:auto;padding:18px;border:1px solid var(--line);border-radius:22px;background:var(--paper);color:var(--ink)}#accBox::backdrop{background:rgba(0,0,0,.45)}"+
 "#accCode{display:block;text-align:center;font:700 calc(34px*var(--fs,1))/1.4 ui-monospace,monospace;letter-spacing:.18em;user-select:all;-webkit-user-select:all}"+
@@ -5194,7 +5201,7 @@ function logoutDialog(){
   open("Abmelden?",make("p","Alles bleibt im Konto gespeichert. Auf diesem Handy verschwinden deine Daten, bis du dich wieder anmeldest."),err,action("Abmelden",err,async()=>{
     await load();clearTimeout(timer);push();sync(true);
     await within(fb.fs.waitForPendingWrites(fb.db));
-    stopLists();write(AREA,null);ask("lists-area",{area:""});forgetData();
+    stopLists();stopFriends();write(AREA,null);ask("lists-area",{area:""});forgetData();
     CHATKEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
     forget();user=null;
     await fb.au.signOut(fb.auth);
@@ -5207,7 +5214,7 @@ function deleteDialog(){
     if(!pass.value)throw {code:"missing-password"};
     await load();const {au,fs,db,auth}=fb,u=auth.currentUser;
     await au.reauthenticateWithCredential(u,au.EmailAuthProvider.credential(u.email,pass.value));
-    stopLists();stopData();write(AREA,null);
+    stopLists();stopData();write(AREA,null);await dropFriends(u.uid);stopFriends();
     const mine=await fs.getDocs(fs.query(fs.collection(db,"lists"),fs.where("members","array-contains",u.uid)));
     for(const d of mine.docs)if(d.data().owner===u.uid)await fs.deleteDoc(d.ref);
     for(const c of read(CHATKEYS[0],[]))try{await fs.deleteDoc(fs.doc(db,"groups",c.id,"members",u.uid))}catch(e){}
@@ -5378,14 +5385,21 @@ function pairsDialog(){
   dialog.querySelector(".acc").lastElementChild.textContent="Schließen";
 }
 share.onclick=shareDialog;
+const folds={};
+function fold(title,key,start,...kids){
+  const d=make("details","","fold_"),body=make("div");body.append(...kids);d.append(make("summary",title),body);
+  d.open=key in folds?folds[key]:start;d.ontoggle=()=>{if(d.isConnected)folds[key]=d.open};return d;
+}
 function draw(){
   const head=make("b","Konto"),nodes=[head];
   if(account){
     const who=make("small",account.email);who.setAttribute("translate","no");
-    const t=make("button","Teilungen");t.onclick=pairsDialog;
-    const j=make("button","Code eingeben"),out=make("button","Abmelden"),del=make("button","Konto löschen");
+    const t=make("button","🤝 Teilungen");t.onclick=pairsDialog;
+    const j=make("button","🔑 Code eingeben"),out=make("button","Abmelden"),del=make("button","Konto löschen");
     j.onclick=()=>joinDialog("");out.onclick=logoutDialog;del.onclick=deleteDialog;
-    nodes.push(who,t,j,out,del);
+    const fr=make("button","👥 Freunde");fr.onclick=friendsDialog;
+    const tiles=make("div","","tiles"),more=fold("Konto verwalten","acc",false,who,out,del);
+    tiles.append(fr,t,j);nodes.length=0;nodes.push(tiles,more);
   }else{
     const b=make("button","Anmelden oder registrieren"),c=make("button","Code eingeben");b.onclick=signDialog;c.onclick=()=>joinDialog("");nodes.push(b,c);
   }
@@ -5393,6 +5407,226 @@ function draw(){
   if(section.dataset.k!==key||!section.childElementCount){section.dataset.k=key;section.replaceChildren(...nodes)}
 }
 draw();
+
+/* ---------- Freunde: Benutzername, Anfragen, Einladungen ohne Code ---------- */
+let friends=[],requests=[],invites=[],blocked=[],fstops=[],friendTick=0,friendView="",announced=new Set();
+const col=(...p)=>fb.fs.collection(fb.db,...p),docf=(...p)=>fb.fs.doc(fb.db,...p);
+const me_=()=>{const u=read("einkaufszettel-v1-username",{});return {name:typeof u.name==="string"?u.name:"",findable:u.findable===true}};
+const saveMe=v=>{write("einkaufszettel-v1-username",v);sync(true)};
+const pairId=other=>[user.uid,other].sort().join("_");
+const otherOf=f=>f.members.find(u=>u!==user.uid);
+const infoOf=f=>(f.info||{})[otherOf(f)]||{};
+const picOk=v=>typeof v==="string"&&v.length<60000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v)?v:"";
+function myInfo(){
+  const p=read("einkaufszettel-v1-profile",{}),status=raw("einkaufszettel-v1-status")||"";
+  return {name:myName(),user:me_().name,img:picOk(p.img),status:status.slice(0,60)};
+}
+/* eigenes Bild, Name und Status bei den Freunden aktuell halten */
+function refreshInfo(){
+  if(!user)return;
+  const mine_=myInfo();
+  for(const f of friends){
+    if(stable((f.info||{})[user.uid])===stable(mine_))continue;
+    f.info={...f.info,[user.uid]:mine_};
+    fb.fs.updateDoc(docf("friends",f.members.join("_")),new fb.fs.FieldPath("info",user.uid),mine_).catch(()=>{});
+  }
+}
+function startFriends(){
+  stopFriends();
+  const {fs}=fb,on=(q,set)=>fstops.push(fs.onSnapshot(q,snap=>{set(snap.docs.map(d=>({id:d.id,...d.data()})));friendsChanged()},failed));
+  on(fs.query(col("friends"),fs.where("members","array-contains",user.uid)),v=>friends=v);
+  on(fs.query(col("requests"),fs.where("to","==",user.uid)),v=>requests=v);
+  on(fs.query(col("invites"),fs.where("to","==",user.uid)),v=>invites=v);
+  on(col("users",user.uid,"blocked"),v=>blocked=v);
+  friendTick=setInterval(()=>{refreshInfo();announce();drawBadge()},3000);
+}
+function stopFriends(){
+  fstops.forEach(f=>f());fstops=[];clearInterval(friendTick);friends=[];requests=[];invites=[];blocked=[];announced=new Set();drawBadge();
+}
+const waiting=()=>[...requests,...invites].filter(r=>!blocked.some(b=>b.id===r.from));
+function drawBadge(){
+  const n=user?waiting().length:0,me=document.getElementById("me");if(!me)return;
+  let b=me.querySelector(".fBadge");
+  if(!n){if(b)b.remove();return}
+  if(!b){b=make("span","","fBadge");b.setAttribute("translate","no");me.append(b)}
+  if(b.textContent!==String(n))b.textContent=n;
+}
+/* neue Anfrage: einmal melden, aber nicht mitten im Tippen */
+function announce(){
+  const news=waiting().filter(r=>!announced.has(r.id));
+  if(!news.length||busy())return;
+  news.forEach(r=>announced.add(r.id));
+  friendsDialog();
+}
+function friendsChanged(){
+  refreshInfo();drawBadge();
+  if(dialog.open&&friendView&&!dialog.contains(document.activeElement&&document.activeElement.matches("input")?document.activeElement:null))friendView==="list"?friendsDialog():friendDialog(friendView);
+  else announce();
+}
+dialog.addEventListener("close",()=>friendView="");
+const clean_=v=>String(v).trim().replace(/^@/,"").toLowerCase();
+async function claim(name,err){
+  if(!/^[a-z0-9_.]{3,20}$/.test(name)){err.textContent="3 bis 20 Zeichen: Buchstaben ohne Umlaute, Zahlen, Punkt oder Unterstrich.";return false}
+  const {fs}=fb,old=me_(),taken=()=>{err.textContent="Dieser Name ist schon vergeben.";return false};
+  try{const s=await fs.getDoc(docf("names",name));if(s.exists()&&s.data().uid!==user.uid)return taken()}catch(e){}
+  try{await within(fs.setDoc(docf("names",name),{uid:user.uid,findable:old.findable}))}
+  catch(e){if(/permission-denied/.test(String(e&&e.code)))return taken();throw e}
+  if(old.name&&old.name!==name)await fs.deleteDoc(docf("names",old.name)).catch(()=>{});
+  saveMe({name,findable:old.findable});refreshInfo();return true;
+}
+async function request(name,err){
+  const {fs}=fb,none=()=>{err.textContent="Niemanden mit diesem Namen gefunden. Ist „Auffindbar“ bei der Person eingeschaltet?"};
+  if(!name){err.textContent="Gib einen Benutzernamen ein.";return}
+  if(name===me_().name){err.textContent="Das bist du selbst.";return}
+  let d;
+  try{const s=await fs.getDoc(docf("names",name));if(!s.exists())return none();d=s.data()}
+  catch(e){if(/permission-denied/.test(String(e&&e.code)))return none();throw e}
+  if(!d.findable)return none();
+  if(friends.some(f=>otherOf(f)===d.uid)){err.textContent="Ihr seid schon befreundet.";return}
+  if(blocked.some(b=>b.id===d.uid)){err.textContent="Diese Person hast du blockiert.";return}
+  try{await within(fs.setDoc(docf("requests",d.uid+"_"+user.uid),{from:user.uid,to:d.uid,toName:name,fromName:me_().name,nick:myName(),created:Date.now()}));err.textContent="Anfrage verschickt."}
+  catch(e){if(/permission-denied/.test(String(e&&e.code)))err.textContent="Die Anfrage ging nicht. Vielleicht hast du schon eine geschickt.";else throw e}
+}
+async function accept(r){
+  const info={[user.uid]:myInfo(),[r.from]:{name:String(r.nick||"Gast").slice(0,30),user:String(r.fromName||"").slice(0,20),img:"",status:""}};
+  await within(fb.fs.setDoc(docf("friends",pairId(r.from)),{members:[user.uid,r.from].sort(),info}));
+  await fb.fs.deleteDoc(docf("requests",r.id));
+}
+async function unfriend(uid){await within(fb.fs.deleteDoc(docf("friends",pairId(uid))))}
+async function block(uid,name){
+  await within(fb.fs.setDoc(docf("users",user.uid,"blocked",uid),{name:String(name).slice(0,30)}));
+  for(const r of requests.filter(r=>r.from===uid))await fb.fs.deleteDoc(docf("requests",r.id)).catch(()=>{});
+  for(const r of invites.filter(r=>r.from===uid))await fb.fs.deleteDoc(docf("invites",r.id)).catch(()=>{});
+  if(friends.some(f=>otherOf(f)===uid))await unfriend(uid);
+}
+/* Freund in einen Chat holen, mit oder ohne gemeinsame Listen */
+async function sendInvite(f,chat,type){
+  const to=otherOf(f);
+  await within(fb.fs.setDoc(docf("invites",to+"_"+user.uid+"_"+chat),{from:user.uid,to,chat,type,friend:f.members.join("_"),nick:myName(),title:(chatList().find(c=>c.id===chat)||{}).kind==="group"?nameOf(chat):"",created:Date.now()}));
+}
+async function directWith(f){
+  const uid=otherOf(f),have=chatList().find(c=>c.kind==="direct"&&c.with===uid);
+  if(have)return {id:have.id,there:true};
+  const key="einkaufszettel-v1-pending",pend=read(key,{}),known=chatList().find(c=>c.id===pend[uid]&&c.free);
+  const id=known?known.id:await within(ask("chat-new",{kind:"direct"}).done);
+  pend[uid]=id;write(key,pend);
+  return {id,there:false};
+}
+function openChat(id){dialog.close();const p=document.getElementById("profile");if(p)p.hidden=true;return ask("chat-join",{id}).done}
+function accept_(r){
+  return (async()=>{
+    await openChat(r.chat);
+    await fb.fs.deleteDoc(docf("invites",r.id)).catch(()=>{});
+    if(r.type!=="list")return;
+    watchAreas();
+    for(let n=0;n<60&&!(areas[r.chat]&&areas[r.chat].ok);n++)await new Promise(res=>setTimeout(res,100));
+    if(areas[r.chat]&&areas[r.chat].ok)setArea(r.chat);
+  })();
+}
+const quiet=n=>{n.setAttribute("translate","no");return n};
+function face_(info){
+  const i=make("i","","fFace"),img=picOk(info.img);
+  if(img)i.style.backgroundImage="url("+img+")";else i.textContent="👤";
+  return i;
+}
+const confirmTap=(label,err,run)=>action(label,err,async b=>{
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Sicher? Noch einmal tippen";return}
+  await run();
+});
+function friendsDialog(){
+  if(!account){signDialog();return}
+  const err=make("p","","err"),nodes=[];
+  if(!user){open("Freunde",make("p","Noch keine Verbindung zum Konto. Versuch es gleich noch einmal."));return}
+  const mine_=me_();
+  for(const r of waiting()){
+    const isInvite=!!r.chat;
+    const what=isInvite?r.nick+(r.type==="list"?" möchte Listen mit dir teilen":r.title?" lädt dich in „"+r.title+"“ ein":" möchte mit dir chatten"):r.nick+" (@"+r.fromName+") möchte mit dir befreundet sein";
+    const box=make("div","","acc fReq"),row=make("div","","fRow");
+    row.append(action("Annehmen",err,async()=>{if(isInvite)await accept_(r);else{await accept(r);friendsDialog()}},true),
+      action("Ablehnen",err,async()=>{await fb.fs.deleteDoc(docf(isInvite?"invites":"requests",r.id))}));
+    box.append(quiet(make("b",what)),row);
+    if(!isInvite)box.append(confirmTap("Blockieren",err,()=>block(r.from,r.nick)));
+    nodes.push(box);
+  }
+  if(!mine_.name){
+    const input=field("text","Benutzername wählen","off");input.maxLength=20;input.autocapitalize="none";input.spellcheck=false;
+    nodes.push(make("p","Lege zuerst deinen Benutzernamen fest. Damit können dich Freunde finden."),input,action("Speichern",err,async()=>{if(await claim(clean_(input.value),err))friendsDialog()},true));
+  }else{
+    const who=quiet(make("p","Dein Benutzername: @"+mine_.name));
+    const label=make("label","","pickList"),check=make("input"),t=make("span","Auffindbar (andere können dir eine Anfrage schicken)");check.type="checkbox";check.checked=mine_.findable;label.append(check,t);
+    check.onchange=async()=>{
+      try{await within(fb.fs.setDoc(docf("names",mine_.name),{uid:user.uid,findable:check.checked}));saveMe({name:mine_.name,findable:check.checked});mine_.findable=check.checked}
+      catch(e){check.checked=!check.checked;err.textContent=text(e)}
+    };
+    const input=field("text","Benutzername deines Freundes","off");input.maxLength=21;input.autocapitalize="none";input.spellcheck=false;
+    const e1=make("p","","err"),add=action("Anfrage schicken",e1,()=>request(clean_(input.value),e1));
+    input.onkeydown=e=>{if(e.key==="Enter")add.click()};
+    for(const f of friends){
+      const i=infoOf(f),row=make("button","","fItem"),mid=make("span");
+      mid.append(make("b",i.name||"Gast"),make("small",(i.user?"@"+i.user:"")+(i.status?" · "+i.status:"")));quiet(mid);
+      row.append(face_(i),mid);row.onclick=()=>friendDialog(otherOf(f));nodes.push(row);
+    }
+    if(!friends.length)nodes.push(make("p","Noch keine Freunde."));
+    const own=[who,label,action("Benutzername ändern",err,async()=>{
+      const next=field("text","Neuer Benutzername","off");next.maxLength=20;next.autocapitalize="none";const e2=make("p","","err");friendView="";
+      open("Benutzername ändern",next,e2,action("Speichern",e2,async()=>{if(await claim(clean_(next.value),e2))friendsDialog()},true));
+    })];
+    if(blocked.length){
+      own.push(make("p","Blockiert:"));
+      for(const b of blocked)own.push(quiet(action(b.name+" entsperren",err,async()=>{await fb.fs.deleteDoc(docf("users",user.uid,"blocked",b.id))})));
+    }
+    nodes.push(fold("➕ Freund hinzufügen","add",!friends.length,input,add,e1),fold("⚙️ Mein Benutzername","own",false,...own));
+  }
+  open("Freunde",...nodes,err);friendView="list";
+  dialog.querySelector(".acc").lastElementChild.textContent="Schließen";
+}
+function friendDialog(uid){
+  const f=friends.find(x=>otherOf(x)===uid);if(!f){friendsDialog();return}
+  const i=infoOf(f),err=make("p","","err"),name=i.name||"Gast";
+  const sent=()=>{friendView="";open("Einladung verschickt",quiet(make("p",name+" sieht die Anfrage, sobald die App geöffnet wird, und tippt auf „Annehmen“.")))};
+  const chat=action("💬 Chatten",err,async()=>{
+    const d=await directWith(f);
+    if(!d.there)await sendInvite(f,d.id,"chat");
+    friendView="";await openChat(d.id);
+  },true);
+  const share_=action("🛒 Listen teilen",err,async()=>{
+    if(!fresh){err.textContent="Noch keine Verbindung zum Konto. Versuch es gleich noch einmal.";return}
+    const d=await directWith(f);friendView="";
+    await enableArea(d.id);await sendInvite(f,d.id,"list");
+    const {lists}=ask("lists-get"),own=Object.keys(lists).filter(k=>!lists[k].space);
+    if(!own.length){setArea(d.id);sent();return}
+    const boxes=own.map(k=>{const label=make("label","","pickList"),c=make("input");c.type="checkbox";c.value=k;label.append(c,quiet(make("span",lists[k].name)));return label});
+    const go=make("button","Weiter");go.dataset.main="1";
+    go.onclick=()=>{
+      const set={};for(const b of boxes){const c=b.firstChild;if(c.checked)set[c.value]={...ask("lists-get").lists[c.value],space:d.id}}
+      ask("lists-apply",{set});push();setArea(d.id);sent();
+    };
+    open("Welche Listen mitnehmen?",make("p","Angekreuzte Listen wandern in den gemeinsamen Bereich. Die anderen bleiben bei „Nur ich“."),...boxes,go);
+  });
+  const group=action("➕ In eine Gruppe einladen",err,async()=>{
+    const groups=chatList().filter(c=>c.kind==="group");
+    friendView="";const e2=make("p","","err");
+    open("Welche Gruppe?",...(groups.length?groups.map(g=>quiet(action("👥 "+g.title,e2,async()=>{await sendInvite(f,g.id,areas[g.id]&&areas[g.id].ok?"list":"chat");sent()}))):[make("p","Du hast noch keine Gruppe. Leg zuerst im Chat eine an.")]),e2);
+  });
+  const head=make("div","","fItem");const mid=make("span");mid.append(make("b",name),make("small",(i.user?"@"+i.user:"")+(i.status?" · "+i.status:"")));head.append(face_(i),quiet(mid));
+  const end=make("div","","fRow");
+  end.append(confirmTap("Entfernen",err,async()=>{await unfriend(uid);friendsDialog()}),
+    confirmTap("Blockieren",err,async()=>{await block(uid,name);friendsDialog()}));
+  open("Freund",head,chat,share_,group,end,err,
+    action("← Zurück",err,async()=>friendsDialog()));
+  dialog.querySelector(".acc").lastElementChild.textContent="Schließen";friendView=uid;
+}
+/* Beim Löschen des Kontos alles Eigene entfernen */
+async function dropFriends(uid){
+  const {fs}=fb,n=me_().name;
+  if(n)await fs.deleteDoc(docf("names",n)).catch(()=>{});
+  for(const [c,field_,op] of [["friends","members","array-contains"],["requests","to","=="],["requests","from","=="],["invites","to","=="],["invites","from","=="]]){
+    const s=await fs.getDocs(fs.query(col(c),fs.where(field_,op,uid)));
+    for(const d of s.docs)await fs.deleteDoc(d.ref).catch(()=>{});
+  }
+  const s=await fs.getDocs(col("users",uid,"blocked"));
+  for(const d of s.docs)await fs.deleteDoc(d.ref).catch(()=>{});
+}
 
 /* ---------- Hinweis auf die Neuigkeit, einmal je Handy ---------- */
 const NEWS="einkaufszettel-v1-news-konto";
@@ -5421,7 +5655,7 @@ async function boot(){
       /* Anmeldung abgelaufen (z. B. Passwort geändert): Listen bleiben auf dem Handy */
       account=null;write(AKEY,null);draw();say("Du bist nicht mehr angemeldet. Melde dich im Profil neu an.");return;
     }
-    user=u;start();startData();greet();
+    user=u;start();startData();startFriends();greet();
   }catch(e){say(text(e));addEventListener("online",boot,{once:true})}
 }
 /* beim ersten Start erst nach dem Willkommensbildschirm fragen */
@@ -5445,7 +5679,7 @@ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="
 const android=/android/i.test(navigator.userAgent);
 let prompt_=null,hint=null;
 const style=make("style");
-style.textContent=".appShare{align-self:stretch;min-height:44px}#welcome .appShare{display:none}"+
+style.textContent=".appShare{order:9;flex:none;align-self:center;min-height:40px;padding:0 18px;font-size:calc(14px*var(--fs,1))}#welcome .appShare{display:none}"+
 "#appQr{width:min(340px,calc(100vw - 32px));max-height:calc(100dvh - 40px);overflow-y:auto;padding:18px;border:1px solid var(--line);border-radius:22px;background:var(--paper);color:var(--ink);text-align:center}#appQr::backdrop{background:rgba(0,0,0,.45)}"+
 "#appQr h3{margin:0 0 12px;font-size:calc(19px*var(--fs,1))}#appQr svg{display:block;width:100%;max-width:240px;margin:0 auto;border-radius:12px}#appQr p{margin:10px 0 0;font-size:calc(14px*var(--fs,1));color:var(--mute);text-align:left}#appQr button{display:block;width:100%;min-height:44px;margin-top:10px}"+
 "#instHint{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;max-width:420px;margin:0 auto;padding:14px 16px;border-radius:20px;background:var(--paper);color:var(--ink);border:2px solid var(--accent);box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:calc(15px*var(--fs,1))}"+
