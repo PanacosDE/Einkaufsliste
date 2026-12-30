@@ -22,13 +22,13 @@ save();
 const bar=document.createElement("div");bar.id="group";
 bar.innerHTML='<div id="gHead"><button type="button" id="gBack" aria-label="Zurück">←</button><i id="gFace"></i><div id="gName2"><b></b><small></small></div><button type="button" id="gPlus" aria-label="Neuer Chat">＋</button><button type="button" id="gDots" aria-label="Mehr">⋮</button></div>'+
  '<div id="gMenu" hidden><button type="button" id="gEdit">✏️ Bearbeiten</button><button type="button" id="gWho">👥 Mitglieder</button><button type="button" id="gInvite">🔗 Einladen</button><button type="button" id="gNotify">🔔 Benachrichtigen</button><button type="button" id="gLeave">🚪 Chat verlassen</button></div>'+
- '<button type="button" id="gAsk2" hidden>🔗 Einladungslink verschicken</button>'+
+ '<button type="button" id="gAsk2" hidden>🔗 Jemanden einladen</button>'+
  '<div id="gList"></div>'+
  '<div id="gPeople"></div>'+
  '<form id="gForm"><i id="gPic"></i><div class="row"><button type="button" id="gPick">Bild wählen</button><button type="button" id="gNoPic">Bild entfernen</button></div><input type="file" id="gFile" accept="image/*" hidden><label for="gTitle">Name der Gruppe</label><input id="gTitle" maxlength="30" autocomplete="off"><button id="gSave">Speichern</button></form>'+
  '<div id="gAdd"><button type="button" id="gDirect">👤 Neuer Einzelchat</button>'+
  '<form class="row" id="gMake"><input id="gName" maxlength="30" placeholder="Name der Gruppe" aria-label="Name der Gruppe" autocomplete="off"><button>👥 Erstellen</button></form>'+
- '<form class="row" id="gJoin"><input id="gCode" placeholder="Einladungslink einfügen" aria-label="Einladungslink einfügen" autocomplete="off"><button>Beitreten</button></form></div>';
+ '<form class="row" id="gJoin"><input id="gCode" placeholder="Code eingeben" aria-label="Code eingeben" autocomplete="off"><button>Beitreten</button></form></div>';
 hint.after(bar);
 bar.querySelector("#gHead").after(hint);
 const style=document.createElement("style");
@@ -300,6 +300,7 @@ function open(entry){
   if(!chats.some(c=>c.id===entry.id))chats.push(entry);
   active=entry.id;save();go("chat");watch(entry.id,true);
 }
+const randomCode=n=>{const abc="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";return [...crypto.getRandomValues(new Uint8Array(n))].map(x=>abc[x%abc.length]).join("")};
 function create(kind,name){
   askNotify();
   const abc="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
@@ -340,8 +341,10 @@ q("#gMake").onsubmit=e=>{
 };
 q("#gJoin").onsubmit=async e=>{
   e.preventDefault();
+  const short=q("#gCode").value.replace(/\s/g,"");
+  if(/^[A-Za-z0-9]{6}$/.test(short)){askNotify();q("#gCode").value="";dispatchEvent(new CustomEvent("code-redeem",{detail:{code:short}}));return}
   const id=codeFrom(q("#gCode").value);
-  if(!id){say("Das ist kein gültiger Einladungslink.");return}
+  if(!id){say("Das ist kein gültiger Code.");return}
   askNotify();
   if(await join(id))q("#gCode").value="";
 };
@@ -349,24 +352,20 @@ q("#gBack").onclick=()=>go(view==="members"||view==="edit"?"chat":"list");
 q("#gPlus").onclick=()=>go("new");
 q("#gDots").onclick=()=>{menu=!menu;ui()};
 q("#gName2").onclick=()=>{if(view==="chat"&&chat().kind==="group")go("members")};
-/* Anleitung: wird angezeigt und zusammen mit dem Link verschickt */
-const howTo=c=>(c.kind==="group"?"So kommst du in meine Gruppe „"+plain(c)+"“:":"So kommst du in unseren Chat:")+
-  "\n1. Den Link unten kopieren (lange drauf drücken)."+
-  "\n2. Die App vom Home-Bildschirm öffnen."+
-  "\n3. Unten links auf ⋯ tippen und den Chat öffnen."+
-  "\n4. Oben auf ＋ tippen, den Link bei „Einladungslink einfügen“ einsetzen und auf „Beitreten“ tippen."+
-  "\nNoch nicht auf dem Home-Bildschirm? Link öffnen und im Browser „Zum Home-Bildschirm“ wählen.";
-const share=async(text,url)=>{
-  try{
-    if(navigator.share)await navigator.share({title:"Einladung zum Chat",text,url});
-    else{await navigator.clipboard.writeText(text+"\n\n"+url);say("Anleitung und Link kopiert. Schick beides weiter.")}
-  }catch(e){if(e&&e.name!=="AbortError")prompt("Diesen Link kopieren:",url)}
-};
-const invite=()=>{
-  menu=false;ui();
-  const c=chat(),url=link(),text=howTo(c);
-  ask("So kommt man rein",text,"Link teilen",()=>share(text,url));
-};
+/* Einladen läuft über konto-online.js: erst wählen wofür, dann Code */
+const invite=()=>{menu=false;ui();dispatchEvent(new CustomEvent("invite-open",{detail:{chat:active}}))};
+addEventListener("chat-info",e=>{e.detail.chats=chats.map(c=>({id:c.id,title:plain(c),kind:c.kind}))});
+addEventListener("chat-new-direct",e=>{
+  e.detail.done=(async()=>{
+    const {fs,db}=await connect(),id=randomCode(24);
+    await fs.setDoc(fs.doc(db,"groups",id),{owner:me,created:Date.now(),kind:"direct"});
+    open({id,kind:"direct",title:""});return id;
+  })();
+});
+addEventListener("chat-join",e=>{
+  if(!box.classList.contains("open"))document.getElementById("chatBtn").click();
+  e.detail.done=join(e.detail.id);
+});
 q("#gInvite").onclick=q("#gAsk2").onclick=invite;
 q("#gNotify").onclick=()=>{menu=false;ui();askNotify()};
 q("#gWho").onclick=()=>go("members");
@@ -413,7 +412,9 @@ new MutationObserver(()=>{if(box.classList.contains("open"))ui();else if(view!==
 setInterval(()=>chats.forEach(c=>sendProfile(c.id).catch(()=>{})),3000);
 const invited=(location.hash.match(/^#g=([A-Za-z0-9]{20,40})$/)||[])[1];
 refresh();
-Promise.all(chats.map(c=>watch(c.id))).then(()=>{
+/* nach dem Anmelden mit anderem Konto den bisherigen Chats wieder beitreten */
+const rejoin=read("einkaufszettel-v1-rejoin");write("einkaufszettel-v1-rejoin","");
+Promise.all(chats.map(c=>watch(c.id,!!rejoin))).then(()=>{
   if(!invited||chats.some(c=>c.id===invited))return;
   history.replaceState(null,"",location.pathname);
   document.getElementById("chatBtn").click();

@@ -278,7 +278,7 @@ header h1{order:1;flex-basis:100%}
 <script>
 (async()=>{
 const $=id=>document.getElementById(id);
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const uid=()=>[...crypto.getRandomValues(new Uint8Array(24))].map(n=>"ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"[n%57]).join("");
 const KEY="einkaufszettel-v1";
 let lists={},current=null,col=null,sureTimer=0;
 const pending={},timers={},chains={},rows=new Map();
@@ -459,7 +459,7 @@ function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(lists))}catch(e
 
 /* one write at a time per list */
 function save(id,delay){
-  if(!col){saveLocal();return}
+  if(!col){saveLocal();dispatchEvent(new CustomEvent("lists-saved",{detail:{id}}));return}
   if(!timers[id])pending[id]=(pending[id]||0)+1;
   clearTimeout(timers[id]);
   timers[id]=setTimeout(()=>{
@@ -537,6 +537,7 @@ function swipe(li,open){
 addEventListener("pointerdown",e=>{for(const li of [...rows.values(),...cards.values(),...rcards.values()])if(li.classList.contains("open")&&!li.contains(e.target))swipe(li,false)});
 
 function render(){
+  queueMicrotask(()=>dispatchEvent(new CustomEvent("lists-rendered",{detail:{id:current}})));
   const ids=Object.keys(lists).sort((a,b)=>lists[b].created-lists[a].created);
   if(!lists[current])current=ids[0]||null;
   $("tabs").replaceChildren(...ids.map(id=>{
@@ -867,6 +868,7 @@ function checkDone(id){
     const l=lists[id],h=uid();
     bought[h]={name:l.name,date:Date.now(),items:Object.values(l.items).sort((a,b)=>a.created-b.created).map(x=>({name:x.name,note:x.note}))};
     if(!await saveDone(h)){delete bought[h];return}
+    dispatchEvent(new CustomEvent("lists-done",{detail:{id}}));
     delete lists[id];save(id);render();renderDone();
   },1500);
 }
@@ -906,6 +908,27 @@ addEventListener("chat-add",e=>{
   const now=Date.now();
   e.detail.names.forEach((n,i)=>lists[id].items[uid()+i]={name:n.slice(0,80),note:"",state:"",created:now+i});
   save(id);select(id);e.detail.done=lists[id].name;
+});
+/* Konto (nur Handy-Version): Listen lesen und von außen ändern */
+addEventListener("lists-get",e=>{e.detail.lists=lists;e.detail.current=current});
+addEventListener("lists-apply",e=>{
+  const {set={},drop=[],rename={},open}=e.detail;
+  for(const id of drop){
+    const l=lists[id];if(!l)continue;
+    const all=Object.values(l.items);
+    if(all.length&&all.every(x=>x.state==="yes")){
+      const h=uid();bought[h]={name:l.name,date:Date.now(),items:all.sort((a,b)=>a.created-b.created).map(x=>({name:x.name,note:x.note}))};saveDone(h);renderDone();
+    }
+    delete lists[id];
+  }
+  for(const id in set)lists[id]=set[id];
+  for(const id in rename)if(current===id)current=rename[id];
+  if(open&&lists[open])current=open;
+  saveLocal();render();
+});
+addEventListener("data-reload",()=>{
+  const get=k=>{try{return JSON.parse(localStorage.getItem(KEY+k))||{}}catch(e){return {}}};
+  bought=get("-bought");renderDone();notes=get("-notes");renderNotes();recipes=get("-recipes");renderRecipes();
 });
 function useLocal(){
   try{bought=JSON.parse(localStorage.getItem(KEY+"-bought"))||{}}catch(e){}
@@ -1563,6 +1586,19 @@ Object.entries({
 "Sehr groß":["Very large","Zeer groot","Çok büyük","Très grand","Bardzo duży","Mycket stor","Veldig stor","特大"],
 "Neujahr":["New Year","Nieuwjaar","Yılbaşı","Nouvel An","Nowy Rok","Nyår","Nyttår","新年"],
 "🥂 Frohes neues Jahr!":["🥂 Happy New Year!","🥂 Gelukkig nieuwjaar!","🥂 Mutlu yıllar!","🥂 Bonne année !","🥂 Szczęśliwego Nowego Roku!","🥂 Gott nytt år!","🥂 Godt nytt år!","🥂 あけましておめでとう！"],
+"Konto":["Account","Account","Hesap","Compte","Konto","Konto","Konto","アカウント"],
+"Anmelden oder registrieren":["Sign in or register","Inloggen of registreren","Giriş yap veya kaydol","Se connecter ou s’inscrire","Zaloguj lub zarejestruj się","Logga in eller registrera","Logg inn eller registrer","ログイン・登録"],
+"Anmelden":["Sign in","Inloggen","Giriş yap","Se connecter","Zaloguj się","Logga in","Logg inn","ログイン"],
+"Registrieren":["Register","Registreren","Kaydol","S’inscrire","Zarejestruj się","Registrera","Registrer","登録"],
+"Abmelden":["Sign out","Uitloggen","Çıkış yap","Se déconnecter","Wyloguj się","Logga ut","Logg ut","ログアウト"],
+"Konto löschen":["Delete account","Account verwijderen","Hesabı sil","Supprimer le compte","Usuń konto","Radera kontot","Slett kontoen","アカウント削除"],
+"E-Mail":["Email","E-mail","E-posta","E-mail","E-mail","E-post","E-post","メール"],
+"Passwort":["Password","Wachtwoord","Şifre","Mot de passe","Hasło","Lösenord","Passord","パスワード"],
+"Passwort vergessen?":["Forgot password?","Wachtwoord vergeten?","Şifreni mi unuttun?","Mot de passe oublié ?","Nie pamiętasz hasła?","Glömt lösenordet?","Glemt passordet?","パスワードを忘れた？"],
+"👥 Liste teilen":["👥 Share list","👥 Lijst delen","👥 Listeyi paylaş","👥 Partager la liste","👥 Udostępnij listę","👥 Dela listan","👥 Del listen","👥 リストを共有"],
+"Link teilen":["Share link","Link delen","Bağlantıyı paylaş","Partager le lien","Udostępnij link","Dela länken","Del lenken","リンクを共有"],
+"Beitreten":["Join","Deelnemen","Katıl","Rejoindre","Dołącz","Gå med","Bli med","参加"],
+"Gespeichert in deinem Konto.":["Saved to your account.","Opgeslagen in je account.","Hesabına kaydedildi.","Enregistré dans ton compte.","Zapisano na twoim koncie.","Sparat på ditt konto.","Lagret på kontoen din.","アカウントに保存しました。"],
 "Die Rezeptsammlung wird noch erweitert.":["The recipe collection will be expanded.","De receptenverzameling wordt nog uitgebreid.","Tarif koleksiyonu genişletilecek.","La collection de recettes va s’agrandir.","Zbiór przepisów będzie rozszerzany.","Receptsamlingen kommer att utökas.","Oppskriftssamlingen blir utvidet.","レシピは今後追加されます。"],
 "Wieder als Liste":["Use as list again","Opnieuw als lijst","Tekrar liste yap","Refaire une liste","Utwórz listę ponownie","Gör till lista igen","Lag liste igjen","もう一度リストにする"],
 "Dieses Bild konnte nicht gelesen werden.":["This image could not be read.","Afbeelding niet leesbaar.","Resim okunamadı.","Image illisible.","Nie można odczytać obrazu.","Bilden kunde inte läsas.","Bildet kunne ikke leses.","画像を読み込めません。"]
@@ -2051,8 +2087,10 @@ menu.append(row,back);
  --scene:radial-gradient(circle at 12% 12%,#3fd0ff 0 70px,transparent 190px),radial-gradient(circle at 92% 28%,#ff5fae 0 60px,transparent 210px),radial-gradient(circle at 18% 62%,#8b5cff 0 80px,transparent 230px),radial-gradient(circle at 85% 88%,#ffb347 0 50px,transparent 200px),linear-gradient(160deg,#1b2a5e,#2b1b5a);
  --tile:rgba(255,255,255,.13);--edge:1px solid rgba(255,255,255,.35);--round:26px;--shadow:0 10px 30px rgba(5,10,40,.35),inset 0 1px 1px rgba(255,255,255,.6),inset 0 -1px 1px rgba(255,255,255,.2)}
 :root[data-design="glas"][data-design] header,:root[data-design="glas"][data-design] #sheet>div:first-child{background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.07));border:var(--edge);border-radius:26px;box-shadow:var(--shadow);padding:10px 12px}
-:root[data-design="glas"][data-design] :is(header,#sheet>div:first-child,.apps,#items li,#view-notes .memo,.recipe,#theme,#wBtn,#lang,#fold,.row>input,#addName,#find,#reset,#keys button){-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%)}
-:root[data-design="glas"][data-design] :is(#menu,#chat,#call){background:rgba(35,45,100,.82);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%)}
+:root[data-design="glas"][data-design] :is(#sheet>div:first-child,.apps,#items li,#view-notes .memo,.recipe,#theme,#wBtn,#lang,#fold,.row>input,#addName,#find,#reset,#keys button){-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%)}
+/* kein Weichzeichner auf header und #menu: sonst hängen die Fenster für Design, Schrift, Sprache und Profil darin fest */
+:root[data-design="glas"][data-design] #menu{background:rgba(35,45,100,.96)}
+:root[data-design="glas"][data-design] :is(#chat,#call){background:rgba(35,45,100,.82);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%)}
 :root[data-design="glas"][data-design] :is(.go,#chatBtn,#callBtn,.apps button[aria-pressed="true"]){background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.72));color:#1b2a5e;box-shadow:0 6px 18px rgba(5,10,40,.35),inset 0 1px 1px #fff}
 :root[data-design="glas"] ::placeholder{color:rgba(255,255,255,.75)}
 :root[data-design="glas"][data-design] #reset{background:rgba(255,255,255,.16);border:var(--edge);color:#fff}
@@ -4755,6 +4793,490 @@ addEventListener("feedback-send",e=>{
   };
   e.detail.promise=Promise.race([run(),new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),15000))]);
 });
+</script>
+<script>
+/* Konto mit E-Mail und Passwort, geteilte Einkaufslisten (Firebase) */
+(()=>{
+const CONFIG={apiKey:"AIzaSyCQNl4K2yfHEVxHsQn8rAhr65hmzuw9srY",authDomain:"einkaufsapp-4fbe4.firebaseapp.com",projectId:"einkaufsapp-4fbe4",storageBucket:"einkaufsapp-4fbe4.firebasestorage.app",messagingSenderId:"544151513686",appId:"1:544151513686:web:191290e1ae0b164a84e9f7"};
+const V="https://www.gstatic.com/firebasejs/13.4.0/";
+const AKEY="einkaufszettel-v1-account",BKEY="einkaufszettel-v1-sync",JKEY="einkaufszettel-v1-joinlist";
+const CHATKEYS=["einkaufszettel-v1-chats","einkaufszettel-v1-group","einkaufszettel-v1-seen","einkaufszettel-v1-readat"];
+const panel=document.getElementById("profile");if(!panel)return;
+const read=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v===null?d:v}catch(e){return d}};
+const write=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const raw=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const copy=o=>JSON.parse(JSON.stringify(o));
+const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;if(tag==="button")n.type="button";return n};
+const ask=(name,detail={})=>{dispatchEvent(new CustomEvent(name,{detail}));return detail};
+const myName=()=>{const p=read("einkaufszettel-v1-profile",{});return String(p.name||"").trim().slice(0,30)||"Gast"};
+
+let fb=null,loading=null,user=null,stop=null,fresh=false,timer=0;
+let account=read(AKEY,null);                 /* {uid,email} solange angemeldet */
+const meta={},base={},done=new Set();        /* meta: Server-Infos je Liste, base: zuletzt bekannter Stand */
+
+function load(){
+  return loading||(loading=(async()=>{
+    const [a,au,fs]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]);
+    const app=a.getApps().length?a.getApp():a.initializeApp(CONFIG);
+    const auth=au.getAuth(app);auth.languageCode="de";
+    await auth.authStateReady();
+    return fb={au,fs,auth,db:fs.getFirestore(app)};
+  })().catch(e=>{loading=null;throw e}));
+}
+const ref=id=>fb.fs.doc(fb.db,"lists",id);
+const text=err=>{
+  const c=String(err&&err.code||err&&err.message||"");
+  if(/email-already-in-use|credential-already-in-use/.test(c))return "Mit dieser E-Mail gibt es schon ein Konto. Tippe auf „Anmelden“.";
+  if(/invalid-email|missing-email/.test(c))return "Bitte gib eine gültige E-Mail-Adresse ein.";
+  if(/weak-password|password-does-not-meet/.test(c))return "Das Passwort braucht mindestens 6 Zeichen.";
+  if(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c))return "E-Mail oder Passwort stimmt nicht.";
+  if(/missing-password/.test(c))return "Bitte gib dein Passwort ein.";
+  if(/too-many-requests/.test(c))return "Zu viele Versuche. Warte kurz.";
+  if(/operation-not-allowed|configuration-not-found/.test(c))return "Die Anmeldung per E-Mail ist in Firebase noch nicht aktiviert.";
+  if(/permission-denied/.test(c))return "Kein Zugriff. Sind die neuen Regeln in Firebase veröffentlicht?";
+  return "Keine Verbindung. Prüfe dein Internet und versuch es noch einmal.";
+};
+
+/* ---------- Abgleich ---------- */
+const FIELDS=["name","note","state","created"];
+function diff(was,now){
+  const out=[];
+  for(const k in now){
+    if(!was[k])out.push([k,null,now[k]]);
+    else for(const f of FIELDS)if(was[k][f]!==now[k][f])out.push([k,f,now[k][f]]);
+  }
+  for(const k in was)if(!now[k])out.push([k,null,undefined]);
+  return out;
+}
+function apply(items,changes){
+  const out=copy(items);
+  for(const [k,f,v] of changes){
+    if(f){if(out[k])out[k][f]=v}
+    else if(v===undefined)delete out[k];
+    else out[k]=copy(v);
+  }
+  return out;
+}
+const clean=items=>Object.fromEntries(Object.entries(items||{}).filter(([,i])=>i&&typeof i.name==="string").map(([k,i])=>[k,{name:i.name.slice(0,80),note:String(i.note||""),state:i.state==="yes"||i.state==="no"?i.state:"",created:Number(i.created)||0}]));
+const failed=e=>say(text(e));
+function send(id,changes){
+  if(!changes.length)return;
+  const {fs}=fb,args=[];
+  for(const [k,f,v] of changes)args.push(new fs.FieldPath(...(f?["items",k,f]:["items",k])),v===undefined?fs.deleteField():v);
+  fs.updateDoc(ref(id),...args).catch(failed);
+}
+const stored=()=>{const s=read(BKEY,null);return s&&user&&s.uid===user.uid?s.lists:{}};
+function keep(id,value){
+  const all=stored();
+  if(value)all[id]=value;else delete all[id];
+  write(BKEY,{uid:user.uid,lists:all});
+}
+/* lokale Änderungen und gelöschte Listen zum Server bringen */
+function push(){
+  if(!user||!fresh)return;
+  const {lists}=ask("lists-get"),{fs}=fb,set={},drop=[],rename={};
+  for(const id in lists){
+    const l=lists[id];
+    if(base[id]){
+      const changes=diff(base[id],l.items);
+      send(id,changes);base[id]=copy(l.items);
+    }else{
+      /* neue Liste ins Konto hochladen; alte kurze Kennungen werden durch lange ersetzt */
+      let key=id;
+      if(key.length<20){key=randomId();rename[id]=key;drop.push(id);set[key]=l}
+      const data={owner:user.uid,members:[user.uid],names:{[user.uid]:myName()},shared:false,name:String(l.name).slice(0,80),created:l.created,items:copy(l.items)};
+      meta[key]=data;base[key]=copy(l.items);
+      fs.setDoc(ref(key),data).catch(failed);
+    }
+  }
+  for(const id in base)if(!lists[id]&&!rename[id]&&!set[id]){
+    const m=meta[id]||{};
+    if(m.owner===user.uid||done.has(id))fs.deleteDoc(ref(id)).catch(failed);
+    else leave(id).catch(failed);
+    delete base[id];delete meta[id];keep(id,null);
+  }
+  if(drop.length){
+    /* erst umbenennen, ohne die alten Listen nach „Gekauft“ zu legen */
+    const l=ask("lists-get").lists;for(const id of drop)delete l[id];
+    ask("lists-apply",{set,rename});
+  }
+}
+const randomId=()=>[...crypto.getRandomValues(new Uint8Array(24))].map(n=>"ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"[n%57]).join("");
+const leave=id=>fb.fs.updateDoc(ref(id),"members",fb.fs.arrayRemove(user.uid),new fb.fs.FieldPath("names",user.uid),fb.fs.deleteField());
+function receive(snap){
+  const {lists}=ask("lists-get"),set={},drop=[],seen=new Set(),server=!snap.metadata.fromCache;
+  snap.docs.forEach(d=>{
+    const id=d.id,data=d.data(),items=clean(data.items);seen.add(id);meta[id]=data;
+    const l=lists[id];
+    if(!l&&base[id])return;                               /* hier gelöscht, push() räumt auf */
+    let merged=items;
+    if(l&&base[id]){const changes=diff(base[id],l.items);merged=apply(items,changes);send(id,changes)}
+    base[id]=copy(merged);
+    const next={name:String(data.name||"Liste"),created:Number(data.created)||Date.now(),items:merged};
+    if(!l||JSON.stringify(l)!==JSON.stringify(next))set[id]=copy(next);
+    if(!d.metadata.hasPendingWrites)keep(id,items);
+  });
+  if(server){
+    const sure=stored();
+    for(const id in base)if(!seen.has(id)&&sure[id]){drop.push(id);delete base[id];delete meta[id];keep(id,null)}
+  }
+  if(drop.length||Object.keys(set).length)ask("lists-apply",{set,drop});
+  if(server){fresh=true;say("");push();const s=document.getElementById("status");if(s)s.textContent="Gespeichert in deinem Konto."}
+  draw();
+}
+function start(){
+  if(stop)stop();
+  fresh=false;
+  for(const k in base)delete base[k];
+  Object.assign(base,copy(stored()));
+  const {fs,db}=fb;
+  stop=fs.onSnapshot(fs.query(fs.collection(db,"lists"),fs.where("members","array-contains",user.uid)),{includeMetadataChanges:true},receive,failed);
+}
+addEventListener("lists-saved",()=>{clearTimeout(timer);timer=setTimeout(push,400)});
+addEventListener("lists-done",e=>done.add(e.detail.id));
+
+/* ---------- Alles, was man selbst einträgt: Notizen, Rezepte, Gekauft, Wünsche, Profil … ---------- */
+const P="einkaufszettel-v1-",DKEY=P+"database";
+const DATA=["notes","recipes","bought","wishes","profile","status","phones","place","favshops","chats"];
+const LIVE=["notes","recipes","bought"];       /* diese kann die App ohne Neustart neu laden */
+let dstop=null,dready=false,remote={},dbase={},ticker=0;
+const parse=s=>{try{return JSON.parse(s)}catch(e){return s}};
+const stable=v=>Array.isArray(v)?"["+v.map(stable).join(",")+"]":v&&typeof v==="object"?"{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+stable(v[k])).join(",")+"}":String(JSON.stringify(v));
+const same=(a,b)=>a===b||(typeof a==="string"&&typeof b==="string"&&stable(parse(a))===stable(parse(b)));
+const isMap=v=>v&&typeof v==="object"&&!Array.isArray(v);
+function mergeMap(b,l,r){
+  const out={};
+  for(const k of new Set([...Object.keys(l),...Object.keys(r)])){
+    const lv=l[k],rv=r[k];let v;
+    if(!b)v=rv===undefined||rv===""?lv:rv;      /* erstes Anmelden: zusammenlegen, das Konto gewinnt */
+    else if(stable(lv)===stable(b[k]))v=rv;
+    else v=lv;
+    if(v!==undefined)out[k]=v;
+  }
+  return out;
+}
+const keyed=a=>Object.fromEntries(a.map(x=>[x&&x.id!==undefined?"i"+x.id:stable(x),x]));
+/* b: letzter gemeinsamer Stand, l: dieses Handy, r: Konto */
+function merge(b,l,r){
+  if(r===undefined)return l;
+  if(l===null||same(l,r))return l===null?r:l;
+  if(b!==undefined&&same(l,b))return r;
+  if(b!==undefined&&same(r,b))return l;
+  const L=parse(l),R=parse(r),B=b===undefined?null:parse(b);
+  if(isMap(L)&&isMap(R))return JSON.stringify(mergeMap(isMap(B)?B:null,L,R));
+  if(Array.isArray(L)&&Array.isArray(R))return JSON.stringify(Object.values(mergeMap(Array.isArray(B)?keyed(B):null,keyed(L),keyed(R))));
+  return b===undefined?r:l;
+}
+const dref=k=>fb.fs.doc(fb.db,"users",user.uid,"data",k);
+const busy=()=>/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement&&document.activeElement.tagName)||!!document.querySelector("dialog[open],#welcome,#chat.open,#wPanel:not([hidden])");
+const confirmed=()=>{const s=read(DKEY,null);return s&&user&&s.uid===user.uid?s.v:{}};
+function sync(force){
+  if(!user||!dready)return;
+  const changed=[],idle=force||!busy(),gone=confirmed();
+  for(const k of DATA){
+    /* Im Konto verschwunden heißt: Konto wurde gelöscht. Dann nichts neu hochladen. */
+    if(remote[k]===undefined&&gone[k]!==undefined)continue;
+    const local=raw(P+k),merged=merge(dbase[k],local,remote[k]);
+    if(merged===null||merged===undefined)continue;
+    if(merged!==local&&!same(merged,local)){
+      if(!idle)continue;                       /* nicht mitten im Tippen etwas austauschen */
+      try{localStorage.setItem(P+k,merged)}catch(e){continue}
+      changed.push(k);
+    }
+    dbase[k]=merged;
+    if(!same(merged,remote[k])){
+      if(merged.length>900000){say("Ein Teil ist zu groß fürs Konto und bleibt nur auf diesem Handy.");continue}
+      remote[k]=merged;fb.fs.setDoc(dref(k),{v:merged}).catch(failed);
+    }
+  }
+  if(changed.some(k=>!LIVE.includes(k)))location.reload();
+  else if(changed.length)dispatchEvent(new CustomEvent("data-reload"));
+}
+function startData(){
+  stopData();
+  const {fs,db}=fb;
+  dbase={...confirmed()};
+  dstop=fs.onSnapshot(fs.collection(db,"users",user.uid,"data"),{includeMetadataChanges:true},snap=>{
+    const next={},sure=confirmed();
+    snap.docs.forEach(d=>{
+      const v=d.data().v;if(typeof v!=="string")return;
+      next[d.id]=v;
+      if(!d.metadata.hasPendingWrites&&same(raw(P+d.id),v))sure[d.id]=v;
+    });
+    remote=next;
+    write(DKEY,{uid:user.uid,v:sure});
+    if(!snap.metadata.fromCache)dready=true;
+    sync();
+  },failed);
+  ticker=setInterval(sync,2000);
+}
+function stopData(){
+  if(dstop)dstop();dstop=null;clearInterval(ticker);dready=false;remote={};dbase={};
+}
+function forgetData(){
+  stopData();
+  for(const k of DATA)try{localStorage.removeItem(P+k)}catch(e){}
+  write(DKEY,null);
+}
+addEventListener("visibilitychange",()=>sync());
+
+/* ---------- Oberfläche ---------- */
+const style=make("style");
+style.textContent=".acc{display:flex;flex-direction:column;gap:8px;text-align:left}.acc button{min-height:44px}.acc small{color:var(--mute);font-size:calc(13px*var(--fs,1));overflow-wrap:anywhere}.acc input{width:100%;min-width:0}"+
+"#shareBtn{display:block;width:100%;min-height:48px;margin:14px 0 8px;font-weight:700}#accNote{margin:6px 0;color:var(--no);font-size:calc(14px*var(--fs,1))}#accNote:empty{display:none}"+
+"#accBox{width:min(340px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow-y:auto;padding:18px;border:1px solid var(--line);border-radius:22px;background:var(--paper);color:var(--ink)}#accBox::backdrop{background:rgba(0,0,0,.45)}"+
+"#accCode{display:block;text-align:center;font:700 calc(34px*var(--fs,1))/1.4 ui-monospace,monospace;letter-spacing:.18em;user-select:all;-webkit-user-select:all}"+
+"#accBox h3{margin:0 0 10px;font-size:calc(19px*var(--fs,1))}#accBox p{margin:0;font-size:calc(14px*var(--fs,1));color:var(--mute);overflow-wrap:anywhere}#accBox [data-main]{background:var(--accent);color:var(--on-accent);font-weight:700}#accBox .err{color:var(--no)}#accBox .err:empty{display:none}";
+document.head.append(style);
+const dialog=make("dialog");dialog.id="accBox";document.body.append(dialog);
+dialog.addEventListener("click",e=>{e.stopPropagation();if(e.target===dialog)dialog.close()});
+const section=make("div","","acc");section.style.alignSelf="stretch";(panel.querySelector(".pStatus")||panel.lastElementChild).after(section);
+const note=make("p");note.id="accNote";note.setAttribute("role","status");
+const share=make("button","👥 Einladen / Liste teilen");share.id="shareBtn";
+const drop=document.getElementById("drop");drop.before(share);share.before(note);
+const say=t=>{note.textContent=t};
+function open(title,...nodes){
+  const h=make("h3",title),box=make("div","","acc"),x=make("button","Abbrechen");
+  x.onclick=()=>dialog.close();box.append(...nodes,x);dialog.replaceChildren(h,box);
+  if(!dialog.open)dialog.showModal();
+}
+const field=(type,label,auto)=>{const i=make("input");i.type=type;i.placeholder=label;i.setAttribute("aria-label",label);i.autocomplete=auto;return i};
+/* Knopf mit Fehleranzeige, gegen Doppeltippen */
+function action(label,err,run,main){
+  const b=make("button",label);if(main)b.dataset.main="1";
+  b.onclick=async()=>{err.textContent="";b.disabled=true;try{await run(b)}catch(e){err.textContent=text(e)}b.disabled=false};
+  return b;
+}
+function signDialog(){
+  const mail=field("email","E-Mail","username"),pass=field("password","Passwort","current-password"),err=make("p","","err");
+  err.setAttribute("role","alert");
+  const enter=register=>async()=>{
+    const email=mail.value.trim(),pw=pass.value;
+    if(!email)throw {code:"invalid-email"};
+    if(!pw)throw {code:"missing-password"};
+    err.textContent="";
+    await load();
+    const {au,auth}=fb,before=auth.currentUser;
+    let cred;
+    if(register){
+      /* anonymes Chat-Konto wird zum richtigen Konto, Chats bleiben erhalten */
+      cred=before&&before.isAnonymous?await au.linkWithCredential(before,au.EmailAuthProvider.credential(email,pw)):await au.createUserWithEmailAndPassword(auth,email,pw);
+      await cred.user.getIdToken(true);
+    }else cred=await au.signInWithEmailAndPassword(auth,email,pw);
+    signedIn(cred.user,before&&before.isAnonymous&&before.uid!==cred.user.uid);
+  };
+  const forgot=action("Passwort vergessen?",err,async()=>{
+    const email=mail.value.trim();if(!email)throw {code:"invalid-email"};
+    await load();await fb.au.sendPasswordResetEmail(fb.auth,email);
+    err.textContent="Falls es ein Konto gibt, ist jetzt eine E-Mail unterwegs. Schau auch im Spam-Ordner nach.";
+  });
+  open("Konto",mail,pass,err,action("Anmelden",err,enter(false),true),action("Registrieren",err,enter(true)),forgot,
+    make("p","Deine Listen, Notizen, Rezepte, Wünsche und dein Profil werden im Konto bei Google Firebase gespeichert. Der Betreiber der App kann sie dort einsehen. Passwort mindestens 6 Zeichen."));
+}
+function signedIn(u,rejoin){
+  if(rejoin&&read(CHATKEYS[0],[]).length)write("einkaufszettel-v1-rejoin",1);
+  write(AKEY,{uid:u.uid,email:u.email});
+  location.reload();
+}
+/* alle Listen dieses Kontos vom Handy nehmen */
+function forget(){
+  const {lists}=ask("lists-get"),mine=Object.keys(base);
+  for(const id of mine)delete lists[id];
+  ask("lists-apply",{});
+  write(BKEY,null);write(AKEY,null);
+}
+const within=(p,ms=8000)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no({code:"offline"}),ms))]);
+function logoutDialog(){
+  const err=make("p","","err");
+  open("Abmelden?",make("p","Alles bleibt im Konto gespeichert. Auf diesem Handy verschwinden deine Daten, bis du dich wieder anmeldest."),err,action("Abmelden",err,async()=>{
+    await load();clearTimeout(timer);push();sync(true);
+    await within(fb.fs.waitForPendingWrites(fb.db));
+    if(stop)stop();stop=null;forgetData();
+    CHATKEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+    forget();user=null;
+    await fb.au.signOut(fb.auth);
+    location.reload();
+  },true));
+}
+function deleteDialog(){
+  const pass=field("password","Passwort","current-password"),err=make("p","","err");
+  open("Konto löschen?",make("p","Dein Konto und alle deine Daten werden endgültig gelöscht, geteilte Listen auch für die anderen Personen. Gib zur Bestätigung dein Passwort ein."),pass,err,action("Konto löschen",err,async()=>{
+    if(!pass.value)throw {code:"missing-password"};
+    await load();const {au,fs,db,auth}=fb,u=auth.currentUser;
+    await au.reauthenticateWithCredential(u,au.EmailAuthProvider.credential(u.email,pass.value));
+    if(stop)stop();stop=null;stopData();
+    const mine=await fs.getDocs(fs.query(fs.collection(db,"lists"),fs.where("members","array-contains",u.uid)));
+    for(const d of mine.docs)await(d.data().owner===u.uid?fs.deleteDoc(d.ref):leave(d.id));
+    for(const c of read(CHATKEYS[0],[]))try{await fs.deleteDoc(fs.doc(db,"groups",c.id,"members",u.uid))}catch(e){}
+    for(const k of DATA)await fs.deleteDoc(dref(k));
+    CHATKEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+    forget();forgetData();user=null;
+    await au.deleteUser(u);
+    location.reload();
+  },true));
+}
+/* ---------- Einladen mit kurzem Code ---------- */
+const CODEABC="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+async function signedAny(){
+  await load();
+  if(!fb.auth.currentUser)await fb.au.signInAnonymously(fb.auth);
+  return fb.auth.currentUser;
+}
+async function makeCode(type,target){
+  const u=await signedAny(),{fs,db}=fb;
+  for(let n=0;;n++){
+    const code=[...crypto.getRandomValues(new Uint8Array(6))].map(x=>CODEABC[x%32]).join("");
+    try{await within(fs.setDoc(fs.doc(db,"codes",code),{type,target,by:u.uid,exp:fs.Timestamp.fromMillis(Date.now()+864e5)}));return code}
+    catch(e){
+      /* Code schon vergeben, oder der neue Chat ist noch nicht ganz angelegt */
+      if(n>=4||!/permission-denied/.test(String(e&&e.code)))throw e;
+      await new Promise(r=>setTimeout(r,500));
+    }
+  }
+}
+const stepper=(err,run)=>async b=>{try{await run(b)}catch(e){err.textContent=text(e)}};
+function codeDialog(type,target,name){
+  const err=make("p","","err"),big=make("b","······"),send=make("button","Code verschicken");
+  big.id="accCode";big.setAttribute("translate","no");send.dataset.main="1";send.disabled=true;
+  const what=make("p",(type==="list"?"Damit kann jemand diese Liste sehen und bearbeiten: ":"Damit kommt jemand in diesen Chat: ")+name);what.setAttribute("translate","no");
+  open(type==="list"?"Code für die Liste":"Code für den Chat",what,big,make("p","Gilt 24 Stunden. Die andere Person tippt in der App oben aufs Profil, dann auf „Code eingeben“."),err,send);
+  (async()=>{
+    if(type==="list"&&meta[target].owner===user.uid&&!meta[target].shared)await within(fb.fs.updateDoc(ref(target),{shared:true}));
+    const code=await makeCode(type,target);
+    big.textContent=code;send.disabled=false;
+    send.onclick=async()=>{
+      const words=(type==="list"?"Ich teile eine Einkaufsliste mit dir.":"Schreib mit mir im Chat.")+" Dein Code: "+code+" (24 Stunden gültig). In der App oben aufs Profil tippen, dann „Code eingeben“.";
+      try{
+        if(navigator.share)await navigator.share({text:words});
+        else{await navigator.clipboard.writeText(words);err.textContent="Kopiert. Schick es weiter."}
+      }catch(e){if(!e||e.name!=="AbortError")err.textContent="Lies den Code einfach vor oder schreib ihn ab."}
+    };
+  })().catch(e=>{big.textContent="–";err.textContent=text(e)});
+}
+/* erst wählen: nur chatten oder die Liste teilen */
+function choice(chat){
+  const err=make("p","","err"),nodes=[];
+  const talk=action("💬 Nur chatten",err,async()=>{
+    const found=ask("chat-info",{chats:[]}).chats,direct=found.find(c=>c.id===chat);
+    if(direct){codeDialog("chat",chat,direct.title);return}
+    const fresh=action("👤 Neuer Einzelchat",err,async()=>{
+      await signedAny();
+      const id=await ask("chat-new-direct").done;codeDialog("chat",id,"Einzelchat");
+    });
+    open("Welcher Chat?",...found.map(c=>{const b=make("button",(c.kind==="direct"?"👤 ":"👥 ")+c.title);b.setAttribute("translate","no");b.onclick=()=>codeDialog("chat",c.id,c.title);return b}),fresh,err);
+  },true);
+  const list=action("🛒 Einkaufsliste teilen",err,async()=>{
+    if(!account){signDialog();return}
+    const id=ask("lists-get").current,m=meta[id];
+    if(!id){err.textContent="Leg zuerst eine Einkaufsliste an.";return}
+    if(!user||!fresh||!m){err.textContent="Noch keine Verbindung zum Konto. Versuch es gleich noch einmal.";return}
+    if(m.owner!==user.uid&&!m.shared){err.textContent="Diese Liste darf nur der Ersteller teilen.";return}
+    codeDialog("list",id,m.name);
+  });
+  return [make("p","Wofür ist die Einladung?"),talk,list,err];
+}
+function inviteDialog(chat){open("Einladen",...choice(chat))}
+addEventListener("invite-open",e=>inviteDialog(e.detail.chat));
+
+const linkId=(t,k)=>{const m=String(t).match(new RegExp("#"+k+"=([A-Za-z0-9]{20,40})"));return m?m[1]:""};
+async function join(id){
+  await load();
+  const {fs}=fb;
+  if(!meta[id])await fs.updateDoc(ref(id),"members",fs.arrayUnion(user.uid),new fs.FieldPath("names",user.uid),myName());
+  write(JKEY,null);
+  /* warten, bis die Liste angekommen ist, dann anzeigen */
+  for(let n=0;n<50&&!ask("lists-get").lists[id];n++)await new Promise(r=>setTimeout(r,100));
+  ask("lists-apply",{open:id});
+}
+const gone="Diesen Code gibt es nicht oder er ist abgelaufen.";
+async function redeem(value,err){
+  const v=String(value).replace(/\s/g,"");
+  let type="list",target=linkId(value,"l");
+  if(!target&&linkId(value,"g")){type="chat";target=linkId(value,"g")}
+  if(!target){
+    if(!/^[A-Za-z0-9]{6}$/.test(v)){err.textContent="Ein Code hat 6 Zeichen.";return}
+    await signedAny();
+    let snap;
+    try{snap=await fb.fs.getDoc(fb.fs.doc(fb.db,"codes",v.toUpperCase()))}
+    catch(e){if(/permission-denied/.test(String(e&&e.code))){err.textContent=gone;return}throw e}
+    if(!snap.exists()){err.textContent=gone;return}
+    ({type,target}=snap.data());
+  }
+  if(type==="chat"){dialog.close();await ask("chat-join",{id:target}).done;return}
+  if(!account){write(JKEY,target);signDialog();return}
+  if(!user){err.textContent="Noch keine Verbindung zum Konto. Versuch es gleich noch einmal.";return}
+  try{await join(target);dialog.close()}
+  catch(e){if(/permission-denied|not-found/.test(String(e&&e.code)))err.textContent="Diese Liste gibt es nicht mehr oder sie wird nicht mehr geteilt.";else throw e}
+}
+function joinDialog(id,code){
+  const err=make("p","","err"),input=field("text","Code eingeben","off");
+  input.autocapitalize="characters";input.spellcheck=false;
+  if(id)input.value=location.origin+location.pathname+"#l="+id;
+  if(code)input.value=code.toUpperCase();
+  const go=action("Beitreten",err,()=>redeem(input.value,err),true);
+  input.onkeydown=e=>{if(e.key==="Enter")go.click()};
+  open("Code eingeben",make("p",id?"Du wurdest zu einer Einkaufsliste eingeladen.":"Tippe den Code ein, den du bekommen hast."),input,err,go);
+  if(code)go.click();
+}
+addEventListener("code-redeem",e=>joinDialog("",e.detail.code));
+function shareDialog(){
+  const id=ask("lists-get").current,m=user&&meta[id],err=make("p","","err"),nodes=choice("");
+  if(m){
+    const owner=m.owner===user.uid;
+    const people=make("p","Auf dieser Liste: "+m.members.map(u=>u===user.uid?"Du":String((m.names||{})[u]||"Gast")).join(", "));people.setAttribute("translate","no");
+    nodes.unshift(people);
+    if(owner&&(m.members.length>1||m.shared))nodes.push(action("Teilen beenden",err,async()=>{
+      await within(fb.fs.updateDoc(ref(id),{shared:false,members:[user.uid],names:{[user.uid]:myName()}}));dialog.close();
+    }));
+    if(!owner)nodes.push(action("Liste verlassen",err,async()=>{
+      delete base[id];delete meta[id];keep(id,null);
+      delete ask("lists-get").lists[id];ask("lists-apply",{});
+      await within(leave(id));dialog.close();
+    }));
+    nodes.push(err);
+  }
+  open("Einladen",...nodes);
+}
+share.onclick=shareDialog;
+function draw(){
+  const head=make("b","Konto"),nodes=[head];
+  if(account){
+    const who=make("small",account.email);who.setAttribute("translate","no");
+    const j=make("button","Code eingeben"),out=make("button","Abmelden"),del=make("button","Konto löschen");
+    j.onclick=()=>joinDialog("");out.onclick=logoutDialog;del.onclick=deleteDialog;
+    nodes.push(who,j,out,del);
+  }else{
+    const b=make("button","Anmelden oder registrieren"),c=make("button","Code eingeben");b.onclick=signDialog;c.onclick=()=>joinDialog("");nodes.push(b,c);
+  }
+  const key=account?account.email:"";
+  if(section.dataset.k!==key||!section.childElementCount){section.dataset.k=key;section.replaceChildren(...nodes)}
+}
+draw();
+
+/* ---------- Start ---------- */
+const invited=(location.hash.match(/^#l=([A-Za-z0-9]{20,40})$/)||[])[1];
+if(invited){write(JKEY,invited);history.replaceState(null,"",location.pathname)}
+const greet=()=>{const id=read(JKEY,"");if(id&&!document.getElementById("welcome"))joinDialog(id)};
+async function boot(){
+  try{
+    await load();
+    const u=fb.auth.currentUser;
+    if(!u||u.isAnonymous){
+      /* Anmeldung abgelaufen (z. B. Passwort geändert): Listen bleiben auf dem Handy */
+      account=null;write(AKEY,null);draw();say("Du bist nicht mehr angemeldet. Melde dich im Profil neu an.");return;
+    }
+    user=u;start();startData();greet();
+  }catch(e){say(text(e));addEventListener("online",boot,{once:true})}
+}
+/* beim ersten Start erst nach dem Willkommensbildschirm fragen */
+function begin(){
+  if(account)boot();
+  else if(read(JKEY,""))signDialog();
+}
+const welcome=document.getElementById("welcome");
+if(welcome&&read(JKEY,""))new MutationObserver((m,o)=>{if(!welcome.isConnected){o.disconnect();account?greet():signDialog()}}).observe(document.body,{childList:true});
+if(account)boot();else if(!welcome)begin();
+})();
 </script>
 </body>
 </html>
