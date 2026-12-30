@@ -1178,6 +1178,8 @@ Object.entries({
 "Amerikanisch":["American","Amerikaans","Amerikan","Américain","Amerykańska","Amerikanskt","Amerikansk","アメリカ"],
 "Deutsch":["German","Duits","Alman","Allemand","Niemiecka","Tyskt","Tysk","ドイツ"],
 "📷 Fotos":["📷 Photos","📷 Foto’s","📷 Fotoğraflar","📷 Photos","📷 Zdjęcia","📷 Foton","📷 Bilder","📷 写真"],
+"Sprache suchen":["Search language","Taal zoeken","Dil ara","Chercher une langue","Szukaj języka","Sök språk","Søk språk","言語を検索"],
+"Keine Sprache gefunden.":["No language found.","Geen taal gevonden.","Dil bulunamadı.","Aucune langue trouvée.","Nie znaleziono języka.","Inget språk hittades.","Fant ingen språk.","言語が見つかりません。"],
 "Die Rezeptsammlung wird noch erweitert.":["The recipe collection will be expanded.","De receptenverzameling wordt nog uitgebreid.","Tarif koleksiyonu genişletilecek.","La collection de recettes va s’agrandir.","Zbiór przepisów będzie rozszerzany.","Receptsamlingen kommer att utökas.","Oppskriftssamlingen blir utvidet.","レシピは今後追加されます。"],
 "Wieder als Liste":["Use as list again","Opnieuw als lijst","Tekrar liste yap","Refaire une liste","Utwórz listę ponownie","Gör till lista igen","Lag liste igjen","もう一度リストにする"],
 "Dieses Bild konnte nicht gelesen werden.":["This image could not be read.","Afbeelding niet leesbaar.","Resim okunamadı.","Image illisible.","Nie można odczytać obrazu.","Bilden kunde inte läsas.","Bildet kunne ikke leses.","画像を読み込めません。"]
@@ -1899,10 +1901,19 @@ update();
 const vv=window.visualViewport;if(!vv)return;
 function lift(){
  const k=innerHeight-vv.height-vv.offsetTop,up=vv.scale<1.05&&innerHeight-vv.height>100;
- for(const s of ["#fbPanel","#call"]){
+ for(const s of ["#fbPanel","#call","#chat"]){
   const el=document.querySelector(s);if(!el)continue;
   el.style.bottom=up?Math.max(k,0)+8+"px":"";
   el.style.maxHeight=up?vv.height-16+"px":"";
+  if(s==="#chat")el.style.minHeight=up?"0":"";
+ }
+ /* Fenster in der Mitte: in den sichtbaren Bereich über der Tastatur setzen */
+ for(const s of ["#profile","#langs"]){
+  const el=document.querySelector(s);if(!el||!el.closest("header"))continue;
+  el.style.top=up?vv.offsetTop+"px":"";
+  el.style.bottom=up?Math.max(k,0)+"px":"";
+  el.style.maxHeight=up?vv.height-16+"px":"";
+  if(up&&s==="#langs")el.style.minHeight="";
  }
 }
 vv.addEventListener("resize",lift);vv.addEventListener("scroll",lift);
@@ -2100,6 +2111,114 @@ $("foodHere").onclick=()=>{
 <style>
 .apps button:is([data-v="recipes"],[data-v="food"])::after{content:"BETA";position:absolute;top:1px;right:3px;padding:0 4px;border-radius:6px;background:#e8a317;color:#1a1300;font:700 8px/11px system-ui,sans-serif;letter-spacing:.3px;transform:rotate(20deg);pointer-events:none}
 </style>
+<style>
+#langSearch{grid-column:1/-1;width:100%;min-width:0;box-sizing:border-box;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font:inherit;font-size:16px}
+#langs{align-content:start}
+#langs button[hidden]{display:none}
+#langs button.popX{border:1px solid var(--line);background:var(--paper)}
+#langNone{grid-column:1/-1;margin:0;text-align:center;color:var(--mute)}
+#langNone[hidden]{display:none}
+</style>
+<script>(()=>{
+/* Suche im Sprachfenster: Name auf Deutsch, Englisch oder in der Sprache selbst */
+const panel=document.getElementById("langs");if(!panel)return;
+const WORDS={de:"deutsch german deutschland",en:"englisch english england",nl:"niederländisch holländisch dutch nederlands holland niederlande",tr:"türkisch turkish türkçe türkei",fr:"französisch french français frankreich",pl:"polnisch polish polski polen",sv:"schwedisch swedish svenska schweden",no:"norwegisch norwegian norsk norwegen",ja:"japanisch japanese 日本語 japan"};
+const plain=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const input=document.createElement("input");input.type="search";input.id="langSearch";input.placeholder="Sprache suchen";input.setAttribute("aria-label","Sprache suchen");input.autocomplete="off";input.maxLength=30;
+const none=document.createElement("p");none.id="langNone";none.textContent="Keine Sprache gefunden.";none.hidden=true;
+panel.prepend(input);panel.append(none);
+const flags=()=>[...panel.querySelectorAll("button[data-l]")];
+function filter(){
+  const q=plain(input.value.trim());let n=0;
+  for(const b of flags()){b.hidden=!plain((WORDS[b.dataset.l]||"")+" "+b.getAttribute("aria-label")).split(" ").some(w=>w.startsWith(q));if(!b.hidden)n++}
+  none.hidden=n>0;
+}
+/* Höhe festhalten, damit das Fenster beim Tippen nicht springt */
+input.addEventListener("focus",()=>{if(!panel.style.minHeight)panel.style.minHeight=panel.offsetHeight+"px"});
+input.addEventListener("input",filter);
+input.addEventListener("keydown",e=>{if(e.key!=="Enter")return;e.preventDefault();const first=flags().find(b=>!b.hidden);if(first&&input.value.trim()){input.blur();first.click()}});
+const reset=()=>{input.value="";panel.style.minHeight="";filter()};
+new MutationObserver(()=>{if(!panel.hidden)return;input.blur();setTimeout(()=>{if(panel.hidden)reset()},220)}).observe(panel,{attributes:true,attributeFilter:["hidden"]});
+})();</script>
+<style>
+button.popX{position:sticky;top:0;z-index:5;flex:none!important;align-self:flex-end;justify-self:end;grid-column:1/-1;display:grid;place-items:center;width:32px!important;height:32px!important;min-width:0!important;min-height:32px!important;margin:-4px -4px 0 auto;padding:0!important;border:1px solid var(--line);border-radius:50%!important;background:var(--paper);color:var(--ink);font:700 15px/1 system-ui,sans-serif;cursor:pointer}
+#gAsk button.popX{margin:12px 12px -8px auto}
+#welcome button.popX{display:none}
+</style>
+<script>(()=>{
+/* Kreuz oben rechts in jedem Fenster */
+const q=s=>document.querySelector(s);
+const press=s=>{const b=q(s);if(b)b.click()};
+const WINDOWS={"#profile":()=>press("#popBack"),"#langs":()=>press("#popBack"),"#menu":()=>press("#popBack"),"#foodLands":()=>press("#landBack"),"#chat":()=>press("#chatBtn"),"#call":()=>press("#callBtn"),"#fbPanel":()=>press("#fbOpen"),"#gAsk":()=>q("#gAsk").close(),"#designs":()=>press("#pickBack"),"#fonts":()=>press("#pickBack")};
+const made=new Map();
+function ensure(){
+  for(const [sel,close] of Object.entries(WINDOWS)){
+    const box=q(sel);if(!box)continue;
+    let x=made.get(sel);
+    if(!x){
+      x=document.createElement("button");x.type="button";x.className="popX";x.textContent="✕";x.setAttribute("aria-label","Schließen");
+      x.onclick=e=>{e.preventDefault();e.stopPropagation();close()};made.set(sel,x);
+    }
+    if(box.firstElementChild!==x)box.prepend(x);
+  }
+}
+ensure();
+new MutationObserver(ensure).observe(document.body,{childList:true,subtree:true});
+})();</script>
+<style>
+.pickHead{color:var(--mute);font-size:14px}
+button.pickOne{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:6px 14px;text-align:left;font-weight:700}
+button.pickOne i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--p);border:1px solid var(--line)}
+button.pickOne b{margin-left:auto;font-size:22px;line-height:1}
+#designs>span,#fonts>span{display:none}
+#designs[hidden],#fonts[hidden]{display:none}
+#designs,#fonts{position:fixed;left:50%;top:50%;translate:-50% -50%;z-index:93;box-sizing:border-box;width:min(340px,calc(100% - 32px));max-height:calc(100% - 48px);overflow-y:auto;align-content:start;padding:14px;border:1px solid var(--line);border-radius:22px;background:var(--paper);color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.35);animation:pop-in .24s cubic-bezier(.2,.8,.2,1)}
+#designs>button.popX,#fonts>button.popX{display:grid;justify-self:end}
+#pickBack{position:fixed;inset:0;z-index:92;background:rgba(0,0,0,.35);cursor:pointer;animation:fade-in .2s ease-out}
+#pickBack[hidden]{display:none}
+#designs.closing,#fonts.closing{animation:pop-out .2s ease-in forwards;pointer-events:none}
+#pickBack.closing{animation:fade-out .2s ease-in forwards;pointer-events:none}
+</style>
+<script>(()=>{
+/* Design und Schrift: nur ein Knopf mit der Auswahl, „+“ klappt alle auf */
+const menu=document.getElementById("menu"),folds=[];
+/* Sonne und Mond ganz oben */
+menu.prepend(menu.querySelector(".modes"));
+const back=document.createElement("div");back.id="pickBack";back.hidden=true;document.body.append(back);
+const closeAll=()=>folds.forEach(f=>f(false));
+back.onclick=e=>{e.stopPropagation();closeAll()};
+addEventListener("keydown",e=>{if(e.key==="Escape")closeAll()});
+for(const [id,title] of [["designs","Design"],["fonts","Schrift"]]){
+  const list=document.getElementById(id);if(!list)continue;
+  const head=document.createElement("span"),one=document.createElement("button"),name=document.createElement("span"),sign=document.createElement("b");
+  head.className="pickHead";head.textContent=title;
+  one.type="button";one.className="pickOne";one.setAttribute("aria-controls",id);sign.setAttribute("translate","no");
+  const dot=id==="designs"?document.createElement("i"):null;
+  one.append(...[dot,name,sign].filter(Boolean));
+  list.before(head,one);
+  document.body.append(list);
+  list.addEventListener("click",e=>e.stopPropagation());
+  let timer;
+  const set=open=>{
+    one.setAttribute("aria-expanded",open);sign.textContent="+";clearTimeout(timer);
+    if(open){list.classList.remove("closing");back.classList.remove("closing");list.hidden=false;back.hidden=false;return}
+    if(list.hidden)return;
+    list.classList.add("closing");back.classList.add("closing");
+    timer=setTimeout(()=>{list.hidden=true;list.classList.remove("closing");back.hidden=true;back.classList.remove("closing")},200);
+  };
+  list.hidden=true;
+  const sync=()=>{
+    const on=list.querySelector('button[aria-pressed="true"]')||list.querySelector("button");
+    name.textContent=on.textContent;one.style.fontFamily=on.style.fontFamily;
+    if(dot)dot.style.setProperty("--p",on.querySelector("i").style.getPropertyValue("--p"));
+  };
+  one.onclick=()=>{closeAll();set(true)};
+  list.addEventListener("click",e=>{if(e.target.closest("button")){set(false);sync()}});
+  new MutationObserver(sync).observe(list,{subtree:true,attributes:true,attributeFilter:["aria-pressed"],childList:true,characterData:true});
+  folds.push(set);set(false);sync();
+}
+new MutationObserver(()=>{if(menu.hidden&&!menu.classList.contains("closing"))folds.forEach(f=>f(false))}).observe(menu,{attributes:true,attributeFilter:["hidden","class"]});
+})();</script>
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 <script src="chat-online.js"></script>
 <script>
