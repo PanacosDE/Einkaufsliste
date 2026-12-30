@@ -886,6 +886,7 @@ function renderDone(){
   }));
 }
 /* Artikel aus dem Chat auf eine Liste setzen */
+addEventListener("profile-stats",e=>{e.detail.n=[Object.keys(lists).length,Object.keys(notes).length,Object.keys(bought).length];e.detail.history=Object.values(bought)});
 addEventListener("chat-lists",e=>{
   e.detail.current=current;
   e.detail.lists=Object.keys(lists).sort((a,b)=>lists[b].created-lists[a].created).map(id=>[id,lists[id].name]);
@@ -1180,6 +1181,16 @@ Object.entries({
 "📷 Fotos":["📷 Photos","📷 Foto’s","📷 Fotoğraflar","📷 Photos","📷 Zdjęcia","📷 Foton","📷 Bilder","📷 写真"],
 "Sprache suchen":["Search language","Taal zoeken","Dil ara","Chercher une langue","Szukaj języka","Sök språk","Søk språk","言語を検索"],
 "Keine Sprache gefunden.":["No language found.","Geen taal gevonden.","Dil bulunamadı.","Aucune langue trouvée.","Nie znaleziono języka.","Inget språk hittades.","Fant ingen språk.","言語が見つかりません。"],
+"Listen":["Lists","Lijsten","Listeler","Listes","Listy","Listor","Lister","リスト"],
+"Wünsche":["Wishes","Wensen","Dilekler","Envies","Życzenia","Önskningar","Ønsker","ほしい物"],
+"Dein Status, z. B. Bin einkaufen 🛒":["Your status, e.g. Out shopping 🛒","Je status, bv. Aan het winkelen 🛒","Durumun, örn. Alışverişteyim 🛒","Ton statut, ex. Je fais les courses 🛒","Twój status, np. Na zakupach 🛒","Din status, t.ex. Handlar 🛒","Statusen din, f.eks. Handler 🛒","ステータス（例：買い物中 🛒）"],
+"Statistik":["Statistics","Statistieken","İstatistik","Statistiques","Statystyki","Statistik","Statistikk","統計"],
+"Hake eine Liste ganz ab, dann siehst du hier deine Zahlen.":["Tick off a whole list to see your numbers here.","Vink een hele lijst af om hier je cijfers te zien.","Sayılarını görmek için bir listeyi tamamen işaretle.","Coche une liste entière pour voir tes chiffres ici.","Odhacz całą listę, aby zobaczyć tu swoje liczby.","Bocka av en hel lista för att se dina siffror här.","Kryss av en hel liste for å se tallene dine her.","リストをすべてチェックすると、ここに数字が表示されます。"],
+"Artikel gekauft":["Items bought","Artikelen gekocht","Alınan ürün","Articles achetés","Kupione produkty","Köpta varor","Kjøpte varer","購入した品数"],
+"Artikel pro Einkauf":["Items per trip","Artikelen per keer","Alışveriş başına ürün","Articles par course","Produkty na zakupy","Varor per köp","Varer per handel","1回あたりの品数"],
+"Letzter Einkauf":["Last shop","Laatste boodschappen","Son alışveriş","Dernières courses","Ostatnie zakupy","Senaste handlingen","Siste handel","前回の買い物"],
+"Am häufigsten gekauft":["Bought most often","Meest gekocht","En çok alınan","Achetés le plus","Najczęściej kupowane","Oftast köpt","Oftest kjøpt","よく買うもの"],
+"Einkäufe pro Monat":["Shops per month","Boodschappen per maand","Aylık alışveriş","Courses par mois","Zakupy w miesiącu","Köp per månad","Handler per måned","月ごとの買い物"],
 "Die Rezeptsammlung wird noch erweitert.":["The recipe collection will be expanded.","De receptenverzameling wordt nog uitgebreid.","Tarif koleksiyonu genişletilecek.","La collection de recettes va s’agrandir.","Zbiór przepisów będzie rozszerzany.","Receptsamlingen kommer att utökas.","Oppskriftssamlingen blir utvidet.","レシピは今後追加されます。"],
 "Wieder als Liste":["Use as list again","Opnieuw als lijst","Tekrar liste yap","Refaire une liste","Utwórz listę ponownie","Gör till lista igen","Lag liste igjen","もう一度リストにする"],
 "Dieses Bild konnte nicht gelesen werden.":["This image could not be read.","Afbeelding niet leesbaar.","Resim okunamadı.","Image illisible.","Nie można odczytać obrazu.","Bilden kunde inte läsas.","Bildet kunne ikke leses.","画像を読み込めません。"]
@@ -1249,6 +1260,7 @@ function show(){
   me.textContent=p.img?"":"👤";
   pic.querySelector("span").hidden=!!p.img;
   shownName.textContent=p.name;
+  const rm=panel.querySelector(".pDrop");if(rm)rm.hidden=!p.img;
 }
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(p))}catch(e){}};
 name.value=p.name;
@@ -1265,6 +1277,44 @@ file.onchange=()=>{
   img.src=url;
 };
 me.onclick=()=>{panel.hidden=!panel.hidden;me.setAttribute("aria-expanded",!panel.hidden)};
+/* Profilseite: Titelbild, Status, Zahlen */
+const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
+pic.querySelector("span").textContent="👤";pic.querySelector("span").setAttribute("translate","no");
+const banner=make("div","pBanner");
+const status=make("input","pStatus");status.placeholder="Dein Status, z. B. Bin einkaufen 🛒";status.setAttribute("aria-label","Status");status.maxLength=60;status.title="Sehen andere in deinen Chats";
+try{status.value=localStorage.getItem("einkaufszettel-v1-status")||""}catch(e){}
+status.oninput=()=>{try{localStorage.setItem("einkaufszettel-v1-status",status.value)}catch(e){}};
+const stats=make("div","pStats"),counts=["Listen","Notizen","Gekauft","Wünsche"].map(label=>{const box=make("div"),n=make("b","","0");n.setAttribute("translate","no");box.append(n,make("span","",label));stats.append(box);return n});
+const drop=make("button","pDrop","Bild entfernen");drop.type="button";drop.onclick=()=>{p.img="";keep();show();drop.hidden=true};
+const more=make("div","pMore");
+panel.prepend(banner);panel.append(status,stats,more,drop);
+const drawStats=history=>{
+  const head=make("h3","","Statistik");
+  if(!history.length){more.replaceChildren(head,make("p","pEmpty","Hake eine Liste ganz ab, dann siehst du hier deine Zahlen."));return}
+  const names=new Map();let total=0;
+  for(const trip of history)for(const it of trip.items||[]){
+    const key=String(it.name).trim().toLowerCase();if(!key)continue;total++;
+    const hit=names.get(key)||{name:String(it.name).trim(),n:0};hit.n++;names.set(key,hit);
+  }
+  const lang=document.documentElement.lang||"de";
+  const row=(label,value)=>{const d=make("div","pRow"),v=make("b","",value);v.setAttribute("translate","no");d.append(make("span","",label),v);return d};
+  const rows=[row("Artikel gekauft",String(total)),row("Artikel pro Einkauf",(total/history.length).toLocaleString(lang,{maximumFractionDigits:1})),
+    row("Letzter Einkauf",new Date(Math.max(...history.map(t=>t.date))).toLocaleDateString(lang,{day:"2-digit",month:"2-digit",year:"numeric"}))];
+  const top=[...names.values()].sort((a,b)=>b.n-a.n).slice(0,3);
+  const bars=top.map(t=>{const d=make("div","pTop"),name=make("span","",t.name),n=make("b","",t.n+"×"),line=make("i");name.setAttribute("translate","no");n.setAttribute("translate","no");line.style.width=t.n/top[0].n*100+"%";d.append(name,n,line);return d});
+  const now=new Date(),months=[...Array(6)].map((_,i)=>new Date(now.getFullYear(),now.getMonth()-5+i,1));
+  const count=months.map(m=>history.filter(t=>{const d=new Date(t.date);return d.getFullYear()===m.getFullYear()&&d.getMonth()===m.getMonth()}).length);
+  const chart=make("div","pChart");chart.setAttribute("translate","no");
+  months.forEach((m,i)=>{const col=make("div"),bar=make("i");bar.style.height=Math.round(count[i]/Math.max(1,...count)*48)+2+"px";col.append(make("b","",String(count[i])),bar,make("span","",m.toLocaleDateString(lang,{month:"short"})));chart.append(col)});
+  more.replaceChildren(head,...rows,make("h4","","Am häufigsten gekauft"),...bars,make("h4","","Einkäufe pro Monat"),chart);
+};
+new MutationObserver(()=>{
+  drop.hidden=!p.img;if(panel.hidden)return;
+  const found={n:[0,0,0]};dispatchEvent(new CustomEvent("profile-stats",{detail:found}));
+  let wishes=0;try{wishes=(JSON.parse(localStorage.getItem("einkaufszettel-v1-wishes"))||[]).length}catch(e){}
+  [...found.n,wishes].forEach((v,i)=>counts[i].textContent=v);
+  drawStats(found.history||[]);
+}).observe(panel,{attributes:true,attributeFilter:["hidden"]});
 addEventListener("click",e=>{if(!e.target.closest("#profile,#me"))panel.hidden=true});
 show();
 })();
@@ -2144,6 +2194,36 @@ new MutationObserver(()=>{if(!panel.hidden)return;input.blur();setTimeout(()=>{i
 button.popX{position:sticky;top:0;z-index:5;flex:none!important;align-self:flex-end;justify-self:end;grid-column:1/-1;display:grid;place-items:center;width:32px!important;height:32px!important;min-width:0!important;min-height:32px!important;margin:-4px -4px 0 auto;padding:0!important;border:1px solid var(--line);border-radius:50%!important;background:var(--paper);color:var(--ink);font:700 15px/1 system-ui,sans-serif;cursor:pointer}
 #gAsk button.popX{margin:12px 12px -8px auto}
 #welcome button.popX{display:none}
+</style>
+<style>
+.pBanner,.pStatus,.pStats,.pDrop,.pMore{display:none}
+header>#profile>.pMore{display:block;flex:none;align-self:stretch;min-width:0}
+.pMore h3{margin:0 0 6px;font-size:17px}
+.pMore h4{margin:14px 0 6px;font-size:13px;color:var(--mute);font-weight:600}
+.pEmpty{margin:0;font-size:14px;color:var(--mute)}
+.pRow{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:14px}
+.pTop{display:grid;grid-template-columns:1fr auto;gap:3px 8px;margin-bottom:8px;font-size:14px}
+.pTop span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pTop i{grid-column:1/-1;height:6px;border-radius:3px;background:var(--accent)}
+.pChart{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:end;text-align:center;font-size:12px}
+.pChart div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
+.pChart i{width:100%;border-radius:4px;background:var(--accent)}
+.pChart span{color:var(--mute)}
+header>#profile>.pBanner{display:block;flex:none;align-self:stretch;height:104px;margin:-16px -16px 0;background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 35%,var(--paper)));border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0}
+header>#profile>button.popX{order:-1;margin:-4px -4px -44px auto}
+header>#profile>.pBanner{order:-1}
+header>#profile{margin:auto;padding-top:16px}
+header>#profile>#pic{flex:none;width:108px;height:108px;margin-top:-66px;border:5px solid var(--paper);background-color:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+header>#profile>#pic::after{content:"📷";position:absolute;right:-4px;bottom:-2px;width:34px;height:34px;border-radius:50%;background:var(--paper);border:1px solid var(--line);display:grid;place-items:center;font-size:16px;pointer-events:none}
+header>#profile>#myName{align-self:stretch;width:100%;min-height:40px;padding:0 8px;border:0;border-bottom:1px dashed var(--line);border-radius:0!important;background:transparent;box-shadow:none;font-size:22px}
+header>#profile>.pStatus{display:block;flex:none;align-self:stretch;width:100%;min-width:0;box-sizing:border-box;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--mute);font:inherit;font-size:16px;text-align:center}
+header>#profile>.pStats{display:grid;flex:none;grid-template-columns:repeat(4,1fr);align-self:stretch;border-block:1px solid var(--line);padding:10px 0}
+.pStats div{display:flex;flex-direction:column;align-items:center;min-width:0}
+.pStats div+div{border-left:1px solid var(--line)}
+.pStats b{font-size:20px}
+.pStats span{font-size:12px;color:var(--mute)}
+header>#profile>.pDrop{display:block;flex:none;min-height:36px;padding:0 16px;font-size:14px}
+header>#profile>.pDrop[hidden]{display:none}
 </style>
 <script>(()=>{
 /* Kreuz oben rechts in jedem Fenster */

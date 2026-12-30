@@ -113,7 +113,7 @@ function ui(){
   q("#gPlus").hidden=view!=="list";
   q("#gDots").hidden=!inChat;
   q("#gName2 b").textContent=inChat?plain(c):view==="new"?"Neuer Chat":view==="members"?"Mitglieder":view==="edit"?"Gruppe bearbeiten":"Chats";
-  q("#gName2 small").textContent=inChat?(c.kind==="group"?(count>1?count+" Mitglieder":"1 Mitglied"):"Einzelchat"):view==="members"?plain(c):"";
+  q("#gName2 small").textContent=inChat?(c.kind==="group"?(count>1?count+" Mitglieder":"1 Mitglied"):statusOf(Object.entries(state(c.id).members).find(([u])=>u!==me)?.[1]||{})||"Einzelchat"):view==="members"?plain(c):"";
   q("#gMenu").hidden=!(inChat&&menu);
   q("#gWho").hidden=!inChat||c.kind!=="group";
   q("#gEdit").hidden=!inChat||c.kind!=="group"||!isMod(c.id);
@@ -146,8 +146,8 @@ let confirmed=null;
 popup.querySelector("[data-no]").onclick=()=>popup.close();
 popup.querySelector("[data-yes]").onclick=()=>{popup.close();if(confirmed)confirmed().catch(problem)};
 popup.addEventListener("click",e=>{if(e.target===popup)popup.close()});
-style.textContent+="#gAsk{width:min(320px,calc(100vw - 40px));padding:0;border:1px solid var(--line);border-radius:22px;background:var(--paper);color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.35)}"+
- "#gAsk::backdrop{background:rgba(0,0,0,.45)}#gAsk h3,#gAsk p{margin:0;padding:18px 18px 0;overflow-wrap:anywhere}#gAsk h3{font-size:18px}#gAsk p{padding-top:8px;color:var(--mute);font-size:14px}"+
+style.textContent+=".gP small{display:block;color:var(--mute);font-size:13px;font-weight:400;overflow-wrap:anywhere}#gAsk{width:min(320px,calc(100vw - 40px));padding:0;border:1px solid var(--line);border-radius:22px;background:var(--paper);color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.35)}"+
+ "#gAsk::backdrop{background:rgba(0,0,0,.45)}#gAsk h3,#gAsk p{margin:0;padding:18px 18px 0;overflow-wrap:anywhere}#gAsk h3{font-size:18px}#gAsk p{padding-top:8px;color:var(--mute);font-size:14px;white-space:pre-line}"+
  "#gAsk div{display:flex;gap:8px;padding:18px}#gAsk button{flex:1;min-height:42px}#gAsk [data-yes]{background:var(--accent);color:var(--on-accent);font-weight:700}";
 function ask(head,text,yes,run){
   popup.querySelector("h3").textContent=head;popup.querySelector("p").textContent=text;
@@ -158,10 +158,12 @@ function people(id){
   const st=state(id),info=st.info,owner=info.owner===me,admins=info.admins||[],mod=owner||admins.includes(me),muted=info.muted||[],banned=info.banned||{};
   const without=(a,u)=>a.filter(x=>x!==u);
   const groupRef=()=>api.fs.doc(api.db,"groups",id),memberRef=u=>api.fs.doc(api.db,"groups",id,"members",u);
-  const row=(name,img,label,buttons)=>{
+  const row=(name,img,label,buttons,status)=>{
     const d=document.createElement("div"),face=document.createElement(img?"img":"i"),n=document.createElement("span");
     d.className="gP";if(img){face.src=img;face.alt=""}else face.textContent="👤";
-    n.textContent=name+label;d.append(face,n,...buttons);return d;
+    n.textContent=name+label;
+    if(status){const s=document.createElement("small");s.textContent=status;n.append(s)}
+    d.append(face,n,...buttons);return d;
   };
   const rows=Object.entries(st.members).map(([u,m])=>{
     const name=String(m.name||"Gast"),quiet=muted.includes(u);
@@ -187,7 +189,7 @@ function people(id){
       ?button("Admin entziehen",u+"a",()=>api.fs.updateDoc(groupRef(),{admins:without(admins,u)}))
       :button("Zum Admin machen",u+"a",async()=>ask(name+" zum Admin machen?","Admins können Mitglieder stummschalten, kicken und bannen.","Ja, machen",()=>
         api.fs.updateDoc(groupRef(),{admins:[...without(st.info.admins||[],u),u],muted:without(st.info.muted||[],u)}))));
-    return row(name,safe(m.img),label,buttons);
+    return row(name,safe(m.img),label,buttons,statusOf(m));
   });
   if(mod)for(const [u,name] of Object.entries(banned))rows.push(row(String(name),""," · gebannt",[
     button("Entbannen",u+"u",()=>{const rest={...banned};delete rest[u];return api.fs.updateDoc(groupRef(),{banned:rest})})
@@ -220,8 +222,10 @@ async function connect(){
 }
 function profile(){
   const p=json("einkaufszettel-v1-profile",{});
-  return {name:(p.name||"Gast").slice(0,30),img:safe(p.img)};
+  let status="";try{status=localStorage.getItem("einkaufszettel-v1-status")||""}catch(e){}
+  return {name:(p.name||"Gast").slice(0,30),img:safe(p.img),status:status.trim().slice(0,60)};
 }
+const statusOf=m=>typeof m.status==="string"?m.status.slice(0,60):"";
 /* nur eingebettete JPEG-Bilder annehmen, keine fremden Adressen */
 const safe=img=>typeof img==="string"&&img.length<60000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(img)?img:"";
 /* Anlegen nur beim Beitreten, danach nur aktualisieren: sonst käme man nach dem Kicken von selbst zurück */
@@ -229,7 +233,13 @@ async function sendProfile(id,joining){
   if(!api)return;
   const p=profile(),s=JSON.stringify(p),st=state(id);
   if(s===st.sent)return;
-  await (joining?api.fs.setDoc:api.fs.updateDoc)(api.fs.doc(api.db,"groups",id,"members",me),p);
+  const write=data=>(joining?api.fs.setDoc:api.fs.updateDoc)(api.fs.doc(api.db,"groups",id,"members",me),data);
+  try{await write(p)}
+  catch(e){
+    /* alte Firebase-Regeln kennen den Status noch nicht: dann ohne ihn */
+    if(!String(e&&e.code).includes("permission-denied"))throw e;
+    await write({name:p.name,img:p.img});
+  }
   st.sent=s;
 }
 function show(fresh){
@@ -320,7 +330,7 @@ async function join(id){
   }catch(err){problem(err);return false}
 }
 const link=()=>location.origin+location.pathname+"#g="+active;
-const codeFrom=t=>{const m=String(t).trim().match(/(?:#g=)?([A-Za-z0-9]{20,40})$/);return m?m[1]:""};
+const codeFrom=t=>{const m=String(t).match(/#g=([A-Za-z0-9]{20,40})/)||String(t).trim().match(/^([A-Za-z0-9]{20,40})$/);return m?m[1]:""};
 q("#gDirect").onclick=()=>create("direct","");
 q("#gMake").onsubmit=e=>{
   e.preventDefault();
@@ -339,12 +349,23 @@ q("#gBack").onclick=()=>go(view==="members"||view==="edit"?"chat":"list");
 q("#gPlus").onclick=()=>go("new");
 q("#gDots").onclick=()=>{menu=!menu;ui()};
 q("#gName2").onclick=()=>{if(view==="chat"&&chat().kind==="group")go("members")};
-const invite=async()=>{
-  menu=false;ui();
+/* Anleitung: wird angezeigt und zusammen mit dem Link verschickt */
+const howTo=c=>(c.kind==="group"?"So kommst du in meine Gruppe „"+plain(c)+"“:":"So kommst du in unseren Chat:")+
+  "\n1. Den Link unten kopieren (lange drauf drücken)."+
+  "\n2. Die App vom Home-Bildschirm öffnen."+
+  "\n3. Unten links auf ⋯ tippen und den Chat öffnen."+
+  "\n4. Oben auf ＋ tippen, den Link bei „Einladungslink einfügen“ einsetzen und auf „Beitreten“ tippen."+
+  "\nNoch nicht auf dem Home-Bildschirm? Link öffnen und im Browser „Zum Home-Bildschirm“ wählen.";
+const share=async(text,url)=>{
   try{
-    if(navigator.share)await navigator.share({title:"Einladung zum Chat",text:"Komm in meinen Chat:",url:link()});
-    else{await navigator.clipboard.writeText(link());say("Link kopiert. Schick ihn weiter.")}
-  }catch(e){if(e&&e.name!=="AbortError")prompt("Diesen Link kopieren:",link())}
+    if(navigator.share)await navigator.share({title:"Einladung zum Chat",text,url});
+    else{await navigator.clipboard.writeText(text+"\n\n"+url);say("Anleitung und Link kopiert. Schick beides weiter.")}
+  }catch(e){if(e&&e.name!=="AbortError")prompt("Diesen Link kopieren:",url)}
+};
+const invite=()=>{
+  menu=false;ui();
+  const c=chat(),url=link(),text=howTo(c);
+  ask("So kommt man rein",text,"Link teilen",()=>share(text,url));
 };
 q("#gInvite").onclick=q("#gAsk2").onclick=invite;
 q("#gNotify").onclick=()=>{menu=false;ui();askNotify()};
@@ -398,6 +419,7 @@ Promise.all(chats.map(c=>watch(c.id))).then(()=>{
   document.getElementById("chatBtn").click();
   go("new");
   q("#gCode").value=location.origin+location.pathname+"#g="+invited;
-  say("Du wurdest eingeladen. Tippe auf „Beitreten“. Vorher kannst du oben Name und Bild wählen.");
+  say("Du wurdest eingeladen. Tippe auf „Beitreten“. Vorher kannst du oben Name und Bild wählen."+
+    (matchMedia("(display-mode: standalone)").matches?"":" Nutzt du die App vom Home-Bildschirm? Dann kopier den Link und füg ihn dort im Chat unter ＋ ein."));
 });
 })();
