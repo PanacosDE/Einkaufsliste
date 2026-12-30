@@ -536,10 +536,19 @@ function swipe(li,open){
 }
 addEventListener("pointerdown",e=>{for(const li of [...rows.values(),...cards.values(),...rcards.values()])if(li.classList.contains("open")&&!li.contains(e.target))swipe(li,false)});
 
+let area="";
+/* neue Listen gehören zum Bereich, in dem man gerade ist */
+const tagAreas=()=>{for(const id in lists)if(lists[id].space===undefined)lists[id].space=area};
+addEventListener("lists-area",e=>{
+  tagAreas();
+  if(area===e.detail.area)return;
+  area=e.detail.area;saveLocal();render();dispatchEvent(new CustomEvent("lists-saved",{detail:{}}));
+});
 function render(){
+  tagAreas();
   queueMicrotask(()=>dispatchEvent(new CustomEvent("lists-rendered",{detail:{id:current}})));
-  const ids=Object.keys(lists).sort((a,b)=>lists[b].created-lists[a].created);
-  if(!lists[current])current=ids[0]||null;
+  const ids=Object.keys(lists).filter(id=>(lists[id].space||"")===area).sort((a,b)=>lists[b].created-lists[a].created);
+  if(!ids.includes(current))current=ids[0]||null;
   $("tabs").replaceChildren(...ids.map(id=>{
     const b=document.createElement("button");b.type="button";b.textContent=lists[id].name;
     b.setAttribute("aria-pressed",id===current);
@@ -1599,6 +1608,12 @@ Object.entries({
 "Link teilen":["Share link","Link delen","Bağlantıyı paylaş","Partager le lien","Udostępnij link","Dela länken","Del lenken","リンクを共有"],
 "Beitreten":["Join","Deelnemen","Katıl","Rejoindre","Dołącz","Gå med","Bli med","参加"],
 "Gespeichert in deinem Konto.":["Saved to your account.","Opgeslagen in je account.","Hesabına kaydedildi.","Enregistré dans ton compte.","Zapisano na twoim koncie.","Sparat på ditt konto.","Lagret på kontoen din.","アカウントに保存しました。"],
+"Neu: Konto und geteilte Listen 🎉":["New: accounts and shared lists 🎉","Nieuw: account en gedeelde lijsten 🎉","Yeni: hesap ve ortak listeler 🎉","Nouveau : compte et listes partagées 🎉","Nowość: konto i wspólne listy 🎉","Nytt: konto och delade listor 🎉","Nytt: konto og delte lister 🎉","新機能：アカウントと共有リスト 🎉"],
+"Konto anlegen: Mit E-Mail und Passwort. Deine Sachen sind dann gespeichert, auch auf einem neuen Handy.":["Create an account with email and password. Your things are then saved, even on a new phone.","Maak een account met e-mail en wachtwoord. Je spullen zijn dan bewaard, ook op een nieuwe telefoon.","E-posta ve şifreyle hesap aç. Verilerin yeni telefonda da durur.","Crée un compte avec e-mail et mot de passe. Tes données restent, même sur un nouveau téléphone.","Załóż konto z e-mailem i hasłem. Twoje dane zostaną, także na nowym telefonie.","Skapa ett konto med e-post och lösenord. Dina saker sparas, även på en ny telefon.","Lag en konto med e-post og passord. Tingene dine lagres, også på en ny telefon.","メールとパスワードでアカウントを作成。新しいスマホでもデータが残ります。"],
+"Zusammen einkaufen: Im Chat oder unter deiner Liste einladen, „Einkaufslisten teilen“ wählen und den Code schicken. Beide brauchen ein Konto.":["Shop together: invite in the chat or below your list, choose “share list” and send the code. Both need an account.","Samen boodschappen doen: nodig uit in de chat of onder je lijst, kies lijst delen en stuur de code. Allebei hebben jullie een account nodig.","Birlikte alışveriş: sohbetten veya listenin altından davet et, listeyi paylaş’ı seç ve kodu gönder. İkinize de hesap gerekir.","Faites les courses ensemble : invite depuis le chat ou sous ta liste, choisis le partage et envoie le code. Il faut un compte chacun.","Zakupy razem: zaproś z czatu lub spod listy, wybierz udostępnianie i wyślij kod. Oboje potrzebujecie konta.","Handla tillsammans: bjud in i chatten eller under listan, välj dela listan och skicka koden. Båda behöver ett konto.","Handle sammen: inviter i chatten eller under listen, velg del listen og send koden. Begge trenger konto.","一緒に買い物：チャットかリストの下から招待し、リスト共有を選んでコードを送ります。二人ともアカウントが必要です。"],
+"Konto anlegen":["Create account","Account maken","Hesap aç","Créer un compte","Załóż konto","Skapa konto","Lag konto","アカウント作成"],
+"Später":["Later","Later","Sonra","Plus tard","Później","Senare","Senere","あとで"],
+"Alles klar":["Got it","Begrepen","Tamam","Compris","Jasne","Uppfattat","Skjønner","OK"],
 "Die Rezeptsammlung wird noch erweitert.":["The recipe collection will be expanded.","De receptenverzameling wordt nog uitgebreid.","Tarif koleksiyonu genişletilecek.","La collection de recettes va s’agrandir.","Zbiór przepisów będzie rozszerzany.","Receptsamlingen kommer att utökas.","Oppskriftssamlingen blir utvidet.","レシピは今後追加されます。"],
 "Wieder als Liste":["Use as list again","Opnieuw als lijst","Tekrar liste yap","Refaire une liste","Utwórz listę ponownie","Gör till lista igen","Lag liste igjen","もう一度リストにする"],
 "Dieses Bild konnte nicht gelesen werden.":["This image could not be read.","Afbeelding niet leesbaar.","Resim okunamadı.","Image illisible.","Nie można odczytać obrazu.","Bilden kunde inte läsas.","Bildet kunne ikke leses.","画像を読み込めません。"]
@@ -4812,7 +4827,7 @@ const myName=()=>{const p=read("einkaufszettel-v1-profile",{});return String(p.n
 
 let fb=null,loading=null,user=null,stop=null,fresh=false,timer=0;
 let account=read(AKEY,null);                 /* {uid,email} solange angemeldet */
-const meta={},base={},done=new Set();        /* meta: Server-Infos je Liste, base: zuletzt bekannter Stand */
+const meta={},base={};                        /* meta: Server-Infos je Liste, base: zuletzt bekannter Stand */
 
 function load(){
   return loading||(loading=(async()=>{
@@ -4866,10 +4881,64 @@ function send(id,changes){
   fs.updateDoc(ref(id),...args).catch(failed);
 }
 const stored=()=>{const s=read(BKEY,null);return s&&user&&s.uid===user.uid?s.lists:{}};
-function keep(id,value){
-  const all=stored();
-  if(value)all[id]=value;else delete all[id];
-  write(BKEY,{uid:user.uid,lists:all});
+function keep(id,value,space){
+  const all=stored(),spaces=read(BKEY,{}).spaces||{};
+  if(value){all[id]=value;spaces[id]=space||""}else{delete all[id];delete spaces[id]}
+  write(BKEY,{uid:user.uid,lists:all,spaces});
+}
+const randomId=()=>[...crypto.getRandomValues(new Uint8Array(24))].map(n=>"ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"[n%57]).join("");
+
+/* ---------- Bereiche: jeder Chat mit geteilten Listen ist ein eigener Bereich ---------- */
+const AREA="einkaufszettel-v1-area";
+let areas={},mine=null,areaTick=0;
+let current=raw(AREA)||"";try{current=JSON.parse(current)||""}catch(e){}
+const chatList=()=>ask("chat-info",{chats:[]}).chats;
+function watchAreas(){
+  if(!user)return;
+  const ids=new Set(chatList().map(c=>c.id));
+  for(const id of ids)if(!areas[id])openArea(id);
+  for(const id in areas)if(!ids.has(id)){closeArea(id);delete areas[id];combine()}
+  drawAreas();
+}
+function openArea(id){
+  const a=areas[id]={ok:undefined,docs:null,server:false,stopG:null,stopL:null};
+  const {fs,db}=fb;
+  a.stopG=fs.onSnapshot(fs.doc(db,"groups",id),snap=>{
+    const d=snap.data()||{},ok=d.lists===true&&!(d.banned||{})[user.uid];
+    if(snap.metadata&&snap.metadata.fromCache&&!ok)return;
+    a.ok=ok;
+    if(ok&&!a.stopL)a.stopL=fs.onSnapshot(fs.query(fs.collection(db,"lists"),fs.where("space","==",id)),{includeMetadataChanges:true},s=>{
+      a.docs=s.docs;a.server=a.server||!s.metadata.fromCache;combine();
+    },()=>{a.ok=false;a.docs=null;a.stopL=null;combine()});
+    if(!ok&&a.stopL){a.stopL();a.stopL=null;a.docs=null;a.server=false}
+    drawAreas();combine();
+  },()=>{a.ok=false;combine()});
+}
+function closeArea(id){const a=areas[id];if(a){if(a.stopG)a.stopG();if(a.stopL)a.stopL()}}
+const bar=make("div");bar.id="areas";bar.hidden=true;
+const tabsEl=document.getElementById("tabs");tabsEl.before(bar);
+function setArea(id){
+  current=id;write(AREA,id||null);ask("lists-area",{area:id});drawAreas();
+}
+function drawAreas(){
+  const found=chatList().filter(c=>areas[c.id]&&areas[c.id].ok);
+  /* Bereich verschwunden (beendet oder verlassen): zurück zu „Nur ich“ */
+  if(current&&areas[current]&&areas[current].ok===false)setArea("");
+  bar.hidden=!found.length;
+  const key=JSON.stringify([current,found.map(c=>[c.id,c.title])]);
+  if(bar.dataset.k===key)return;bar.dataset.k=key;
+  bar.replaceChildren(...[["","Nur ich"],...found.map(c=>[c.id,c.kind==="direct"?(c.title==="Einzelchat"?"Einladung offen":"Mit "+c.title):"👥 "+c.title])].map(([id,label])=>{
+    const b=make("button",label);b.setAttribute("aria-pressed",id===current);if(id)b.setAttribute("translate","no");b.onclick=()=>setArea(id);return b}));
+}
+
+/* eigene Listen und die aus allen Bereichen zusammenführen */
+function combine(){
+  if(!user||!mine)return;
+  const docs=new Map();
+  for(const d of mine.docs)docs.set(d.id,d);
+  for(const id in areas)for(const d of areas[id].docs||[])docs.set(d.id,d);
+  const all=mine.server&&Object.values(areas).every(a=>a.ok===false||(a.ok&&a.server));
+  receive(docs,mine.server,all);
 }
 /* lokale Änderungen und gelöschte Listen zum Server bringen */
 function push(){
@@ -4880,19 +4949,19 @@ function push(){
     if(base[id]){
       const changes=diff(base[id],l.items);
       send(id,changes);base[id]=copy(l.items);
+      const m=meta[id];
+      if(m&&m.owner===user.uid&&(m.space||"")!==(l.space||"")){m.space=l.space||"";fs.updateDoc(ref(id),{space:m.space}).catch(failed)}
     }else{
       /* neue Liste ins Konto hochladen; alte kurze Kennungen werden durch lange ersetzt */
       let key=id;
       if(key.length<20){key=randomId();rename[id]=key;drop.push(id);set[key]=l}
-      const data={owner:user.uid,members:[user.uid],names:{[user.uid]:myName()},shared:false,name:String(l.name).slice(0,80),created:l.created,items:copy(l.items)};
+      const data={owner:user.uid,members:[user.uid],space:l.space||"",name:String(l.name).slice(0,80),created:l.created,items:copy(l.items)};
       meta[key]=data;base[key]=copy(l.items);
       fs.setDoc(ref(key),data).catch(failed);
     }
   }
   for(const id in base)if(!lists[id]&&!rename[id]&&!set[id]){
-    const m=meta[id]||{};
-    if(m.owner===user.uid||done.has(id))fs.deleteDoc(ref(id)).catch(failed);
-    else leave(id).catch(failed);
+    fs.deleteDoc(ref(id)).catch(failed);
     delete base[id];delete meta[id];keep(id,null);
   }
   if(drop.length){
@@ -4901,39 +4970,71 @@ function push(){
     ask("lists-apply",{set,rename});
   }
 }
-const randomId=()=>[...crypto.getRandomValues(new Uint8Array(24))].map(n=>"ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"[n%57]).join("");
-const leave=id=>fb.fs.updateDoc(ref(id),"members",fb.fs.arrayRemove(user.uid),new fb.fs.FieldPath("names",user.uid),fb.fs.deleteField());
-function receive(snap){
-  const {lists}=ask("lists-get"),set={},drop=[],seen=new Set(),server=!snap.metadata.fromCache;
-  snap.docs.forEach(d=>{
-    const id=d.id,data=d.data(),items=clean(data.items);seen.add(id);meta[id]=data;
+function receive(docs,server,all){
+  const {lists}=ask("lists-get"),set={},drop=[];
+  docs.forEach(d=>{
+    const id=d.id,data=d.data(),items=clean(data.items),space=data.space||"";meta[id]=data;
     const l=lists[id];
     if(!l&&base[id])return;                               /* hier gelöscht, push() räumt auf */
     let merged=items;
     if(l&&base[id]){const changes=diff(base[id],l.items);merged=apply(items,changes);send(id,changes)}
     base[id]=copy(merged);
-    const next={name:String(data.name||"Liste"),created:Number(data.created)||Date.now(),items:merged};
+    const next={name:String(data.name||"Liste"),created:Number(data.created)||Date.now(),items:merged,space};
     if(!l||JSON.stringify(l)!==JSON.stringify(next))set[id]=copy(next);
-    if(!d.metadata.hasPendingWrites)keep(id,items);
+    if(!d.metadata.hasPendingWrites)keep(id,items,space);
   });
-  if(server){
+  if(all){
     const sure=stored();
-    for(const id in base)if(!seen.has(id)&&sure[id]){drop.push(id);delete base[id];delete meta[id];keep(id,null)}
+    for(const id in base)if(!docs.has(id)&&sure[id]){drop.push(id);delete base[id];delete meta[id];keep(id,null)}
   }
   if(drop.length||Object.keys(set).length)ask("lists-apply",{set,drop});
-  if(server){fresh=true;say("");push();const s=document.getElementById("status");if(s)s.textContent="Gespeichert in deinem Konto."}
-  draw();
+  if(server){
+    fresh=true;say("");push();
+    const s=document.getElementById("status");if(s)s.textContent="Gespeichert in deinem Konto.";
+    if(current&&areas[current]&&areas[current].ok)ask("lists-area",{area:current});
+  }
+  if(all)settle();
+}
+/* Eigene Listen aus einem beendeten oder verlassenen Bereich wieder zu „Nur ich“ holen */
+let settling=false;
+async function settle(){
+  if(settling)return;settling=true;
+  const {fs,db}=fb;
+  const stray=[...new Set(Object.values(meta).filter(m=>m.owner===user.uid&&m.space&&!(areas[m.space]&&areas[m.space].ok)).map(m=>m.space))];
+  for(const space of stray){
+    try{
+      /* erst beim Server nachfragen, ob ich wirklich nicht mehr dabei bin */
+      const member=await fs.getDoc(fs.doc(db,"groups",space,"members",user.uid));
+      let gone=!member.exists();
+      if(!gone){const g=await fs.getDoc(fs.doc(db,"groups",space));gone=!g.exists()||g.data().lists!==true}
+      if(gone){
+        const {lists}=ask("lists-get"),set={};
+        for(const id in meta)if(meta[id].owner===user.uid&&meta[id].space===space&&lists[id])set[id]={...lists[id],space:""};
+        ask("lists-apply",{set});push();
+      }
+    }catch(e){}
+  }
+  settling=false;
+}
+function stopLists(){
+  if(stop)stop();stop=null;clearInterval(areaTick);
+  for(const id in areas){closeArea(id);delete areas[id]}
+  mine=null;
 }
 function start(){
-  if(stop)stop();
+  stopLists();
   fresh=false;
   for(const k in base)delete base[k];
   Object.assign(base,copy(stored()));
+  const spaces=read(BKEY,{}).spaces||{};
+  for(const id in base)meta[id]=meta[id]||{owner:"",space:spaces[id]||""};
   const {fs,db}=fb;
-  stop=fs.onSnapshot(fs.query(fs.collection(db,"lists"),fs.where("members","array-contains",user.uid)),{includeMetadataChanges:true},receive,failed);
+  stop=fs.onSnapshot(fs.query(fs.collection(db,"lists"),fs.where("members","array-contains",user.uid)),{includeMetadataChanges:true},s=>{
+    mine={docs:s.docs,server:(mine&&mine.server)||!s.metadata.fromCache};combine();
+  },failed);
+  watchAreas();areaTick=setInterval(watchAreas,1500);
 }
 addEventListener("lists-saved",()=>{clearTimeout(timer);timer=setTimeout(push,400)});
-addEventListener("lists-done",e=>done.add(e.detail.id));
 
 /* ---------- Alles, was man selbst einträgt: Notizen, Rezepte, Gekauft, Wünsche, Profil … ---------- */
 const P="einkaufszettel-v1-",DKEY=P+"database";
@@ -5023,6 +5124,8 @@ addEventListener("visibilitychange",()=>sync());
 /* ---------- Oberfläche ---------- */
 const style=make("style");
 style.textContent=".acc{display:flex;flex-direction:column;gap:8px;text-align:left}.acc button{min-height:44px}.acc small{color:var(--mute);font-size:calc(13px*var(--fs,1));overflow-wrap:anywhere}.acc input{width:100%;min-width:0}"+
+"#areas{display:flex;gap:4px;overflow-x:auto;padding:4px;margin:8px 0;border-radius:999px;background:var(--card)}#areas[hidden]{display:none}#areas button{flex:1 0 auto;min-height:38px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--ink);font-size:calc(14px*var(--fs,1));box-shadow:none}#areas button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);font-weight:700}"+
+".pickList{display:flex;align-items:center;gap:10px;min-height:40px}.acc .pickList input{width:22px;height:22px;flex:none}"+
 "#shareBtn{display:block;width:100%;min-height:48px;margin:14px 0 8px;font-weight:700}#accNote{margin:6px 0;color:var(--no);font-size:calc(14px*var(--fs,1))}#accNote:empty{display:none}"+
 "#accBox{width:min(340px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow-y:auto;padding:18px;border:1px solid var(--line);border-radius:22px;background:var(--paper);color:var(--ink)}#accBox::backdrop{background:rgba(0,0,0,.45)}"+
 "#accCode{display:block;text-align:center;font:700 calc(34px*var(--fs,1))/1.4 ui-monospace,monospace;letter-spacing:.18em;user-select:all;-webkit-user-select:all}"+
@@ -5032,7 +5135,7 @@ const dialog=make("dialog");dialog.id="accBox";document.body.append(dialog);
 dialog.addEventListener("click",e=>{e.stopPropagation();if(e.target===dialog)dialog.close()});
 const section=make("div","","acc");section.style.alignSelf="stretch";(panel.querySelector(".pStatus")||panel.lastElementChild).after(section);
 const note=make("p");note.id="accNote";note.setAttribute("role","status");
-const share=make("button","👥 Einladen / Liste teilen");share.id="shareBtn";
+const share=make("button","👥 Einladen / Listen teilen");share.id="shareBtn";
 const drop=document.getElementById("drop");drop.before(share);share.before(note);
 const say=t=>{note.textContent=t};
 function open(title,...nodes){
@@ -5091,7 +5194,7 @@ function logoutDialog(){
   open("Abmelden?",make("p","Alles bleibt im Konto gespeichert. Auf diesem Handy verschwinden deine Daten, bis du dich wieder anmeldest."),err,action("Abmelden",err,async()=>{
     await load();clearTimeout(timer);push();sync(true);
     await within(fb.fs.waitForPendingWrites(fb.db));
-    if(stop)stop();stop=null;forgetData();
+    stopLists();write(AREA,null);ask("lists-area",{area:""});forgetData();
     CHATKEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
     forget();user=null;
     await fb.au.signOut(fb.auth);
@@ -5104,9 +5207,9 @@ function deleteDialog(){
     if(!pass.value)throw {code:"missing-password"};
     await load();const {au,fs,db,auth}=fb,u=auth.currentUser;
     await au.reauthenticateWithCredential(u,au.EmailAuthProvider.credential(u.email,pass.value));
-    if(stop)stop();stop=null;stopData();
+    stopLists();stopData();write(AREA,null);
     const mine=await fs.getDocs(fs.query(fs.collection(db,"lists"),fs.where("members","array-contains",u.uid)));
-    for(const d of mine.docs)await(d.data().owner===u.uid?fs.deleteDoc(d.ref):leave(d.id));
+    for(const d of mine.docs)if(d.data().owner===u.uid)await fs.deleteDoc(d.ref);
     for(const c of read(CHATKEYS[0],[]))try{await fs.deleteDoc(fs.doc(db,"groups",c.id,"members",u.uid))}catch(e){}
     for(const k of DATA)await fs.deleteDoc(dref(k));
     CHATKEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
@@ -5122,11 +5225,11 @@ async function signedAny(){
   if(!fb.auth.currentUser)await fb.au.signInAnonymously(fb.auth);
   return fb.auth.currentUser;
 }
-async function makeCode(type,target){
+async function makeCode(type,target,chat){
   const u=await signedAny(),{fs,db}=fb;
   for(let n=0;;n++){
     const code=[...crypto.getRandomValues(new Uint8Array(6))].map(x=>CODEABC[x%32]).join("");
-    try{await within(fs.setDoc(fs.doc(db,"codes",code),{type,target,by:u.uid,exp:fs.Timestamp.fromMillis(Date.now()+864e5)}));return code}
+    try{await within(fs.setDoc(fs.doc(db,"codes",code),{type,target,...(chat?{chat}:{}),by:u.uid,exp:fs.Timestamp.fromMillis(Date.now()+864e5)}));return code}
     catch(e){
       /* Code schon vergeben, oder der neue Chat ist noch nicht ganz angelegt */
       if(n>=4||!/permission-denied/.test(String(e&&e.code)))throw e;
@@ -5134,18 +5237,17 @@ async function makeCode(type,target){
     }
   }
 }
-const stepper=(err,run)=>async b=>{try{await run(b)}catch(e){err.textContent=text(e)}};
-function codeDialog(type,target,name){
-  const err=make("p","","err"),big=make("b","······"),send=make("button","Code verschicken");
+function codeDialog(type,chat,name,into){
+  const err=make("p","","err"),big=make("b","······"),send=make("button",into?"In den Chat schicken":"Code verschicken");
   big.id="accCode";big.setAttribute("translate","no");send.dataset.main="1";send.disabled=true;
-  const what=make("p",(type==="list"?"Damit kann jemand diese Liste sehen und bearbeiten: ":"Damit kommt jemand in diesen Chat: ")+name);what.setAttribute("translate","no");
-  open(type==="list"?"Code für die Liste":"Code für den Chat",what,big,make("p","Gilt 24 Stunden. Die andere Person tippt in der App oben aufs Profil, dann auf „Code eingeben“."),err,send);
+  const what=make("p",type==="list"?"Wer den Code eingibt, kommt in den Chat"+(name==="Einzelchat"?"":" „"+name+"“")+" und sieht die gemeinsamen Listen.":"Damit kommt jemand in diesen Chat: "+name);what.setAttribute("translate","no");
+  open(type==="list"?"Code für eure Listen":"Code für den Chat",what,big,make("p","Gilt 24 Stunden. Die andere Person tippt in der App oben aufs Profil, dann auf „Code eingeben“."),err,send);
   (async()=>{
-    if(type==="list"&&meta[target].owner===user.uid&&!meta[target].shared)await within(fb.fs.updateDoc(ref(target),{shared:true}));
-    const code=await makeCode(type,target);
+    const code=await makeCode(type,chat);
     big.textContent=code;send.disabled=false;
     send.onclick=async()=>{
-      const words=(type==="list"?"Ich teile eine Einkaufsliste mit dir.":"Schreib mit mir im Chat.")+" Dein Code: "+code+" (24 Stunden gültig). In der App oben aufs Profil tippen, dann „Code eingeben“.";
+      const words=(type==="list"?"Lass uns zusammen einkaufen.":"Schreib mit mir im Chat.")+" Dein Code: "+code+" (24 Stunden gültig). In der App oben aufs Profil tippen, dann „Code eingeben“.";
+      if(into){dispatchEvent(new CustomEvent("chat-out",{detail:{text:words}}));dialog.close();return}
       try{
         if(navigator.share)await navigator.share({text:words});
         else{await navigator.clipboard.writeText(words);err.textContent="Kopiert. Schick es weiter."}
@@ -5153,46 +5255,78 @@ function codeDialog(type,target,name){
     };
   })().catch(e=>{big.textContent="–";err.textContent=text(e)});
 }
-/* erst wählen: nur chatten oder die Liste teilen */
+/* Listen für einen Chat einschalten (der Chat ist eben angelegt: kurz warten, bis man drin ist) */
+async function enableArea(id){
+  const {fs,db}=fb;
+  for(let n=0;;n++){
+    try{await within(fs.updateDoc(fs.doc(db,"groups",id),{lists:true}));break}
+    catch(e){if(n>=5||!/permission-denied|not-found/.test(String(e&&e.code)))throw e;await new Promise(r=>setTimeout(r,500))}
+  }
+  watchAreas();
+  for(let n=0;n<40&&!(areas[id]&&areas[id].ok);n++)await new Promise(r=>setTimeout(r,100));
+}
+const nameOf=id=>(chatList().find(c=>c.id===id)||{}).title||"Einzelchat";
+/* vorhandene eigene Listen in den Bereich schieben */
+function moveDialog(id,into){
+  const {lists}=ask("lists-get"),own=Object.keys(lists).filter(k=>!lists[k].space);
+  const done=picked=>{
+    const set={};for(const k of picked)set[k]={...ask("lists-get").lists[k],space:id};
+    ask("lists-apply",{set});push();setArea(id);
+    codeDialog("list",id,nameOf(id),into);
+  };
+  if(!own.length){done([]);return}
+  const boxes=own.map(k=>{
+    const label=make("label","","pickList"),c=make("input"),t=make("span",lists[k].name);c.type="checkbox";c.value=k;t.setAttribute("translate","no");label.append(c,t);return label});
+  const go=make("button","Weiter");go.dataset.main="1";
+  go.onclick=()=>done(boxes.map(b=>b.firstChild).filter(c=>c.checked).map(c=>c.value));
+  open("Welche Listen mitnehmen?",make("p","Angekreuzte Listen wandern in den gemeinsamen Bereich. Die anderen bleiben bei „Nur ich“."),...boxes,go);
+}
+const ready=err=>{
+  if(!account){signDialog();return false}
+  if(!user||!fresh){err.textContent="Noch keine Verbindung zum Konto. Versuch es gleich noch einmal.";return false}
+  return true;
+};
+async function shareWith(id,into){
+  await enableArea(id);moveDialog(id,into);
+}
+/* erst wählen: nur chatten oder Listen teilen */
 function choice(chat){
-  const err=make("p","","err"),nodes=[];
-  const talk=action("💬 Nur chatten",err,async()=>{
-    const found=ask("chat-info",{chats:[]}).chats,direct=found.find(c=>c.id===chat);
-    if(direct){codeDialog("chat",chat,direct.title);return}
-    const fresh=action("👤 Neuer Einzelchat",err,async()=>{
-      await signedAny();
-      const id=await ask("chat-new-direct").done;codeDialog("chat",id,"Einzelchat");
-    });
-    open("Welcher Chat?",...found.map(c=>{const b=make("button",(c.kind==="direct"?"👤 ":"👥 ")+c.title);b.setAttribute("translate","no");b.onclick=()=>codeDialog("chat",c.id,c.title);return b}),fresh,err);
-  },true);
-  const list=action("🛒 Einkaufsliste teilen",err,async()=>{
-    if(!account){signDialog();return}
-    const id=ask("lists-get").current,m=meta[id];
-    if(!id){err.textContent="Leg zuerst eine Einkaufsliste an.";return}
-    if(!user||!fresh||!m){err.textContent="Noch keine Verbindung zum Konto. Versuch es gleich noch einmal.";return}
-    if(m.owner!==user.uid&&!m.shared){err.textContent="Diese Liste darf nur der Ersteller teilen.";return}
-    codeDialog("list",id,m.name);
+  const err=make("p","","err"),known=chatList().find(c=>c.id===chat);
+  const pick=(title,run,newOnes)=>open(title,...chatList().map(c=>{const b=action((c.kind==="direct"?"👤 ":"👥 ")+c.title,err,()=>run(c.id));b.setAttribute("translate","no");return b}),...newOnes,err);
+  const newDirect=run=>action("👤 Neuer Einzelchat",err,async()=>{await signedAny();await run(await ask("chat-new",{kind:"direct"}).done)});
+  const newGroup=run=>action("👥 Neue Gruppe",err,async()=>{
+    const input=field("text","Name der Gruppe","off");input.maxLength=30;
+    open("Neue Gruppe",input,err,action("Weiter",err,async()=>{
+      const name=input.value.trim();if(!name){err.textContent="Gib der Gruppe einen Namen.";return}
+      await signedAny();await run(await ask("chat-new",{kind:"group",name}).done);
+    },true));
   });
+  const talk=action("💬 Nur chatten",err,async()=>{
+    const code=async id=>codeDialog("chat",id,nameOf(id));
+    if(known){code(chat);return}
+    pick("Welcher Chat?",code,[newDirect(code),newGroup(code)]);
+  },true);
+  const list=action("🛒 Einkaufslisten teilen",err,async()=>{
+    if(!ready(err))return;
+    const run=id=>shareWith(id,!!known&&id===chat);
+    if(known){await run(chat);return}
+    pick("Mit wem teilen?",run,[newDirect(run),newGroup(run)]);
+  });
+  if(known&&areas[chat]&&areas[chat].ok){
+    const invite=action("Weitere Person einladen",err,async()=>codeDialog("list",chat,known.title),true);
+    const move=action("Listen dazulegen",err,async()=>moveDialog(chat,true));
+    return [make("p","Dieser Chat teilt Listen. Wer beitritt, sieht sie auch."),invite,move,err];
+  }
   return [make("p","Wofür ist die Einladung?"),talk,list,err];
 }
 function inviteDialog(chat){open("Einladen",...choice(chat))}
 addEventListener("invite-open",e=>inviteDialog(e.detail.chat));
 
 const linkId=(t,k)=>{const m=String(t).match(new RegExp("#"+k+"=([A-Za-z0-9]{20,40})"));return m?m[1]:""};
-async function join(id){
-  await load();
-  const {fs}=fb;
-  if(!meta[id])await fs.updateDoc(ref(id),"members",fs.arrayUnion(user.uid),new fs.FieldPath("names",user.uid),myName());
-  write(JKEY,null);
-  /* warten, bis die Liste angekommen ist, dann anzeigen */
-  for(let n=0;n<50&&!ask("lists-get").lists[id];n++)await new Promise(r=>setTimeout(r,100));
-  ask("lists-apply",{open:id});
-}
 const gone="Diesen Code gibt es nicht oder er ist abgelaufen.";
 async function redeem(value,err){
   const v=String(value).replace(/\s/g,"");
-  let type="list",target=linkId(value,"l");
-  if(!target&&linkId(value,"g")){type="chat";target=linkId(value,"g")}
+  let type="chat",target=linkId(value,"g");
   if(!target){
     if(!/^[A-Za-z0-9]{6}$/.test(v)){err.textContent="Ein Code hat 6 Zeichen.";return}
     await signedAny();
@@ -5202,49 +5336,56 @@ async function redeem(value,err){
     if(!snap.exists()){err.textContent=gone;return}
     ({type,target}=snap.data());
   }
-  if(type==="chat"){dialog.close();await ask("chat-join",{id:target}).done;return}
-  if(!account){write(JKEY,target);signDialog();return}
-  if(!user){err.textContent="Noch keine Verbindung zum Konto. Versuch es gleich noch einmal.";return}
-  try{await join(target);dialog.close()}
-  catch(e){if(/permission-denied|not-found/.test(String(e&&e.code)))err.textContent="Diese Liste gibt es nicht mehr oder sie wird nicht mehr geteilt.";else throw e}
+  /* für geteilte Listen braucht man ein Konto */
+  if(type==="list"&&!account){write(JKEY,v.toUpperCase());signDialog();return}
+  write(JKEY,null);dialog.close();
+  await ask("chat-join",{id:target}).done;
+  if(type==="list"&&user){
+    watchAreas();
+    for(let n=0;n<60&&!(areas[target]&&areas[target].ok);n++)await new Promise(r=>setTimeout(r,100));
+    if(areas[target]&&areas[target].ok)setArea(target);
+  }
 }
-function joinDialog(id,code){
+function joinDialog(code){
   const err=make("p","","err"),input=field("text","Code eingeben","off");
   input.autocapitalize="characters";input.spellcheck=false;
-  if(id)input.value=location.origin+location.pathname+"#l="+id;
   if(code)input.value=code.toUpperCase();
   const go=action("Beitreten",err,()=>redeem(input.value,err),true);
   input.onkeydown=e=>{if(e.key==="Enter")go.click()};
-  open("Code eingeben",make("p",id?"Du wurdest zu einer Einkaufsliste eingeladen.":"Tippe den Code ein, den du bekommen hast."),input,err,go);
+  open("Code eingeben",make("p","Tippe den Code ein, den du bekommen hast."),input,err,go);
   if(code)go.click();
 }
-addEventListener("code-redeem",e=>joinDialog("",e.detail.code));
-function shareDialog(){
-  const id=ask("lists-get").current,m=user&&meta[id],err=make("p","","err"),nodes=choice("");
-  if(m){
-    const owner=m.owner===user.uid;
-    const people=make("p","Auf dieser Liste: "+m.members.map(u=>u===user.uid?"Du":String((m.names||{})[u]||"Gast")).join(", "));people.setAttribute("translate","no");
-    nodes.unshift(people);
-    if(owner&&(m.members.length>1||m.shared))nodes.push(action("Teilen beenden",err,async()=>{
-      await within(fb.fs.updateDoc(ref(id),{shared:false,members:[user.uid],names:{[user.uid]:myName()}}));dialog.close();
-    }));
-    if(!owner)nodes.push(action("Liste verlassen",err,async()=>{
-      delete base[id];delete meta[id];keep(id,null);
-      delete ask("lists-get").lists[id];ask("lists-apply",{});
-      await within(leave(id));dialog.close();
-    }));
-    nodes.push(err);
+addEventListener("code-redeem",e=>joinDialog(e.detail.code));
+function shareDialog(){inviteDialog("")}
+/* Übersicht im Profil: mit wem teile ich? Hier lässt es sich beenden */
+function pairsDialog(){
+  const err=make("p","","err"),nodes=[];
+  const found=chatList().filter(c=>areas[c.id]&&areas[c.id].ok);
+  if(!user||!fresh)nodes.push(make("p","Noch keine Verbindung zum Konto. Versuch es gleich noch einmal."));
+  else if(!found.length)nodes.push(make("p","Du teilst deine Listen noch mit niemandem. Tippe unter deiner Liste auf „Einladen / Listen teilen“."));
+  else for(const c of found){
+    const who=make("p",(c.kind==="direct"?"👤 ":"👥 ")+c.title);who.setAttribute("translate","no");nodes.push(who);
+    if(!c.mod){nodes.push(make("p","Das Teilen beendet der Ersteller der Gruppe. Du kannst die Gruppe im Chat verlassen."));continue}
+    const end=action("Teilen beenden",err,async b=>{
+      if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Wirklich beenden? Noch einmal tippen";return}
+      await within(fb.fs.updateDoc(fb.fs.doc(fb.db,"groups",c.id),{lists:false}));
+      for(let n=0;n<30&&areas[c.id]&&areas[c.id].ok;n++)await new Promise(r=>setTimeout(r,100));
+      pairsDialog();
+    });
+    nodes.push(end);
   }
-  open("Einladen",...nodes);
+  open("Teilungen",...nodes,err);
+  dialog.querySelector(".acc").lastElementChild.textContent="Schließen";
 }
 share.onclick=shareDialog;
 function draw(){
   const head=make("b","Konto"),nodes=[head];
   if(account){
     const who=make("small",account.email);who.setAttribute("translate","no");
+    const t=make("button","Teilungen");t.onclick=pairsDialog;
     const j=make("button","Code eingeben"),out=make("button","Abmelden"),del=make("button","Konto löschen");
     j.onclick=()=>joinDialog("");out.onclick=logoutDialog;del.onclick=deleteDialog;
-    nodes.push(who,j,out,del);
+    nodes.push(who,t,j,out,del);
   }else{
     const b=make("button","Anmelden oder registrieren"),c=make("button","Code eingeben");b.onclick=signDialog;c.onclick=()=>joinDialog("");nodes.push(b,c);
   }
@@ -5253,10 +5394,25 @@ function draw(){
 }
 draw();
 
+/* ---------- Hinweis auf die Neuigkeit, einmal je Handy ---------- */
+const NEWS="einkaufszettel-v1-news-konto";
+function news(){
+  if(raw(NEWS)||document.getElementById("welcome")||dialog.open||read(JKEY,""))return;
+  const h=make("h3","Neu: Konto und geteilte Listen 🎉"),box=make("div","","acc");
+  const later=make("button",account?"Alles klar":"Später");
+  box.append(make("p","Konto anlegen: Mit E-Mail und Passwort. Deine Sachen sind dann gespeichert, auch auf einem neuen Handy."),make("p","Zusammen einkaufen: Im Chat oder unter deiner Liste einladen, „Einkaufslisten teilen“ wählen und den Code schicken. Beide brauchen ein Konto."));
+  if(!account){const go=make("button","Konto anlegen");go.dataset.main="1";go.onclick=signDialog;box.append(go)}else later.dataset.main="1";
+  later.onclick=()=>dialog.close();box.append(later);
+  dialog.replaceChildren(h,box);dialog.showModal();
+  write(NEWS,1);
+}
+/* nach dem Willkommensbildschirm bzw. kurz nach dem Start */
+const hello=document.getElementById("welcome");
+if(hello)new MutationObserver((m,o)=>{if(!hello.isConnected){o.disconnect();setTimeout(news,600)}}).observe(document.body,{childList:true});
+else setTimeout(news,900);
+
 /* ---------- Start ---------- */
-const invited=(location.hash.match(/^#l=([A-Za-z0-9]{20,40})$/)||[])[1];
-if(invited){write(JKEY,invited);history.replaceState(null,"",location.pathname)}
-const greet=()=>{const id=read(JKEY,"");if(id&&!document.getElementById("welcome"))joinDialog(id)};
+const greet=()=>{const code=read(JKEY,"");if(code&&!document.getElementById("welcome"))setTimeout(()=>joinDialog(code),1500)};
 async function boot(){
   try{
     await load();

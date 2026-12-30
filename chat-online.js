@@ -119,7 +119,7 @@ function ui(){
   q("#gEdit").hidden=!inChat||c.kind!=="group"||!isMod(c.id);
   q("#gForm").hidden=view!=="edit";
   const full=inChat&&c.kind==="direct"&&!!other(c.id);
-  q("#gInvite").hidden=full;
+  q("#gInvite").hidden=false;q("#gInvite").textContent=full?"🛒 Listen & Einladen":"🔗 Einladen";
   q("#gAsk2").hidden=!(inChat&&count<2&&!full);
   q("#gNotify").hidden=!("Notification" in window)||Notification.permission!=="default";
   q("#gList").hidden=view!=="list";if(view==="list")rows();
@@ -353,13 +353,15 @@ q("#gPlus").onclick=()=>go("new");
 q("#gDots").onclick=()=>{menu=!menu;ui()};
 q("#gName2").onclick=()=>{if(view==="chat"&&chat().kind==="group")go("members")};
 /* Einladen läuft über konto-online.js: erst wählen wofür, dann Code */
-const invite=()=>{menu=false;ui();dispatchEvent(new CustomEvent("invite-open",{detail:{chat:active}}))};
-addEventListener("chat-info",e=>{e.detail.chats=chats.map(c=>({id:c.id,title:plain(c),kind:c.kind}))});
-addEventListener("chat-new-direct",e=>{
+const invite=()=>{menu=false;ui();dispatchEvent(new CustomEvent("invite-open",{detail:{chat:active,full:chat().kind==="direct"&&!!other(active)}}))};
+addEventListener("chat-info",e=>{e.detail.chats=chats.map(c=>({id:c.id,title:plain(c),kind:c.kind,mod:c.kind==="direct"||isMod(c.id),free:c.kind==="direct"&&state(c.id).info.owner===me&&!state(c.id).info.guest&&!other(c.id)}))});
+addEventListener("chat-new",e=>{
   e.detail.done=(async()=>{
-    const {fs,db}=await connect(),id=randomCode(24);
-    await fs.setDoc(fs.doc(db,"groups",id),{owner:me,created:Date.now(),kind:"direct"});
-    open({id,kind:"direct",title:""});return id;
+    const {fs,db}=await connect(),id=randomCode(24),{kind,name}=e.detail;
+    const data={owner:me,created:Date.now(),kind};
+    if(kind==="group")data.title=name;
+    await fs.setDoc(fs.doc(db,"groups",id),data);
+    open({id,kind,title:kind==="group"?name:""});return id;
   })();
 });
 addEventListener("chat-join",e=>{
