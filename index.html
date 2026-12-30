@@ -5470,7 +5470,13 @@ async function claim(name,err){
   const {fs}=fb,old=me_(),taken=()=>{err.textContent="Dieser Name ist schon vergeben.";return false};
   try{const s=await fs.getDoc(docf("names",name));if(s.exists()&&s.data().uid!==user.uid)return taken()}catch(e){}
   try{await within(fs.setDoc(docf("names",name),{uid:user.uid,findable:old.findable}))}
-  catch(e){if(/permission-denied/.test(String(e&&e.code)))return taken();throw e}
+  catch(e){
+    if(!/permission-denied/.test(String(e&&e.code)))throw e;
+    /* Ein freier Zufallsname muss lesbar sein. Wenn nicht, fehlen die Regeln in Firebase. */
+    try{await fs.getDoc(docf("names","frei."+Math.random().toString(36).slice(2,12)))}
+    catch(x){err.textContent="Das geht noch nicht: In Firebase fehlen die neuen Regeln.";return false}
+    return taken();
+  }
   if(old.name&&old.name!==name)await fs.deleteDoc(docf("names",old.name)).catch(()=>{});
   saveMe({name,findable:old.findable});refreshInfo();return true;
 }
