@@ -5040,7 +5040,7 @@ addEventListener("lists-saved",()=>{clearTimeout(timer);timer=setTimeout(push,40
 
 /* ---------- Alles, was man selbst einträgt: Notizen, Rezepte, Gekauft, Wünsche, Profil … ---------- */
 const P="einkaufszettel-v1-",DKEY=P+"database";
-const DATA=["username","notes","recipes","bought","wishes","profile","status","phones","place","favshops","chats"];
+const DATA=["birthday","username","notes","recipes","bought","wishes","profile","status","phones","place","favshops","chats"];
 const LIVE=["notes","recipes","bought"];       /* diese kann die App ohne Neustart neu laden */
 let dstop=null,dready=false,remote={},dbase={},ticker=0;
 const parse=s=>{try{return JSON.parse(s)}catch(e){return s}};
@@ -5134,9 +5134,10 @@ style.textContent=".acc{display:flex;flex-direction:column;gap:8px;text-align:le
 ".tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tiles button{min-width:0;padding:8px 4px;font-size:calc(13px*var(--fs,1));border-radius:16px!important;overflow-wrap:anywhere}"+
 ".fold_ summary{cursor:pointer;min-height:40px;display:flex;align-items:center;justify-content:space-between;color:var(--mute);font-weight:600}.fold_ summary::after{content:'▾'}.fold_[open] summary::after{content:'▴'}.fold_>div{display:flex;flex-direction:column;gap:8px;padding-top:4px}.fold_ p{margin:0}"+
 "#shareBtn{display:block;width:100%;min-height:48px;margin:14px 0 8px;font-weight:700}#accNote{margin:6px 0;color:var(--no);font-size:calc(14px*var(--fs,1))}#accNote:empty{display:none}"+
-"#accBox{width:min(340px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow-y:auto;padding:18px;border:1px solid var(--line);border-radius:22px;background:var(--paper);color:var(--ink)}#accBox::backdrop{background:rgba(0,0,0,.45)}"+
+":is(#accBox,#gate){width:min(340px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow-y:auto;padding:18px;border:1px solid var(--line);border-radius:22px;background:var(--paper);color:var(--ink)}:is(#accBox,#gate)::backdrop{background:rgba(0,0,0,.45)}"+
 "#accCode{display:block;text-align:center;font:700 calc(34px*var(--fs,1))/1.4 ui-monospace,monospace;letter-spacing:.18em;user-select:all;-webkit-user-select:all}"+
-"#accBox h3{margin:0 0 10px;font-size:calc(19px*var(--fs,1))}#accBox p{margin:0;font-size:calc(14px*var(--fs,1));color:var(--mute);overflow-wrap:anywhere}#accBox [data-main]{background:var(--accent);color:var(--on-accent);font-weight:700}#accBox .err{color:var(--no)}#accBox .err:empty{display:none}";
+":is(#accBox,#gate) h3{margin:0 0 10px;font-size:calc(19px*var(--fs,1))}:is(#accBox,#gate) p{margin:0;font-size:calc(14px*var(--fs,1));color:var(--mute);overflow-wrap:anywhere}:is(#accBox,#gate) [data-main]{background:var(--accent);color:var(--on-accent);font-weight:700}:is(#accBox,#gate) .err{color:var(--no)}:is(#accBox,#gate) .err:empty{display:none}"+
+"#gate::backdrop{background:var(--bg)}#gate .gLabel{display:flex;flex-direction:column;gap:4px;font-size:calc(14px*var(--fs,1));color:var(--mute)}#gate input{box-sizing:border-box;min-height:44px}";
 document.head.append(style);
 const dialog=make("dialog");dialog.id="accBox";document.body.append(dialog);
 dialog.addEventListener("click",e=>{e.stopPropagation();if(e.target===dialog)dialog.close()});
@@ -5157,6 +5158,17 @@ function action(label,err,run,main){
   b.onclick=async()=>{err.textContent="";b.disabled=true;try{await run(b)}catch(e){err.textContent=text(e)}b.disabled=false};
   return b;
 }
+async function authenticate(email,pw,register){
+  await load();
+  const {au,auth}=fb,before=auth.currentUser;
+  let cred;
+  if(register){
+    /* anonymes Chat-Konto wird zum richtigen Konto, Chats bleiben erhalten */
+    cred=before&&before.isAnonymous?await au.linkWithCredential(before,au.EmailAuthProvider.credential(email,pw)):await au.createUserWithEmailAndPassword(auth,email,pw);
+    await cred.user.getIdToken(true);
+  }else cred=await au.signInWithEmailAndPassword(auth,email,pw);
+  return {cred,rejoin:!!(before&&before.isAnonymous&&before.uid!==cred.user.uid)};
+}
 function signDialog(){
   const mail=field("email","E-Mail","username"),pass=field("password","Passwort","current-password"),err=make("p","","err");
   err.setAttribute("role","alert");
@@ -5165,15 +5177,8 @@ function signDialog(){
     if(!email)throw {code:"invalid-email"};
     if(!pw)throw {code:"missing-password"};
     err.textContent="";
-    await load();
-    const {au,auth}=fb,before=auth.currentUser;
-    let cred;
-    if(register){
-      /* anonymes Chat-Konto wird zum richtigen Konto, Chats bleiben erhalten */
-      cred=before&&before.isAnonymous?await au.linkWithCredential(before,au.EmailAuthProvider.credential(email,pw)):await au.createUserWithEmailAndPassword(auth,email,pw);
-      await cred.user.getIdToken(true);
-    }else cred=await au.signInWithEmailAndPassword(auth,email,pw);
-    signedIn(cred.user,before&&before.isAnonymous&&before.uid!==cred.user.uid);
+    const {cred,rejoin}=await authenticate(email,pw,register);
+    signedIn(cred.user,rejoin);
   };
   const forgot=action("Passwort vergessen?",err,async()=>{
     const email=mail.value.trim();if(!email)throw {code:"invalid-email"};
@@ -5454,7 +5459,7 @@ function drawBadge(){
 /* neue Anfrage: einmal melden, aber nicht mitten im Tippen */
 function announce(){
   const news=waiting().filter(r=>!announced.has(r.id));
-  if(!news.length||busy())return;
+  if(!news.length||busy()||gateOn)return;
   news.forEach(r=>announced.add(r.id));
   friendsDialog();
 }
@@ -5634,25 +5639,91 @@ async function dropFriends(uid){
   for(const d of s.docs)await fs.deleteDoc(d.ref).catch(()=>{});
 }
 
-/* ---------- Hinweis auf die Neuigkeit, einmal je Handy ---------- */
-const NEWS="einkaufszettel-v1-news-konto";
-function news(){
-  if(raw(NEWS)||document.getElementById("welcome")||dialog.open||read(JKEY,""))return;
-  const h=make("h3","Neu: Konto und geteilte Listen 🎉"),box=make("div","","acc");
-  const later=make("button",account?"Alles klar":"Später");
-  box.append(make("p","Konto anlegen: Mit E-Mail und Passwort. Deine Sachen sind dann gespeichert, auch auf einem neuen Handy."),make("p","Zusammen einkaufen: Im Chat oder unter deiner Liste einladen, „Einkaufslisten teilen“ wählen und den Code schicken. Beide brauchen ein Konto."));
-  if(!account){const go=make("button","Konto anlegen");go.dataset.main="1";go.onclick=signDialog;box.append(go)}else later.dataset.main="1";
-  later.onclick=()=>dialog.close();box.append(later);
-  dialog.replaceChildren(h,box);dialog.showModal();
-  write(NEWS,1);
+/* ---------- Pflicht-Anmeldung: bleibt, bis Konto, Benutzername und Geburtstag da sind ---------- */
+const BDAY="einkaufszettel-v1-birthday",GERR="einkaufszettel-v1-gatemsg";
+const gate=make("dialog");gate.id="gate";document.body.append(gate);
+gate.addEventListener("click",e=>e.stopPropagation());
+gate.addEventListener("cancel",e=>e.preventDefault());
+let gateOn=false,gateMode="";
+/* Escape oder die Zurück-Taste dürfen das Fenster nicht loswerden */
+gate.addEventListener("close",()=>{if(gateOn)gate.showModal()});
+const myBirthday=()=>{const v=read(BDAY,"");return typeof v==="string"?v:""};
+const complete=()=>!!(account&&me_().name&&myBirthday());
+function birthdayField(){
+  const wrap=make("label","Geburtstag","gLabel"),i=make("input");i.type="date";i.autocomplete="bday";i.min="1900-01-01";i.max=new Date().toISOString().slice(0,10);
+  i.setAttribute("aria-label","Geburtstag");wrap.append(i);return [wrap,i];
 }
-/* nach dem Willkommensbildschirm bzw. kurz nach dem Start */
-const hello=document.getElementById("welcome");
-if(hello)new MutationObserver((m,o)=>{if(!hello.isConnected){o.disconnect();setTimeout(news,600)}}).observe(document.body,{childList:true});
-else setTimeout(news,900);
+const nameField=()=>{const i=field("text","Benutzername","off");i.maxLength=20;i.autocapitalize="none";i.spellcheck=false;return i};
+function checkName(v){if(!/^[a-z0-9_.]{3,20}$/.test(v))throw {say:"Benutzername: 3 bis 20 Zeichen, Buchstaben ohne Umlaute, Zahlen, Punkt oder Unterstrich."};return v}
+function checkDay(i){if(!i.value||i.value<i.min||i.value>i.max)throw {say:"Gib deinen Geburtstag ein."};return i.value}
+function gateButton(label,err,run,main){
+  const b=make("button",label);b.type="button";if(main)b.dataset.main="1";
+  b.onclick=async()=>{err.textContent="";b.disabled=true;try{await run()}catch(e){err.textContent=e&&e.say||text(e)}b.disabled=false};
+  return b;
+}
+function showGate(mode){
+  if(gateOn&&gateMode===mode)return;
+  gateOn=true;gateMode=mode;
+  const err=make("p","","err");err.setAttribute("role","alert");err.textContent=read(GERR,"")||"";write(GERR,null);
+  const box=make("div","","acc"),head=make("h3",mode==="login"?"Anmelden":mode==="finish"?"Fast fertig":"Neu: Jetzt mit Konto 🎉");
+  const mail=field("email","E-Mail","username"),pass=field("password",mode==="login"?"Passwort":"Passwort (mindestens 6 Zeichen)",mode==="login"?"current-password":"new-password");
+  const need=()=>{const email=mail.value.trim(),pw=pass.value;if(!email)throw {code:"invalid-email"};if(!pw)throw {code:"missing-password"};return [email,pw]};
+  if(mode==="new"){
+    const name=nameField(),[dayBox,day]=birthdayField();
+    box.append(make("p","Die App gibt es jetzt mit Konto. Leg eins an, dann kannst du weitermachen. Deine Listen bleiben erhalten."),mail,pass,name,dayBox,err,
+      gateButton("Konto anlegen",err,async()=>{
+        const [email,pw]=need(),wanted=checkName(clean_(name.value)),born=checkDay(day);
+        const {cred,rejoin}=await authenticate(email,pw,true);
+        write(AKEY,{uid:cred.user.uid,email:cred.user.email});account=read(AKEY,null);
+        write(BDAY,born);user=cred.user;
+        const why=make("p");
+        try{if(!await claim(wanted,why))write(GERR,why.textContent)}catch(e){write(GERR,text(e))}
+        signedIn(cred.user,rejoin);
+      },true),
+      gateButton("Ich habe schon ein Konto",err,async()=>showGate("login")),
+      make("p","Gespeichert wird bei Google Firebase. Der Betreiber der App kann es dort einsehen. Andere sehen deinen Geburtstag und deine E-Mail nicht."));
+  }else if(mode==="login"){
+    box.append(mail,pass,err,
+      gateButton("Anmelden",err,async()=>{const [email,pw]=need(),{cred,rejoin}=await authenticate(email,pw,false);signedIn(cred.user,rejoin)},true),
+      gateButton("Passwort vergessen?",err,async()=>{
+        const email=mail.value.trim();if(!email)throw {code:"invalid-email"};
+        await load();await fb.au.sendPasswordResetEmail(fb.auth,email);
+        err.textContent="Falls es ein Konto gibt, ist jetzt eine E-Mail unterwegs. Schau auch im Spam-Ordner nach.";
+      }),
+      gateButton("Neues Konto anlegen",err,async()=>showGate("new")));
+  }else{
+    const needName=!me_().name,needDay=!myBirthday(),name=nameField(),[dayBox,day]=birthdayField();
+    box.append(make("p","Damit du weitermachen kannst, fehlt noch:"));
+    if(needName)box.append(name);if(needDay)box.append(dayBox);
+    box.append(err,gateButton("Fertig",err,async()=>{
+      if(!user)throw {say:"Noch keine Verbindung zum Konto. Versuch es gleich noch einmal."};
+      const born=needDay?checkDay(day):"",why=make("p");
+      if(needName&&!await claim(checkName(clean_(name.value)),why))throw {say:why.textContent};
+      if(needDay){write(BDAY,born);sync(true)}
+      closeGate();
+    },true),gateButton("Abmelden",err,async()=>{closeGate(true);logoutDialog()}));
+  }
+  gate.replaceChildren(head,box);
+  if(!gate.open)gate.showModal();
+}
+function closeGate(stay){
+  gateOn=false;gateMode="";gate.close();
+  if(!stay)greet();
+}
+/* gleich beim Start prüfen; wer angemeldet ist, erst wenn die Kontodaten da sind */
+function checkGate(){
+  if(gateOn)return;
+  if(!account){showGate("new");return}
+  if(complete())return;
+  if(!user||!dready)return;
+  /* steht schon im Konto (z. B. neu angemeldet): erst aufs Handy holen, nicht noch einmal fragen */
+  if(remote.birthday!==undefined&&remote.username!==undefined){sync(true);return}
+  showGate("finish");
+}
+setTimeout(checkGate,300);setInterval(()=>{if(!complete()&&!dialog.open)checkGate()},1000);
 
 /* ---------- Start ---------- */
-const greet=()=>{const code=read(JKEY,"");if(code&&!document.getElementById("welcome"))setTimeout(()=>joinDialog(code),1500)};
+const greet=()=>{const code=read(JKEY,"");if(code&&complete()&&!document.getElementById("welcome"))setTimeout(()=>joinDialog(code),1500)};
 async function boot(){
   try{
     await load();
@@ -5667,10 +5738,9 @@ async function boot(){
 /* beim ersten Start erst nach dem Willkommensbildschirm fragen */
 function begin(){
   if(account)boot();
-  else if(read(JKEY,""))signDialog();
 }
 const welcome=document.getElementById("welcome");
-if(welcome&&read(JKEY,""))new MutationObserver((m,o)=>{if(!welcome.isConnected){o.disconnect();account?greet():signDialog()}}).observe(document.body,{childList:true});
+if(welcome&&read(JKEY,""))new MutationObserver((m,o)=>{if(!welcome.isConnected){o.disconnect();if(account)greet()}}).observe(document.body,{childList:true});
 if(account)boot();else if(!welcome)begin();
 })();
 </script>
