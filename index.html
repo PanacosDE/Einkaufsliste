@@ -168,7 +168,7 @@ li[data-s="no"] .name{color:var(--no)}
 <div class="view" id="view-food" hidden><form id="foodForm" autocomplete="off"><input id="foodPlace" placeholder="Ort oder PLZ" aria-label="Ort oder PLZ" maxlength="80" enterkeyhint="search"><button type="button" id="foodHere">📍 Mein Standort</button><input type="search" id="foodTerm" placeholder="Was suchst du? z. B. Hotdog" aria-label="Was suchst du? z. B. Hotdog" maxlength="40" enterkeyhint="search"><label>Umkreis <select id="foodRadius"><option value="1000">1 km</option><option value="3000" selected>3 km</option><option value="5000">5 km</option><option value="10000">10 km</option><option value="20000">20 km</option></select></label><button class="go">Suchen</button></form><div id="foodPair"><button type="button" id="foodOrder" aria-pressed="false">🛵 Bestellen</button><button type="button" id="foodLand" aria-expanded="false" aria-controls="foodLands">🌍 Länderküche</button></div><div id="foodLands" role="group" aria-label="Länderküche" hidden></div><div id="foodKinds" role="group" aria-label="Filter"></div><p id="foodState" role="status" hidden></p><a id="foodMaps" target="_blank" rel="noopener" hidden>Auf Google Maps suchen</a><div id="foodList"></div><button type="button" id="foodMore" hidden>Mehr anzeigen</button><p id="foodCredit">Daten: © OpenStreetMap-Mitwirkende</p></div>
 <div class="view" id="view-pantry" hidden>
 <form id="pForm" autocomplete="off">
-<div class="row"><input id="pName" placeholder="Was hast du zu Hause?" aria-label="Was hast du zu Hause?" maxlength="60"><input type="number" id="pNum" min="1" max="999" value="1" inputmode="numeric" aria-label="Stückzahl"><button class="go">Dazu</button></div>
+<div class="row"><input id="pName" placeholder="Was hast du zu Hause?" aria-label="Was hast du zu Hause?" maxlength="60"><button class="go">Dazu</button></div>
 <p id="pGuess" role="status" hidden></p>
 <button type="button" id="pOwnBtn">📅 Datum selbst eingeben</button>
 <label id="pOwn" hidden><span>Haltbar bis</span><input type="date" id="pDate"></label>
@@ -1671,41 +1671,6 @@ Object.entries({
 "Ohne Datum":["No date", "Zonder datum", "Tarihsiz", "Sans date", "Bez daty", "Utan datum", "Uten dato", "日付なし"],
 "⏰ Bald nachkaufen":["⏰ Buy again soon", "⏰ Binnenkort bijkopen", "⏰ Yakında al", "⏰ Bientôt à racheter", "⏰ Wkrótce dokupić", "⏰ Köp snart", "⏰ Kjøp snart", "⏰ そろそろ買う"],
 "🛒 Auf die Liste":["🛒 Add to list", "🛒 Op de lijst", "🛒 Listeye ekle", "🛒 Sur la liste", "🛒 Na listę", "🛒 Till listan", "🛒 På listen", "🛒 リストに追加"],
-"Stückzahl":["Quantity", "Aantal", "Adet", "Quantité", "Ilość", "Antal", "Antall", "個数"],
-"📅 Datum":["📅 Date", "📅 Datum", "📅 Tarih", "📅 Date", "📅 Data", "📅 Datum", "📅 Dato", "📅 日付"],
-"✓ Verbraucht":["✓ Used up", "✓ Op", "✓ Bitti", "✓ Consommé", "✓ Zużyte", "✓ Slut", "✓ Brukt opp", "✓ 使い切った"],
-"➕ Noch 1":["➕ One more", "➕ Nog 1", "➕ 1 tane daha", "➕ Encore 1", "➕ Jeszcze 1", "➕ En till", "➕ En til", "➕ もう1つ"],
-"Popup, wenn":["Popup when", "Popup als", "Uyarı zamanı:", "Alerte si", "Alert gdy", "Popup när", "Popup når", "通知："],
-"nie":["never", "nooit", "asla", "jamais", "nigdy", "aldrig", "aldri", "なし"],
-"keins mehr gut ist":["none left that is good", "geen goede meer", "iyi kalmayınca", "plus rien de bon", "nic dobrego nie zostało", "inget bra kvar", "ingen gode igjen", "良いものがない"],
-"nur noch 1 gut ist":["only 1 good left", "nog 1 goede", "1 iyi kalınca", "plus qu’1 bon", "został 1 dobry", "bara 1 bra kvar", "bare 1 god igjen", "残り1個"],
-"nur noch 2 gut sind":["only 2 good left", "nog 2 goede", "2 iyi kalınca", "plus que 2 bons", "zostały 2 dobre", "bara 2 bra kvar", "bare 2 gode igjen", "残り2個"],
-"nur noch 3 gut sind":["only 3 good left", "nog 3 goede", "3 iyi kalınca", "plus que 3 bons", "zostały 3 dobre", "bara 3 bra kvar", "bare 3 gode igjen", "残り3個"],
-"nur noch 5 gut sind":["only 5 good left", "nog 5 goede", "5 iyi kalınca", "plus que 5 bons", "zostało 5 dobrych", "bara 5 bra kvar", "bare 5 gode igjen", "残り5個"],
-"Läuft bald ab":["Expiring soon", "Verloopt bijna", "Yakında dolacak", "Bientôt périmé", "Niedługo się przeterminuje", "Går snart ut", "Går snart ut", "まもなく期限"],
-"Popup bei":["Popup at", "Popup bij", "Uyarı:", "Alerte à", "Alert przy", "Popup vid", "Popup ved", "通知："],
-"aus":["off", "uit", "kapalı", "désactivé", "wył.", "av", "av", "オフ"],
-"0 Stück oder weniger":["0 or fewer", "0 of minder", "0 veya daha az", "0 ou moins", "0 lub mniej", "0 eller färre", "0 eller færre", "0個以下"],
-"1 Stück oder weniger":["1 or fewer", "1 of minder", "1 veya daha az", "1 ou moins", "1 lub mniej", "1 eller färre", "1 eller færre", "1個以下"],
-"2 Stück oder weniger":["2 or fewer", "2 of minder", "2 veya daha az", "2 ou moins", "2 lub mniej", "2 eller färre", "2 eller færre", "2個以下"],
-"3 Stück oder weniger":["3 or fewer", "3 of minder", "3 veya daha az", "3 ou moins", "3 lub mniej", "3 eller färre", "3 eller færre", "3個以下"],
-"4 Stück oder weniger":["4 or fewer", "4 of minder", "4 veya daha az", "4 ou moins", "4 lub mniej", "4 eller färre", "4 eller færre", "4個以下"],
-"5 Stück oder weniger":["5 or fewer", "5 of minder", "5 veya daha az", "5 ou moins", "5 lub mniej", "5 eller färre", "5 eller færre", "5個以下"],
-"6 Stück oder weniger":["6 or fewer", "6 of minder", "6 veya daha az", "6 ou moins", "6 lub mniej", "6 eller färre", "6 eller færre", "6個以下"],
-"7 Stück oder weniger":["7 or fewer", "7 of minder", "7 veya daha az", "7 ou moins", "7 lub mniej", "7 eller färre", "7 eller færre", "7個以下"],
-"8 Stück oder weniger":["8 or fewer", "8 of minder", "8 veya daha az", "8 ou moins", "8 lub mniej", "8 eller färre", "8 eller færre", "8個以下"],
-"9 Stück oder weniger":["9 or fewer", "9 of minder", "9 veya daha az", "9 ou moins", "9 lub mniej", "9 eller färre", "9 eller færre", "9個以下"],
-"10 Stück oder weniger":["10 or fewer", "10 of minder", "10 veya daha az", "10 ou moins", "10 lub mniej", "10 eller färre", "10 eller færre", "10個以下"],
-"11 Stück oder weniger":["11 or fewer", "11 of minder", "11 veya daha az", "11 ou moins", "11 lub mniej", "11 eller färre", "11 eller færre", "11個以下"],
-"12 Stück oder weniger":["12 or fewer", "12 of minder", "12 veya daha az", "12 ou moins", "12 lub mniej", "12 eller färre", "12 eller færre", "12個以下"],
-"13 Stück oder weniger":["13 or fewer", "13 of minder", "13 veya daha az", "13 ou moins", "13 lub mniej", "13 eller färre", "13 eller færre", "13個以下"],
-"14 Stück oder weniger":["14 or fewer", "14 of minder", "14 veya daha az", "14 ou moins", "14 lub mniej", "14 eller färre", "14 eller færre", "14個以下"],
-"15 Stück oder weniger":["15 or fewer", "15 of minder", "15 veya daha az", "15 ou moins", "15 lub mniej", "15 eller färre", "15 eller færre", "15個以下"],
-"16 Stück oder weniger":["16 or fewer", "16 of minder", "16 veya daha az", "16 ou moins", "16 lub mniej", "16 eller färre", "16 eller færre", "16個以下"],
-"17 Stück oder weniger":["17 or fewer", "17 of minder", "17 veya daha az", "17 ou moins", "17 lub mniej", "17 eller färre", "17 eller færre", "17個以下"],
-"18 Stück oder weniger":["18 or fewer", "18 of minder", "18 veya daha az", "18 ou moins", "18 lub mniej", "18 eller färre", "18 eller færre", "18個以下"],
-"19 Stück oder weniger":["19 or fewer", "19 of minder", "19 veya daha az", "19 ou moins", "19 lub mniej", "19 eller färre", "19 eller færre", "19個以下"],
-"20 Stück oder weniger":["20 or fewer", "20 of minder", "20 veya daha az", "20 ou moins", "20 lub mniej", "20 eller färre", "20 eller færre", "20個以下"],
 "Die Rezeptsammlung wird noch erweitert.":["The recipe collection will be expanded.","De receptenverzameling wordt nog uitgebreid.","Tarif koleksiyonu genişletilecek.","La collection de recettes va s’agrandir.","Zbiór przepisów będzie rozszerzany.","Receptsamlingen kommer att utökas.","Oppskriftssamlingen blir utvidet.","レシピは今後追加されます。"],
 "Wieder als Liste":["Use as list again","Opnieuw als lijst","Tekrar liste yap","Refaire une liste","Utwórz listę ponownie","Gör till lista igen","Lag liste igjen","もう一度リストにする"],
 "Dieses Bild konnte nicht gelesen werden.":["This image could not be read.","Afbeelding niet leesbaar.","Resim okunamadı.","Image illisible.","Nie można odczytać obrazu.","Bilden kunde inte läsas.","Bildet kunne ikke leses.","画像を読み込めません。"]
@@ -2413,14 +2378,6 @@ render();
 #pPop .pItem{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px dashed var(--line)}
 #pPop .pItem div{flex:1;min-width:0}#pPop .pWhen{margin:2px 0 0}
 #pPop button{min-height:40px}#pPop .pOk{width:100%;margin-top:10px}
-#pNum{flex:0 0 58px!important;width:58px;box-sizing:border-box;text-align:center}
-#pantry .pTop{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:inherit;text-align:left}
-.pArrow{font-size:calc(12px*var(--fs,1));color:var(--mute)}.pUnit{margin-top:4px}#pantry .pShort{margin:0 0 6px}.pTop .pName{flex:1;min-width:0}
-.pCount{padding:2px 10px;border-radius:10px;border:1px solid var(--line);font-weight:700;font-size:calc(14px*var(--fs,1));white-space:nowrap}
-.pUnit{padding:6px 0 8px 10px;border-top:1px dashed var(--line);border-left:3px solid #2e9e55}
-.pUnit.soon{border-left-color:#e8a317}.pUnit.gone{border-left-color:#c0392b}.pUnit.none{border-left-color:var(--line)}
-.pUnit .pWhen{margin:0 0 6px}
-.pMin{display:flex;align-items:center;gap:8px;margin:4px 0 8px;font-size:calc(14px*var(--fs,1));color:var(--mute)}.pMin select{flex:1;min-width:0;min-height:38px}
 #pFind{width:100%;box-sizing:border-box;min-height:44px}#pFind[hidden]{display:none}
 #pGuess,#pSaid,.pNote,#pEmpty,#pNone{margin:0;font-size:calc(14px*var(--fs,1));color:var(--mute)}
 #pOwn{display:flex;align-items:center;gap:8px}#pOwn[hidden]{display:none}#pOwn input,.pEdit input{flex:1;min-width:0;box-sizing:border-box;min-height:42px}
@@ -2470,109 +2427,55 @@ function when(x){
   const n=until(x.exp),text=n<0?"Abgelaufen seit "+(-n)+(n===-1?" Tag":" Tagen"):n===0?"Läuft heute ab":n===1?"Noch 1 Tag":"Noch "+n+" Tage";
   return text+" · "+(x.est?"ca. ":"")+nice(x.exp);
 }
-function buy(name){
+function buy(id){
+  const x=things[id];if(!x)return false;
   const got={};dispatchEvent(new CustomEvent("lists-get",{detail:got}));
-  const add={list:got.current,names:[name]};dispatchEvent(new CustomEvent("chat-add",{detail:add}));
+  const add={list:got.current,names:[x.name]};dispatchEvent(new CustomEvent("chat-add",{detail:add}));
   if(!add.done){said("Die Liste ist noch nicht geladen.");return false}
-  said("„"+name+"“ steht jetzt auf „"+add.done+"“.");return true;
+  delete things[id];keep();render();said("„"+x.name+"“ steht jetzt auf „"+add.done+"“.");return true;
 }
-/* jedes Stück ist ein eigener Eintrag mit eigenem Datum; angezeigt wird nach Namen gebündelt */
-const keyOf=name=>name.trim().toLowerCase();
-const order=(a,b)=>(things[a].exp||"9999").localeCompare(things[b].exp||"9999")||things[a].created-things[b].created;
-const isGood=x=>!x.exp||until(x.exp)>3;
-const counts=x=>!x.exp||until(x.exp)>=0;
-const state=x=>{const n=x.exp?until(x.exp):null;return n===null?"none":n<0?"gone":n<=3?"soon":""};
-function groups(){
-  const map=new Map();
-  for(const id of Object.keys(things).sort(order)){
-    const x=things[id],k=keyOf(x.name);
-    if(!map.has(k))map.set(k,{key:k,name:x.name,min:x.min??0,ids:[],left:0});
-    const g=map.get(k);g.ids.push(id);if(counts(x))g.left++;
-  }
-  return [...map.values()];
-}
-const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-function addUnits(name,n,exp,est){
-  const same=groups().find(g=>g.key===keyOf(name)),min=same?same.min:0;
-  for(let i=0;i<n;i++)things[newId()]={name:same?same.name:name,exp,est,min,created:Date.now()+i};
-  keep();render();
-}
-/* Hinweisfenster: wenn etwas bald abläuft (einmal je Stück) oder die eingestellte Menge erreicht ist */
+/* Hinweisfenster: jedes Lebensmittel meldet sich einmal, sobald es gelb (oder rot) wird */
 const WARNED=KEY+"-warned";
-function warn(last){
-  let old={};try{const v=JSON.parse(localStorage.getItem(WARNED));if(v&&!Array.isArray(v))old=v}catch(e){}
-  const low=old.low||{},soon=old.soon||[];
-  if($("pPop").open||document.visibilityState!=="visible")return;
+function warn(){
+  let old=[];try{const v=JSON.parse(localStorage.getItem(WARNED));old=Array.isArray(v)?v:v?.soon||[]}catch(e){}
+  const due=Object.keys(things).filter(id=>things[id].exp&&until(things[id].exp)<=3&&!old.includes(id+" "+things[id].exp)).sort((a,b)=>things[a].exp.localeCompare(things[b].exp));
+  if(!due.length||$("pPop").open||document.visibilityState!=="visible")return;
   /* erst, wenn kein anderes Fenster offen ist */
-  if(document.getElementById("welcome")||document.querySelector("dialog[open]")){setTimeout(()=>warn(last),3000);return}
-  const all=groups(),now={low:{},soon:[]},due=[];
-  for(const g of all){
-    let fresh=false;
-    for(const id of g.ids){
-      const x=things[id];if(isGood(x))continue;
-      const mark=id+" "+x.exp;now.soon.push(mark);if(!soon.includes(mark))fresh=true;
-    }
-    if(g.min>=0&&g.left<=g.min){now.low[g.key]=g.left;if(!(g.key in low)||g.left<low[g.key])fresh=true}
-    if(fresh)due.push(g);
-  }
-  /* das letzte Stück ist gerade weggekommen */
-  if(last&&last.min>=0&&!all.some(g=>g.key===last.key))due.push({...last,ids:[],left:0});
-  try{localStorage.setItem(WARNED,JSON.stringify(now))}catch(e){}
-  if(!due.length)return;
-  $("pPopList").replaceChildren(...due.map(g=>{
-    const row=make("div",undefined,"pItem"),info=make("div"),name=make("span",g.name,"pName");name.setAttribute("translate","no");
-    const first=g.ids.map(id=>things[id]).find(x=>!isGood(x));
-    info.append(name,make("span",(g.left?"Noch "+g.left+" Stück":"Keins mehr da")+(first?" · "+when(first):""),"pWhen"));
-    const b=button("🛒 Auf die Liste",()=>{if(buy(g.name)){b.textContent="✓";b.disabled=true}});
+  if(document.getElementById("welcome")||document.querySelector("dialog[open]")){setTimeout(warn,3000);return}
+  $("pPopList").replaceChildren(...due.map(id=>{
+    const x=things[id],row=make("div",undefined,"pItem"),info=make("div"),name=make("span",x.name,"pName");name.setAttribute("translate","no");
+    info.append(name,make("span",when(x),"pWhen"));
+    const b=button("🛒 Auf die Liste",()=>{if(buy(id)){b.textContent="✓";b.disabled=true}});
     row.append(info,b);return row;
   }));
+  try{localStorage.setItem(WARNED,JSON.stringify([...old,...due.map(id=>id+" "+things[id].exp)].slice(-300)))}catch(e){}
   $("pPop").showModal();
 }
 document.querySelector("#pPop .pOk").onclick=()=>$("pPop").close();
 setTimeout(warn,1500);
-function unit(id){
-  const x=things[id],box=make("div",undefined,"pUnit "+state(x)),head=make("span",when(x),"pWhen");
-  if(x.est&&x.exp)head.append(make("span","Schätzung","pTag"));
-  box.append(head);
-  const row=make("div",undefined,"pRow"),del=button("✕",()=>{delete things[id];keep();render()},"pDel");del.setAttribute("aria-label","Löschen");
-  row.append(button("📅 Datum",()=>{
-    if(box.querySelector(".pEdit")){box.querySelector(".pEdit").remove();return}
-    const edit=make("div",undefined,"pEdit"),input=make("input");input.type="date";input.value=x.exp||"";input.setAttribute("aria-label","Haltbar bis");
-    edit.append(input,button("Speichern",()=>{if(!input.value)return;things[id]={...x,exp:input.value,est:false};keep();render()}));box.append(edit);
-  }),button("✓ Verbraucht",()=>{
-    const last={key:keyOf(x.name),name:x.name,min:x.min??0};delete things[id];keep();render();warn(last);
-  }),del);
-  box.append(row);return box;
-}
-/* aufgeklappte Lebensmittel; sonst ist nur die Kopfzeile zu sehen */
-const opened=new Set();
 function render(){
-  const all=groups();
-  $("pEmpty").hidden=all.length>0;
-  $("pantry").replaceChildren(...all.map(g=>{
-    const li=make("li",undefined,state(things[g.ids[0]])),top=button("",()=>{opened.has(g.key)?opened.delete(g.key):opened.add(g.key);render()},"pTop"),open=opened.has(g.key),arrow=make("span",open?"▲":"▼","pArrow");
-    top.setAttribute("aria-expanded",open);arrow.setAttribute("aria-hidden","true");
-    const name=make("span",g.name,"pName");name.setAttribute("translate","no");
-    top.append(name,make("span",g.ids.length+" Stück","pCount"),arrow);
-    li.append(top);
-    const set=make("label",undefined,"pMin"),sel=make("select");
-    for(let v=-1;v<=20;v++){const o=make("option",v<0?"aus":v+" Stück oder weniger");o.value=v;sel.append(o)}
-    sel.value=String(g.min);
-    sel.onchange=()=>{for(const id of g.ids)things[id].min=Number(sel.value);keep();try{const w=JSON.parse(localStorage.getItem(WARNED));delete w.low[g.key];localStorage.setItem(WARNED,JSON.stringify(w))}catch(e){}render();warn()};
-    set.append(make("span","Popup bei"),sel);
-    if(!open){li.append(make("span",when(things[g.ids[0]]),"pWhen pShort"),set);return li}
-    li.append(...g.ids.map(unit),set);
-    const row=make("div",undefined,"pRow");
-    row.append(button("➕ Noch 1",()=>{const d=days(g.name);addUnits(g.name,1,d?inDays(d):"",!!d)}),button("🛒 Nachkaufen",()=>buy(g.name)));
+  const ids=Object.keys(things).sort((a,b)=>(things[a].exp||"9999").localeCompare(things[b].exp||"9999")||things[a].created-things[b].created);
+  $("pEmpty").hidden=ids.length>0;
+  $("pantry").replaceChildren(...ids.map(id=>{
+    const x=things[id],n=x.exp?until(x.exp):null,li=make("li",undefined,n===null?"none":n<0?"gone":n<=3?"soon":"");
+    const name=make("span",x.name,"pName");name.setAttribute("translate","no");li.append(name);
+    if(x.est&&x.exp)li.append(make("span","Schätzung","pTag"));
+    li.append(make("span",when(x),"pWhen"));
+    const row=make("div",undefined,"pRow"),del=button("✕",()=>{delete things[id];keep();render()},"pDel");del.setAttribute("aria-label","Löschen");
+    row.append(button("📅 Datum eingeben",()=>{
+      if(li.querySelector(".pEdit")){li.querySelector(".pEdit").remove();return}
+      const edit=make("div",undefined,"pEdit"),input=make("input");input.type="date";input.value=x.exp||"";input.setAttribute("aria-label","Haltbar bis");
+      edit.append(input,button("Speichern",()=>{if(!input.value)return;things[id]={...x,exp:input.value,est:false};keep();render()}));li.append(edit);
+    }),button("🛒 Nachkaufen",()=>buy(id)),del);
     li.append(row);return li;
   }));
   /* Überschriften: Abgelaufenes und bald Fälliges steht als eigene Gruppe ganz oben */
   let last="";
   for(const li of [...$("pantry").children]){
-    const t=li.className==="gone"?"Abgelaufen":li.className==="soon"?"Läuft bald ab":li.className==="none"?"Ohne Datum":"Noch gut";
-    if(t!==last){li.before(make("li",t,"pHead"));last=t}
+    const g=li.className==="gone"?"Abgelaufen":li.className==="soon"?"Bald nachkaufen":li.className==="none"?"Ohne Datum":"Noch gut";
+    if(g!==last){li.before(make("li",g,"pHead"));last=g}
   }
-  $("pFind").hidden=!all.length;if(!all.length)$("pFind").value="";find();
+  $("pFind").hidden=!ids.length;if(!ids.length)$("pFind").value="";find();
 }
 function find(){
   const q=$("pFind").value.trim().toLowerCase();let hits=0;
@@ -2594,9 +2497,8 @@ $("pOwnBtn").onclick=()=>{$("pOwn").hidden=!$("pOwn").hidden;$("pOwnBtn").textCo
 $("pForm").onsubmit=e=>{
   e.preventDefault();const name=$("pName").value.trim();if(!name)return;
   const own=$("pOwn").hidden?"":$("pDate").value,d=own?0:days(name);
-  const n=Math.min(999,Math.max(1,parseInt($("pNum").value,10)||1));
-  $("pName").value="";$("pDate").value="";$("pNum").value=1;if(!$("pOwn").hidden)$("pOwnBtn").click();guess();said("");
-  addUnits(name.slice(0,60),n,own||(d?inDays(d):""),!own&&!!d);
+  things[Date.now().toString(36)+Math.random().toString(36).slice(2,8)]={name:name.slice(0,60),exp:own||(d?inDays(d):""),est:!own&&!!d,created:Date.now()};
+  keep();$("pName").value="";$("pDate").value="";if(!$("pOwn").hidden)$("pOwnBtn").click();guess();said("");render();
 };
 addEventListener("data-reload",()=>{things=read();render();warn()});
 /* am nächsten Tag stimmen die Restzeiten wieder */
