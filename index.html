@@ -895,6 +895,7 @@ function checkDone(id){
     bought[h]={name:l.name,date:Date.now(),items:Object.values(l.items).sort((a,b)=>a.created-b.created).map(x=>({name:x.name,note:x.note}))};
     if(!await saveDone(h)){delete bought[h];return}
     dispatchEvent(new CustomEvent("lists-done",{detail:{id}}));
+    dispatchEvent(new CustomEvent("pantry-add",{detail:{names:bought[h].items.map(x=>x.name)}}));
     delete lists[id];save(id);render();renderDone();
   },1500);
 }
@@ -2500,6 +2501,12 @@ $("pForm").onsubmit=e=>{
   things[Date.now().toString(36)+Math.random().toString(36).slice(2,8)]={name:name.slice(0,60),exp:own||(d?inDays(d):""),est:!own&&!!d,created:Date.now()};
   keep();$("pName").value="";$("pDate").value="";if(!$("pOwn").hidden)$("pOwnBtn").click();guess();said("");render();
 };
+/* fertig abgehakter Einkauf wandert in den Vorrat, mit geschätztem Datum */
+addEventListener("pantry-add",e=>{
+  things=read();
+  e.detail.names.forEach((n,i)=>{const d=days(n);things[Date.now().toString(36)+i+Math.random().toString(36).slice(2,8)]={name:n.slice(0,60),exp:d?inDays(d):"",est:!!d,created:Date.now()+i}});
+  keep();render();
+});
 addEventListener("data-reload",()=>{things=read();render();warn()});
 /* am nächsten Tag stimmen die Restzeiten wieder */
 addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")return;if(!$("pantry").querySelector(".pEdit"))render();warn()});
