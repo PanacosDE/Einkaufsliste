@@ -5131,7 +5131,14 @@ style.textContent=".acc{display:flex;flex-direction:column;gap:8px;text-align:le
 "#me{position:relative}.fBadge{position:absolute;top:-2px;right:-2px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#b8382f;color:#fff;font:700 12px/20px system-ui,sans-serif}"+
 ".fItem{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;text-align:left;border-radius:16px!important}.fItem span{min-width:0;flex:1}.fItem b,.fItem small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fFace{flex:none;width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--ink) 10%,var(--bg)) center/cover no-repeat;display:grid;place-items:center;font-style:normal}"+
 ".fReq{padding:10px;border:2px solid var(--accent);border-radius:16px}.fRow{display:flex;gap:8px}.fRow button{flex:1}"+
-".tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tiles button{min-width:0;padding:8px 4px;font-size:calc(13px*var(--fs,1));border-radius:16px!important;overflow-wrap:anywhere}"+
+".tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.tiles button{min-width:0;padding:8px 4px;font-size:calc(14px*var(--fs,1));border-radius:14px!important;overflow-wrap:anywhere}"+
+/* Profil: Kästen in fester Reihenfolge */
+".pUser{align-self:center;flex:none;min-height:30px;margin:-10px 0 0;padding:0 12px;border:0;background:transparent;box-shadow:none;color:var(--mute);font-size:calc(14px*var(--fs,1))}.pUser[hidden],#welcome .pUser{display:none}"+
+".acc.pIn{display:contents}"+
+".pCard,header>#profile>.pStats,header>#profile>.pMore{box-sizing:border-box;align-self:stretch;flex:none;padding:12px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--ink) 4%,var(--paper))}"+
+".pCard h4{margin:0 0 8px;font-size:calc(13px*var(--fs,1));color:var(--mute);font-weight:600}"+
+".pShare{order:1}header>#profile>.pStats{order:2;padding:10px 0}header>#profile>.pMore{order:3}.fold_.pCard{order:4;padding:4px 12px}.fold_.pCard[open]{padding-bottom:12px}header>#profile>.pDrop{order:5}"+
+"#profile:has(.pShare)>.appShare{display:none}"+
 ".fold_ summary{cursor:pointer;min-height:40px;display:flex;align-items:center;justify-content:space-between;color:var(--mute);font-weight:600}.fold_ summary::after{content:'▾'}.fold_[open] summary::after{content:'▴'}.fold_>div{display:flex;flex-direction:column;gap:8px;padding-top:4px}.fold_ p{margin:0}"+
 "#shareBtn{display:block;width:100%;min-height:48px;margin:14px 0 8px;font-weight:700}#accNote{margin:6px 0;color:var(--no);font-size:calc(14px*var(--fs,1))}#accNote:empty{display:none}"+
 ":is(#accBox,#gate){width:min(340px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow-y:auto;padding:18px;border:1px solid var(--line);border-radius:22px;background:var(--paper);color:var(--ink)}:is(#accBox,#gate)::backdrop{background:rgba(0,0,0,.45)}"+
@@ -5371,26 +5378,49 @@ addEventListener("code-redeem",e=>joinDialog(e.detail.code));
 function shareDialog(){inviteDialog("")}
 /* Übersicht im Profil: mit wem teile ich? Hier lässt es sich beenden */
 function pairsDialog(){
-  const err=make("p","","err"),nodes=[];
+  const nodes=[];
   const found=chatList().filter(c=>areas[c.id]&&areas[c.id].ok);
   if(!user||!fresh)nodes.push(make("p","Noch keine Verbindung zum Konto. Versuch es gleich noch einmal."));
   else if(!found.length)nodes.push(make("p","Du teilst deine Listen noch mit niemandem. Tippe unter deiner Liste auf „Einladen / Listen teilen“."));
   else for(const c of found){
-    const who=make("p",(c.kind==="direct"?"👤 ":"👥 ")+c.title);who.setAttribute("translate","no");nodes.push(who);
-    if(!c.mod){nodes.push(make("p","Das Teilen beendet der Ersteller der Gruppe. Du kannst die Gruppe im Chat verlassen."));continue}
-    const end=action("Teilen beenden",err,async b=>{
-      if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Wirklich beenden? Noch einmal tippen";return}
-      await within(fb.fs.updateDoc(fb.fs.doc(fb.db,"groups",c.id),{lists:false}));
-      for(let n=0;n<30&&areas[c.id]&&areas[c.id].ok;n++)await new Promise(r=>setTimeout(r,100));
-      pairsDialog();
-    });
-    nodes.push(end);
+    const row=make("button","","fItem");row.append(pairFace(c),quiet(make("span",c.title)));
+    row.onclick=()=>pairDialog(c.id);nodes.push(row);
   }
-  open("Teilungen",...nodes,err);
+  open("Teilungen",...nodes);
+  dialog.querySelector(".acc").lastElementChild.textContent="Schließen";
+}
+const pairFace=c=>make("i",c.kind==="direct"?"👤":"👥","fFace");
+/* eine Teilung: erst hier steht „Teilen beenden“ */
+function pairDialog(id){
+  const c=chatList().find(x=>x.id===id);if(!c||!(areas[id]&&areas[id].ok)){pairsDialog();return}
+  const err=make("p","","err"),head=make("div","","fItem");head.append(pairFace(c),quiet(make("span",c.title)));
+  const end=c.mod?action("Teilen beenden",err,async b=>{
+    if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Wirklich beenden? Noch einmal tippen";return}
+    await within(fb.fs.updateDoc(fb.fs.doc(fb.db,"groups",id),{lists:false}));
+    for(let n=0;n<30&&areas[id]&&areas[id].ok;n++)await new Promise(r=>setTimeout(r,100));
+    pairsDialog();
+  }):make("p","Das Teilen beendet der Ersteller der Gruppe. Du kannst die Gruppe im Chat verlassen.");
+  open("Teilung",head,end,err,action("← Zurück",err,async()=>pairsDialog()));
   dialog.querySelector(".acc").lastElementChild.textContent="Schließen";
 }
 share.onclick=shareDialog;
 const folds={};
+function renameDialog(done){
+  const next=field("text","Neuer Benutzername","off");next.maxLength=20;next.autocapitalize="none";next.spellcheck=false;const err=make("p","","err");friendView="";
+  open("Benutzername ändern",next,err,action("Speichern",err,async()=>{
+    if(!user){err.textContent="Noch keine Verbindung zum Konto. Versuch es gleich noch einmal.";return}
+    if(await claim(clean_(next.value),err)){drawUser();done()}
+  },true));
+}
+/* Benutzername unter dem Profilbild */
+const userLine=make("button","","pUser");userLine.type="button";userLine.hidden=true;userLine.setAttribute("translate","no");
+(panel.querySelector("#myName")||panel.firstElementChild).after(userLine);
+userLine.onclick=()=>renameDialog(()=>dialog.close());
+function drawUser(){
+  const n=account?(read("einkaufszettel-v1-username",{}).name||""):"";
+  userLine.hidden=!n;const t="@"+n+" ✎";if(n&&userLine.textContent!==t)userLine.textContent=t;
+}
+setInterval(drawUser,1000);
 function fold(title,key,start,...kids){
   const d=make("details","","fold_"),body=make("div");body.append(...kids);d.append(make("summary",title),body);
   d.open=key in folds?folds[key]:start;d.ontoggle=()=>{if(d.isConnected)folds[key]=d.open};return d;
@@ -5403,11 +5433,13 @@ function draw(){
     const j=make("button","🔑 Code eingeben"),out=make("button","Abmelden"),del=make("button","Konto löschen");
     j.onclick=()=>joinDialog("");out.onclick=logoutDialog;del.onclick=deleteDialog;
     const fr=make("button","👥 Freunde");fr.onclick=friendsDialog;
-    const tiles=make("div","","tiles"),more=fold("Konto verwalten","acc",false,who,out,del);
-    tiles.append(fr,t,j);nodes.length=0;nodes.push(tiles,more);
+    const app=make("button","📱 App teilen");app.onclick=()=>{const b=panel.querySelector(".appShare");if(b)b.click()};
+    const tiles=make("div","","tiles"),card=make("div","","pCard pShare"),more=fold("⚙️ Konto verwalten","acc",false,who,out,del);
+    more.className+=" pCard";tiles.append(fr,t,j,app);card.append(make("h4","Freunde & Teilen"),tiles);nodes.length=0;nodes.push(card,more);
   }else{
     const b=make("button","Anmelden oder registrieren"),c=make("button","Code eingeben");b.onclick=signDialog;c.onclick=()=>joinDialog("");nodes.push(b,c);
   }
+  section.classList.toggle("pIn",!!account);drawUser();
   const key=account?account.email:"";
   if(section.dataset.k!==key||!section.childElementCount){section.dataset.k=key;section.replaceChildren(...nodes)}
 }
@@ -5578,10 +5610,7 @@ function friendsDialog(){
       row.append(face_(i),mid);row.onclick=()=>friendDialog(otherOf(f));nodes.push(row);
     }
     if(!friends.length)nodes.push(make("p","Noch keine Freunde."));
-    const own=[who,label,action("Benutzername ändern",err,async()=>{
-      const next=field("text","Neuer Benutzername","off");next.maxLength=20;next.autocapitalize="none";const e2=make("p","","err");friendView="";
-      open("Benutzername ändern",next,e2,action("Speichern",e2,async()=>{if(await claim(clean_(next.value),e2))friendsDialog()},true));
-    })];
+    const own=[who,label,action("Benutzername ändern",err,async()=>renameDialog(friendsDialog))];
     if(blocked.length){
       own.push(make("p","Blockiert:"));
       for(const b of blocked)own.push(quiet(action(b.name+" entsperren",err,async()=>{await fb.fs.deleteDoc(docf("users",user.uid,"blocked",b.id))})));
