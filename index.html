@@ -100,7 +100,7 @@ body,#sheet,#menu{transition:background-color .3s,color .3s}
 #memos{display:flex;flex-direction:column;gap:14px}
 #noMemo{color:var(--mute);margin:0}
 </style>
-<nav class="apps" aria-label="Bereich"><button type="button" data-v="list" aria-pressed="true">Einkaufszettel</button><button type="button" data-v="calc" aria-pressed="false">Rechner</button><button type="button" data-v="notes" aria-pressed="false">Notizen</button><button type="button" data-v="recipes" aria-pressed="false">Rezepte</button><button type="button" data-v="bought" aria-pressed="false">Gekauft</button><button type="button" data-v="flyers" aria-pressed="false">Prospekte</button><button type="button" data-v="wish" aria-pressed="false">Wunschliste</button><button type="button" data-v="food" aria-pressed="false">Restaurants</button></nav>
+<nav class="apps" aria-label="Bereich"><button type="button" data-v="list" aria-pressed="true">Einkaufszettel</button><button type="button" data-v="pantry" aria-pressed="false">Vorrat</button><button type="button" data-v="calc" aria-pressed="false">Rechner</button><button type="button" data-v="notes" aria-pressed="false">Notizen</button><button type="button" data-v="recipes" aria-pressed="false">Rezepte</button><button type="button" data-v="bought" aria-pressed="false">Gekauft</button><button type="button" data-v="flyers" aria-pressed="false">Prospekte</button><button type="button" data-v="wish" aria-pressed="false">Wunschliste</button><button type="button" data-v="food" aria-pressed="false">Restaurants</button></nav>
 <header><div class="head"><h1 id="heading">Einkaufszettel</h1><button type="button" id="lang" aria-label="Sprache wechseln"></button><button type="button" id="theme" aria-expanded="false" aria-controls="menu" aria-label="Einstellungen">⚙️</button></div>
 <div id="menu" hidden><div class="modes"><button type="button" data-m="light" aria-label="Hellmodus">☀️</button><button type="button" data-m="dark" aria-label="Dunkelmodus">🌙</button></div>
 <div id="colors" role="group" aria-label="Farbe wählen"><span>Farbe</span><button type="button" data-c="blau" style="--c:#1d4ed8" aria-label="Blau" aria-pressed="false"></button><button type="button" data-c="lila" style="--c:#7c3aed" aria-label="Lila" aria-pressed="false"></button><button type="button" data-c="orange" style="--c:#c2410c" aria-label="Orange" aria-pressed="false"></button><button type="button" data-c="pink" style="--c:#be185d" aria-label="Pink" aria-pressed="false"></button><label class="own"><input type="color" id="ownColor" value="#10a37f" aria-label="Eigene Farbe"></label></div>
@@ -166,6 +166,21 @@ li[data-s="no"] .name{color:var(--no)}
 </div>
 <div class="view" id="view-flyers" hidden><input type="search" id="shopFind" placeholder="Laden suchen" aria-label="Laden suchen" autocomplete="off"><nav id="shops" aria-label="Laden"></nav><p id="shopNone" role="status" hidden>Kein Laden gefunden.</p><section id="flyer"><h2 id="flyerName"></h2><p>Zeigt die aktuellen Angebote auf der Seite des Ladens.</p><a id="flyerLink" target="_blank" rel="noopener">Prospekt öffnen</a><button type="button" id="favBtn" aria-pressed="false">Als Favorit merken</button></section></div>
 <div class="view" id="view-food" hidden><form id="foodForm" autocomplete="off"><input id="foodPlace" placeholder="Ort oder PLZ" aria-label="Ort oder PLZ" maxlength="80" enterkeyhint="search"><button type="button" id="foodHere">📍 Mein Standort</button><input type="search" id="foodTerm" placeholder="Was suchst du? z. B. Hotdog" aria-label="Was suchst du? z. B. Hotdog" maxlength="40" enterkeyhint="search"><label>Umkreis <select id="foodRadius"><option value="1000">1 km</option><option value="3000" selected>3 km</option><option value="5000">5 km</option><option value="10000">10 km</option><option value="20000">20 km</option></select></label><button class="go">Suchen</button></form><div id="foodPair"><button type="button" id="foodOrder" aria-pressed="false">🛵 Bestellen</button><button type="button" id="foodLand" aria-expanded="false" aria-controls="foodLands">🌍 Länderküche</button></div><div id="foodLands" role="group" aria-label="Länderküche" hidden></div><div id="foodKinds" role="group" aria-label="Filter"></div><p id="foodState" role="status" hidden></p><a id="foodMaps" target="_blank" rel="noopener" hidden>Auf Google Maps suchen</a><div id="foodList"></div><button type="button" id="foodMore" hidden>Mehr anzeigen</button><p id="foodCredit">Daten: © OpenStreetMap-Mitwirkende</p></div>
+<div class="view" id="view-pantry" hidden>
+<form id="pForm" autocomplete="off">
+<div class="row"><input id="pName" placeholder="Was hast du zu Hause?" aria-label="Was hast du zu Hause?" maxlength="60"><button class="go">Dazu</button></div>
+<p id="pGuess" role="status" hidden></p>
+<button type="button" id="pOwnBtn">📅 Datum selbst eingeben</button>
+<label id="pOwn" hidden><span>Haltbar bis</span><input type="date" id="pDate"></label>
+</form>
+<p class="pNote">⚠️ Daten mit „Schätzung“ sind nur geraten. Schau immer auf die Packung.</p>
+<p id="pSaid" role="status" hidden></p>
+<input type="search" id="pFind" placeholder="🔍 Im Vorrat suchen" aria-label="Im Vorrat suchen" hidden>
+<p id="pNone" hidden>Nichts gefunden.</p>
+<ul id="pantry"></ul>
+<p id="pEmpty">Noch nichts eingetragen.</p>
+</div>
+<dialog id="pPop" aria-labelledby="pPopTitle"><h3 id="pPopTitle">⏰ Bald nachkaufen</h3><div id="pPopList"></div><button type="button" class="pOk">OK</button></dialog>
 <div class="view" id="view-wish" hidden><form id="wishForm" autocomplete="off"><input id="wishName" placeholder="Was wünschst du dir?" aria-label="Was wünschst du dir?" maxlength="80"><input id="wishLink" type="url" inputmode="url" placeholder="Link (freiwillig)" aria-label="Link (freiwillig)"><button class="go">Wunsch speichern</button></form><p id="wishNone">Noch keine Wünsche.</p><div id="wishes"></div></div>
 <div class="view" id="view-calc" hidden>
 <div id="screen" aria-live="polite"><div id="expr"></div><div id="result">0</div></div>
@@ -325,8 +340,8 @@ const say=t=>$("status").textContent=t;
 
 const appTabs=[...document.querySelectorAll(".apps button")];
 function show(v){
-  $("view-list").hidden=v!=="list";$("view-calc").hidden=v!=="calc";$("view-notes").hidden=v!=="notes";$("view-recipes").hidden=v!=="recipes";$("view-bought").hidden=v!=="bought";$("view-flyers").hidden=v!=="flyers";$("view-wish").hidden=v!=="wish";$("view-food").hidden=v!=="food";$("status").hidden=v==="food"||v==="wish"||v==="flyers"||v==="calc"||v==="recipes"||v==="bought";
-  $("heading").textContent={calc:"Rechner",notes:"Notizen",recipes:"Rezepte",bought:"Gekauft",flyers:"Prospekte",wish:"Wunschliste",food:"Restaurants"}[v]||"Einkaufszettel";
+  $("view-list").hidden=v!=="list";$("view-calc").hidden=v!=="calc";$("view-notes").hidden=v!=="notes";$("view-recipes").hidden=v!=="recipes";$("view-bought").hidden=v!=="bought";$("view-flyers").hidden=v!=="flyers";$("view-wish").hidden=v!=="wish";$("view-pantry").hidden=v!=="pantry";$("view-food").hidden=v!=="food";$("status").hidden=v==="pantry"||v==="food"||v==="wish"||v==="flyers"||v==="calc"||v==="recipes"||v==="bought";
+  $("heading").textContent={pantry:"Vorrat",calc:"Rechner",notes:"Notizen",recipes:"Rezepte",bought:"Gekauft",flyers:"Prospekte",wish:"Wunschliste",food:"Restaurants"}[v]||"Einkaufszettel";
   appTabs.forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
 }
 appTabs.forEach(b=>b.onclick=()=>{show(b.dataset.v);if(b.dataset.v==="notes")noteBadge(0)});
@@ -1638,6 +1653,24 @@ Object.entries({
 "Benutzen":["Use", "Gebruiken", "Kullan", "Utiliser", "Użyj", "Använd", "Bruk", "使う"],
 "Kaufen? Nochmal tippen":["Buy? Tap again", "Kopen? Tik nogmaals", "Satın al? Tekrar dokun", "Acheter ? Touche encore", "Kupić? Dotknij ponownie", "Köpa? Tryck igen", "Kjøpe? Trykk igjen", "購入？もう一度タップ"],
 "🛒 Shop":["🛒 Shop", "🛒 Winkel", "🛒 Mağaza", "🛒 Boutique", "🛒 Sklep", "🛒 Butik", "🛒 Butikk", "🛒 ショップ"],
+"Vorrat":["Pantry", "Voorraad", "Kiler", "Réserves", "Spiżarnia", "Skafferi", "Matlager", "食品庫"],
+"Was hast du zu Hause?":["What do you have at home?", "Wat heb je in huis?", "Evde ne var?", "Qu’as-tu à la maison ?", "Co masz w domu?", "Vad har du hemma?", "Hva har du hjemme?", "家に何がありますか？"],
+"📅 Datum selbst eingeben":["📅 Enter date myself", "📅 Zelf datum invullen", "📅 Tarihi kendim gireyim", "📅 Saisir la date", "📅 Wpisz datę", "📅 Ange datum själv", "📅 Skriv inn dato selv", "📅 日付を自分で入力"],
+"Lieber schätzen lassen":["Estimate it instead", "Liever laten schatten", "Tahmin edilsin", "Plutôt estimer", "Wolę szacunek", "Uppskatta istället", "Heller anslå", "推定にする"],
+"Haltbar bis":["Best before", "Houdbaar tot", "Son tüketim", "À consommer avant", "Ważne do", "Bäst före", "Holdbar til", "期限"],
+"⚠️ Daten mit „Schätzung“ sind nur geraten. Schau immer auf die Packung.":["⚠️ Dates marked as estimates are only guesses. Always check the package.", "⚠️ Geschatte data zijn alleen een gok. Kijk altijd op de verpakking.", "⚠️ Tahmini tarihler yalnızca tahmindir. Her zaman pakete bak.", "⚠️ Les dates estimées sont approximatives. Vérifie toujours l’emballage.", "⚠️ Daty szacunkowe to tylko przypuszczenia. Zawsze sprawdzaj opakowanie.", "⚠️ Uppskattade datum är bara gissningar. Kolla alltid förpackningen.", "⚠️ Anslåtte datoer er bare gjetninger. Sjekk alltid pakken.", "⚠️ 推定の日付は目安です。必ず包装を確認してください。"],
+"Schätzung":["Estimate", "Schatting", "Tahmin", "Estimation", "Szacunek", "Uppskattning", "Anslag", "推定"],
+"📅 Datum eingeben":["📅 Enter date", "📅 Datum invullen", "📅 Tarih gir", "📅 Saisir la date", "📅 Wpisz datę", "📅 Ange datum", "📅 Skriv dato", "📅 日付を入力"],
+"🛒 Nachkaufen":["🛒 Buy again", "🛒 Bijkopen", "🛒 Tekrar al", "🛒 Racheter", "🛒 Dokup", "🛒 Köp igen", "🛒 Kjøp igjen", "🛒 買い足す"],
+"Noch nichts eingetragen.":["Nothing added yet.", "Nog niets ingevuld.", "Henüz bir şey yok.", "Rien pour l’instant.", "Jeszcze nic nie ma.", "Inget tillagt än.", "Ingenting lagt til ennå.", "まだ何もありません。"],
+"🔍 Im Vorrat suchen":["🔍 Search pantry", "🔍 Zoek in voorraad", "🔍 Kilerde ara", "🔍 Chercher dans les réserves", "🔍 Szukaj w spiżarni", "🔍 Sök i skafferiet", "🔍 Søk i matlageret", "🔍 食品庫を検索"],
+"Nichts gefunden.":["Nothing found.", "Niets gevonden.", "Bir şey bulunamadı.", "Rien trouvé.", "Nic nie znaleziono.", "Inget hittades.", "Ingenting funnet.", "見つかりません。"],
+"Abgelaufen":["Expired", "Verlopen", "Süresi dolmuş", "Périmé", "Przeterminowane", "Utgånget", "Utgått", "期限切れ"],
+"Bald nachkaufen":["Buy again soon", "Binnenkort bijkopen", "Yakında al", "Bientôt à racheter", "Wkrótce dokupić", "Köp snart", "Kjøp snart", "そろそろ買う"],
+"Noch gut":["Still good", "Nog goed", "Hâlâ iyi", "Encore bon", "Jeszcze dobre", "Fortfarande bra", "Fortsatt bra", "まだ大丈夫"],
+"Ohne Datum":["No date", "Zonder datum", "Tarihsiz", "Sans date", "Bez daty", "Utan datum", "Uten dato", "日付なし"],
+"⏰ Bald nachkaufen":["⏰ Buy again soon", "⏰ Binnenkort bijkopen", "⏰ Yakında al", "⏰ Bientôt à racheter", "⏰ Wkrótce dokupić", "⏰ Köp snart", "⏰ Kjøp snart", "⏰ そろそろ買う"],
+"🛒 Auf die Liste":["🛒 Add to list", "🛒 Op de lijst", "🛒 Listeye ekle", "🛒 Sur la liste", "🛒 Na listę", "🛒 Till listan", "🛒 På listen", "🛒 リストに追加"],
 "Die Rezeptsammlung wird noch erweitert.":["The recipe collection will be expanded.","De receptenverzameling wordt nog uitgebreid.","Tarif koleksiyonu genişletilecek.","La collection de recettes va s’agrandir.","Zbiór przepisów będzie rozszerzany.","Receptsamlingen kommer att utökas.","Oppskriftssamlingen blir utvidet.","レシピは今後追加されます。"],
 "Wieder als Liste":["Use as list again","Opnieuw als lijst","Tekrar liste yap","Refaire une liste","Utwórz listę ponownie","Gör till lista igen","Lag liste igjen","もう一度リストにする"],
 "Dieses Bild konnte nicht gelesen werden.":["This image could not be read.","Afbeelding niet leesbaar.","Resim okunamadı.","Image illisible.","Nie można odczytać obrazu.","Bilden kunde inte läsas.","Bildet kunne ikke leses.","画像を読み込めません。"]
@@ -2180,12 +2213,13 @@ function watch(id){
 ["items","tabs","boughtItems","msgs","phones"].forEach(watch);
 })();</script>
 <style>
-.apps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:24px}
+.apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:24px}
 .apps button{position:relative}
 .apps{position:relative}
-.apps::after{content:"";position:absolute;left:18px;right:18px;top:50%;border-top:1px solid color-mix(in srgb,var(--ink) 30%,transparent);pointer-events:none}
+.apps::before,.apps::after{content:"";position:absolute;left:18px;right:18px;top:33.3%;border-top:1px solid color-mix(in srgb,var(--ink) 30%,transparent);pointer-events:none}
 .apps button{min-width:0;padding-inline:0;font-size:calc(clamp(9px,2.8vw,12px)*var(--fs,1))!important;letter-spacing:-.2px;overflow-wrap:anywhere;line-height:1.2}
-.apps button:not(:nth-child(4n+1))::before{content:"";position:absolute;left:-3px;top:28%;bottom:28%;width:1px;background:color-mix(in srgb,var(--ink) 30%,transparent);pointer-events:none}
+.apps::after{top:66.6%}
+.apps button:not(:nth-child(3n+1))::before{content:"";position:absolute;left:-3px;top:28%;bottom:28%;width:1px;background:color-mix(in srgb,var(--ink) 30%,transparent);pointer-events:none}
 #view-flyers #shopFind{width:100%;min-height:48px;padding:0 18px}
 #shops button[hidden],#flyer[hidden]{display:none}
 #shopNone{color:var(--mute);text-align:center}
@@ -2335,6 +2369,143 @@ $("wishForm").onsubmit=e=>{
 $("wishLink").type="text";
 render();
 })();</script>
+<style>
+#view-pantry{display:flex;flex-direction:column;gap:10px}#view-pantry[hidden]{display:none}
+#pForm{display:flex;flex-direction:column;gap:8px}
+#pPop{width:min(340px,90vw);box-sizing:border-box;border:1px solid var(--line);border-top:6px solid #e8a317;border-radius:18px;padding:16px;background:var(--paper);color:var(--ink)}
+#pPop::backdrop{background:rgba(0,0,0,.55)}
+#pPop h3{margin:0 0 10px;font-size:calc(19px*var(--fs,1))}
+#pPop .pItem{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px dashed var(--line)}
+#pPop .pItem div{flex:1;min-width:0}#pPop .pWhen{margin:2px 0 0}
+#pPop button{min-height:40px}#pPop .pOk{width:100%;margin-top:10px}
+#pFind{width:100%;box-sizing:border-box;min-height:44px}#pFind[hidden]{display:none}
+#pGuess,#pSaid,.pNote,#pEmpty,#pNone{margin:0;font-size:calc(14px*var(--fs,1));color:var(--mute)}
+#pOwn{display:flex;align-items:center;gap:8px}#pOwn[hidden]{display:none}#pOwn input,.pEdit input{flex:1;min-width:0;box-sizing:border-box;min-height:42px}
+#pantry{display:flex;flex-direction:column;gap:8px}
+#pantry li.pHead.pHead{padding:4px 2px 0;border:0;background:transparent;box-shadow:none;font-weight:700}
+#pantry li[hidden]{display:none}
+#pantry li{display:block;overflow:visible;padding:10px 12px;border:1px solid var(--line);border-left:6px solid #2e9e55;border-radius:14px;background:var(--paper)}
+#pantry li.soon{border-left-color:#e8a317}#pantry li.gone{border-left-color:#c0392b}#pantry li.none{border-left-color:var(--line)}
+.pName{font-weight:700;overflow-wrap:anywhere}.pWhen{display:block;margin:2px 0 8px;font-size:calc(14px*var(--fs,1));color:var(--mute)}
+.pTag{margin-left:6px;padding:1px 7px;border-radius:8px;background:#e8a317;color:#1a1300;font-size:calc(12px*var(--fs,1));font-weight:700}
+.pRow{display:flex;gap:6px}.pRow button{flex:1;min-width:0;min-height:38px;padding:0 4px;font-size:calc(13px*var(--fs,1))}.pRow button.pDel{flex:0 0 44px}
+.pEdit{display:flex;gap:6px;margin-top:8px}
+</style>
+<script>
+/* Vorrat: was zu Hause ist, mit geschätztem oder selbst eingegebenem Datum */
+{
+const $=id=>document.getElementById(id),KEY="einkaufszettel-v1-pantry";
+/* übliche Haltbarkeit in Tagen ab heute, eher vorsichtig geschätzt */
+const DAYS=[[1,"hackfleisch hack mett tatar fisch lachsfilet garnelen"],[2,"hähnchen hühnchen hähnchenbrust geflügel pute putenbrust fleisch schnitzel steak bratwurst erdbeeren himbeeren"],
+[4,"brötchen aufschnitt salat pilze champignons spinat beeren"],[5,"brot toast wurst schinken salami bananen banane trauben brokkoli"],
+[7,"milch frischmilch vollmilch sahne gurke gurken tomate tomaten paprika avocado avocados lachs quark frischkäse milchreis pfirsich pfirsiche"],
+[14,"joghurt jogurt käse mozzarella feta skyr pudding birne birnen zucchini zitrone zitronen orange orangen mandarinen"],
+[21,"eier ei butter margarine apfel äpfel karotten möhren kohl lauch kuchen"],[30,"kartoffeln zwiebeln knoblauch gouda parmesan kürbis"],
+[90,"h-milch hafermilch sojamilch mandelmilch ketchup mayonnaise mayo senf pesto"],[180,"saft wasser cola limo limonade chips kekse schokolade müsli cornflakes nüsse erdnussbutter nutella marmelade öl"],
+[365,"nudeln spaghetti reis mehl haferflocken kaffee tee linsen bohnen erbsen mais kokosmilch dose konserve konserven honig essig gewürz"],[720,"zucker salz"]];
+const WORDS=DAYS.flatMap(([d,w])=>w.split(" ").map(k=>[k,d])).sort((a,b)=>b[0].length-a[0].length);
+function days(name){
+  const n=name.toLowerCase().trim();
+  if(/tiefkühl|gefroren|^tk[ -]/.test(n))return 120;
+  if(/\b(dose|konserve)\b|h-milch/.test(n))return n.includes("h-milch")?90:365;
+  /* das letzte passende Wort zählt, bei „Vollkornbrot“ also „brot“ */
+  for(const word of n.split(/[^a-zäöüß-]+/).reverse())for(const [k,d] of WORDS)if(k.length<3?word===k:word.endsWith(k))return d;
+  return 0;
+}
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const inDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+const nice=v=>v.slice(8)+"."+v.slice(5,7)+"."+v.slice(0,4);
+const until=v=>{const [y,m,d]=v.split("-").map(Number),t=new Date();return Math.round((Date.UTC(y,m-1,d)-Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()))/864e5)};
+const read=()=>{try{const v=JSON.parse(localStorage.getItem(KEY));return v&&typeof v==="object"?v:{}}catch(e){return {}}};
+let things=read();
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(things))}catch(e){}};
+const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const button=(text,run,cls)=>{const b=make("button",text,cls);b.type="button";b.onclick=run;return b};
+const said=t=>{$("pSaid").textContent=t;$("pSaid").hidden=!t};
+function when(x){
+  if(!x.exp)return "Kein Datum";
+  const n=until(x.exp),text=n<0?"Abgelaufen seit "+(-n)+(n===-1?" Tag":" Tagen"):n===0?"Läuft heute ab":n===1?"Noch 1 Tag":"Noch "+n+" Tage";
+  return text+" · "+(x.est?"ca. ":"")+nice(x.exp);
+}
+function buy(id){
+  const x=things[id];if(!x)return false;
+  const got={};dispatchEvent(new CustomEvent("lists-get",{detail:got}));
+  const add={list:got.current,names:[x.name]};dispatchEvent(new CustomEvent("chat-add",{detail:add}));
+  if(!add.done){said("Die Liste ist noch nicht geladen.");return false}
+  delete things[id];keep();render();said("„"+x.name+"“ steht jetzt auf „"+add.done+"“.");return true;
+}
+/* Hinweisfenster: jedes Lebensmittel meldet sich einmal, sobald es gelb (oder rot) wird */
+const WARNED=KEY+"-warned";
+function warn(){
+  let old=[];try{old=JSON.parse(localStorage.getItem(WARNED))||[]}catch(e){}
+  const due=Object.keys(things).filter(id=>things[id].exp&&until(things[id].exp)<=3&&!old.includes(id+" "+things[id].exp)).sort((a,b)=>things[a].exp.localeCompare(things[b].exp));
+  if(!due.length||$("pPop").open||document.visibilityState!=="visible")return;
+  /* erst, wenn kein anderes Fenster offen ist */
+  if(document.getElementById("welcome")||document.querySelector("dialog[open]")){setTimeout(warn,3000);return}
+  $("pPopList").replaceChildren(...due.map(id=>{
+    const x=things[id],row=make("div",undefined,"pItem"),info=make("div"),name=make("span",x.name,"pName");name.setAttribute("translate","no");
+    info.append(name,make("span",when(x),"pWhen"));
+    const b=button("🛒 Auf die Liste",()=>{if(buy(id)){b.textContent="✓";b.disabled=true}});
+    row.append(info,b);return row;
+  }));
+  try{localStorage.setItem(WARNED,JSON.stringify([...old,...due.map(id=>id+" "+things[id].exp)].slice(-300)))}catch(e){}
+  $("pPop").showModal();
+}
+document.querySelector("#pPop .pOk").onclick=()=>$("pPop").close();
+setTimeout(warn,1500);
+function render(){
+  const ids=Object.keys(things).sort((a,b)=>(things[a].exp||"9999").localeCompare(things[b].exp||"9999")||things[a].created-things[b].created);
+  $("pEmpty").hidden=ids.length>0;
+  $("pantry").replaceChildren(...ids.map(id=>{
+    const x=things[id],n=x.exp?until(x.exp):null,li=make("li",undefined,n===null?"none":n<0?"gone":n<=3?"soon":"");
+    const name=make("span",x.name,"pName");name.setAttribute("translate","no");li.append(name);
+    if(x.est&&x.exp)li.append(make("span","Schätzung","pTag"));
+    li.append(make("span",when(x),"pWhen"));
+    const row=make("div",undefined,"pRow"),del=button("✕",()=>{delete things[id];keep();render()},"pDel");del.setAttribute("aria-label","Löschen");
+    row.append(button("📅 Datum eingeben",()=>{
+      if(li.querySelector(".pEdit")){li.querySelector(".pEdit").remove();return}
+      const edit=make("div",undefined,"pEdit"),input=make("input");input.type="date";input.value=x.exp||"";input.setAttribute("aria-label","Haltbar bis");
+      edit.append(input,button("Speichern",()=>{if(!input.value)return;things[id]={...x,exp:input.value,est:false};keep();render()}));li.append(edit);
+    }),button("🛒 Nachkaufen",()=>buy(id)),del);
+    li.append(row);return li;
+  }));
+  /* Überschriften: Abgelaufenes und bald Fälliges steht als eigene Gruppe ganz oben */
+  let last="";
+  for(const li of [...$("pantry").children]){
+    const g=li.className==="gone"?"Abgelaufen":li.className==="soon"?"Bald nachkaufen":li.className==="none"?"Ohne Datum":"Noch gut";
+    if(g!==last){li.before(make("li",g,"pHead"));last=g}
+  }
+  $("pFind").hidden=!ids.length;if(!ids.length)$("pFind").value="";find();
+}
+function find(){
+  const q=$("pFind").value.trim().toLowerCase();let hits=0;
+  let head=null;
+  for(const li of $("pantry").children){
+    if(li.className==="pHead"){head=li;head.hidden=true;continue}
+    li.hidden=!li.querySelector(".pName").textContent.toLowerCase().includes(q);if(!li.hidden){hits++;head.hidden=false}
+  }
+  $("pNone").hidden=!q||hits>0;
+}
+function guess(){
+  const name=$("pName").value.trim(),d=name&&$("pOwn").hidden?days(name):null;
+  $("pGuess").hidden=d===null;
+  if(d!==null)$("pGuess").textContent=d?"Schätzung: haltbar bis ca. "+nice(inDays(d)):"Dafür habe ich keine Schätzung. Gib das Datum selbst ein.";
+}
+$("pName").addEventListener("input",guess);
+$("pFind").addEventListener("input",find);
+$("pOwnBtn").onclick=()=>{$("pOwn").hidden=!$("pOwn").hidden;$("pOwnBtn").textContent=$("pOwn").hidden?"📅 Datum selbst eingeben":"Lieber schätzen lassen";if($("pOwn").hidden)$("pDate").value="";guess()};
+$("pForm").onsubmit=e=>{
+  e.preventDefault();const name=$("pName").value.trim();if(!name)return;
+  const own=$("pOwn").hidden?"":$("pDate").value,d=own?0:days(name);
+  things[Date.now().toString(36)+Math.random().toString(36).slice(2,8)]={name:name.slice(0,60),exp:own||(d?inDays(d):""),est:!own&&!!d,created:Date.now()};
+  keep();$("pName").value="";$("pDate").value="";if(!$("pOwn").hidden)$("pOwnBtn").click();guess();said("");render();
+};
+addEventListener("data-reload",()=>{things=read();render();warn()});
+/* am nächsten Tag stimmen die Restzeiten wieder */
+addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")return;if(!$("pantry").querySelector(".pEdit"))render();warn()});
+render();
+}
+</script>
 <style>
 main{padding-bottom:180px}
 #fbOpen{position:fixed;left:16px;bottom:calc(160px + env(safe-area-inset-bottom,0px));z-index:20;width:60px;height:60px;padding:0;border:0;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:calc(28px*var(--fs,1));box-shadow:0 4px 14px rgba(0,0,0,.3)}
@@ -5211,8 +5382,8 @@ addEventListener("lists-saved",()=>{clearTimeout(timer);timer=setTimeout(push,40
 
 /* ---------- Alles, was man selbst einträgt: Notizen, Rezepte, Gekauft, Wünsche, Profil … ---------- */
 const P="einkaufszettel-v1-",DKEY=P+"database";
-const DATA=["playtime","parent","birthday","username","notes","recipes","bought","wishes","profile","status","phones","place","favshops","chats"];
-const LIVE=["playtime","parent","notes","recipes","bought"];       /* diese kann die App ohne Neustart neu laden */
+const DATA=["pantry","playtime","parent","birthday","username","notes","recipes","bought","wishes","profile","status","phones","place","favshops","chats"];
+const LIVE=["pantry","playtime","parent","notes","recipes","bought"];       /* diese kann die App ohne Neustart neu laden */
 let dstop=null,dready=false,remote={},dbase={},ticker=0;
 const parse=s=>{try{return JSON.parse(s)}catch(e){return s}};
 const stable=v=>Array.isArray(v)?"["+v.map(stable).join(",")+"]":v&&typeof v==="object"?"{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+stable(v[k])).join(",")+"}":String(JSON.stringify(v));
