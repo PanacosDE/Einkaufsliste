@@ -168,7 +168,7 @@ li[data-s="no"] .name{color:var(--no)}
 <div class="view" id="view-food" hidden><form id="foodForm" autocomplete="off"><input id="foodPlace" placeholder="Ort oder PLZ" aria-label="Ort oder PLZ" maxlength="80" enterkeyhint="search"><button type="button" id="foodHere">📍 Mein Standort</button><input type="search" id="foodTerm" placeholder="Was suchst du? z. B. Hotdog" aria-label="Was suchst du? z. B. Hotdog" maxlength="40" enterkeyhint="search"><label>Umkreis <select id="foodRadius"><option value="1000">1 km</option><option value="3000" selected>3 km</option><option value="5000">5 km</option><option value="10000">10 km</option><option value="20000">20 km</option></select></label><button class="go">Suchen</button></form><div id="foodPair"><button type="button" id="foodOrder" aria-pressed="false">🛵 Bestellen</button><button type="button" id="foodLand" aria-expanded="false" aria-controls="foodLands">🌍 Länderküche</button></div><div id="foodLands" role="group" aria-label="Länderküche" hidden></div><div id="foodKinds" role="group" aria-label="Filter"></div><p id="foodState" role="status" hidden></p><a id="foodMaps" target="_blank" rel="noopener" hidden>Auf Google Maps suchen</a><div id="foodList"></div><button type="button" id="foodMore" hidden>Mehr anzeigen</button><p id="foodCredit">Daten: © OpenStreetMap-Mitwirkende</p></div>
 <div class="view" id="view-pantry" hidden>
 <form id="pForm" autocomplete="off">
-<div class="row"><input id="pName" placeholder="Was hast du zu Hause?" aria-label="Was hast du zu Hause?" maxlength="60"><input type="number" id="pNum" min="1" max="20" value="1" inputmode="numeric" aria-label="Stückzahl"><button class="go">Dazu</button></div>
+<div class="row"><input id="pName" placeholder="Was hast du zu Hause?" aria-label="Was hast du zu Hause?" maxlength="60"><input type="number" id="pNum" min="1" max="999" value="1" inputmode="numeric" aria-label="Stückzahl"><button class="go">Dazu</button></div>
 <p id="pGuess" role="status" hidden></p>
 <button type="button" id="pOwnBtn">📅 Datum selbst eingeben</button>
 <label id="pOwn" hidden><span>Haltbar bis</span><input type="date" id="pDate"></label>
@@ -2594,7 +2594,7 @@ $("pOwnBtn").onclick=()=>{$("pOwn").hidden=!$("pOwn").hidden;$("pOwnBtn").textCo
 $("pForm").onsubmit=e=>{
   e.preventDefault();const name=$("pName").value.trim();if(!name)return;
   const own=$("pOwn").hidden?"":$("pDate").value,d=own?0:days(name);
-  const n=Math.min(20,Math.max(1,parseInt($("pNum").value,10)||1));
+  const n=Math.min(999,Math.max(1,parseInt($("pNum").value,10)||1));
   $("pName").value="";$("pDate").value="";$("pNum").value=1;if(!$("pOwn").hidden)$("pOwnBtn").click();guess();said("");
   addUnits(name.slice(0,60),n,own||(d?inDays(d):""),!own&&!!d);
 };
