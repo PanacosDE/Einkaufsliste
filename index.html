@@ -5040,8 +5040,8 @@ addEventListener("lists-saved",()=>{clearTimeout(timer);timer=setTimeout(push,40
 
 /* ---------- Alles, was man selbst einträgt: Notizen, Rezepte, Gekauft, Wünsche, Profil … ---------- */
 const P="einkaufszettel-v1-",DKEY=P+"database";
-const DATA=["birthday","username","notes","recipes","bought","wishes","profile","status","phones","place","favshops","chats"];
-const LIVE=["notes","recipes","bought"];       /* diese kann die App ohne Neustart neu laden */
+const DATA=["playtime","parent","birthday","username","notes","recipes","bought","wishes","profile","status","phones","place","favshops","chats"];
+const LIVE=["playtime","parent","notes","recipes","bought"];       /* diese kann die App ohne Neustart neu laden */
 let dstop=null,dready=false,remote={},dbase={},ticker=0;
 const parse=s=>{try{return JSON.parse(s)}catch(e){return s}};
 const stable=v=>Array.isArray(v)?"["+v.map(stable).join(",")+"]":v&&typeof v==="object"?"{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+stable(v[k])).join(",")+"}":String(JSON.stringify(v));
@@ -5137,13 +5137,13 @@ style.textContent=".acc{display:flex;flex-direction:column;gap:8px;text-align:le
 ".acc.pIn{display:contents}"+
 ".pCard,header>#profile>.pStats,header>#profile>.pMore{box-sizing:border-box;align-self:stretch;flex:none;padding:12px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--ink) 4%,var(--paper))}"+
 ".pCard h4{margin:0 0 8px;font-size:calc(13px*var(--fs,1));color:var(--mute);font-weight:600}"+
-".pShare{order:1}header>#profile>.pStats{order:2;padding:10px 0}header>#profile>.pMore{order:3}.fold_.pCard{order:4;padding:4px 12px}.fold_.pCard[open]{padding-bottom:12px}header>#profile>.pDrop{order:5}"+
+".pShare{order:1}header>#profile>.pStats{order:2;padding:10px 0}header>#profile>.pMore{order:3}#wGames.night{filter:grayscale(1);opacity:.45}.gTime{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:calc(14px*var(--fs,1));color:var(--mute)}.gTime input{box-sizing:border-box;min-height:40px}.pKid{order:4;margin:0}.pKid p{margin:0 0 8px}.pKid button{width:100%}.playLeft{position:fixed;right:58px;top:calc(18px + env(safe-area-inset-top));z-index:9999;padding:5px 10px;border-radius:999px;background:rgba(20,20,35,.85);color:#fff;font:600 13px system-ui,sans-serif;white-space:nowrap;pointer-events:none}.playLeft[hidden]{display:none}.fold_.pCard{order:5;padding:4px 12px}.fold_.pCard[open]{padding-bottom:12px}header>#profile>.pDrop{order:6}"+
 "#profile:has(.pShare)>.appShare{display:none}"+
 ".fold_ summary{cursor:pointer;min-height:40px;display:flex;align-items:center;justify-content:space-between;color:var(--mute);font-weight:600}.fold_ summary::after{content:'▾'}.fold_[open] summary::after{content:'▴'}.fold_>div{display:flex;flex-direction:column;gap:8px;padding-top:4px}.fold_ p{margin:0}"+
 "#shareBtn{display:block;width:100%;min-height:48px;margin:14px 0 8px;font-weight:700}#accNote{margin:6px 0;color:var(--no);font-size:calc(14px*var(--fs,1))}#accNote:empty{display:none}"+
-":is(#accBox,#gate){width:min(340px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow-y:auto;padding:18px;border:1px solid var(--line);border-radius:22px;background:var(--paper);color:var(--ink)}:is(#accBox,#gate)::backdrop{background:rgba(0,0,0,.45)}"+
+":is(#accBox,#gate,#modeBox){width:min(340px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow-y:auto;padding:18px;border:1px solid var(--line);border-radius:22px;background:var(--paper);color:var(--ink)}:is(#accBox,#gate,#modeBox)::backdrop{background:rgba(0,0,0,.45)}"+
 "#accCode{display:block;text-align:center;font:700 calc(34px*var(--fs,1))/1.4 ui-monospace,monospace;letter-spacing:.18em;user-select:all;-webkit-user-select:all}"+
-":is(#accBox,#gate) h3{margin:0 0 10px;font-size:calc(19px*var(--fs,1))}:is(#accBox,#gate) p{margin:0;font-size:calc(14px*var(--fs,1));color:var(--mute);overflow-wrap:anywhere}:is(#accBox,#gate) [data-main]{background:var(--accent);color:var(--on-accent);font-weight:700}:is(#accBox,#gate) .err{color:var(--no)}:is(#accBox,#gate) .err:empty{display:none}"+
+":is(#accBox,#gate,#modeBox) h3{margin:0 0 10px;font-size:calc(19px*var(--fs,1))}:is(#accBox,#gate,#modeBox) p{margin:0;font-size:calc(14px*var(--fs,1));color:var(--mute);overflow-wrap:anywhere}:is(#accBox,#gate,#modeBox) [data-main]{background:var(--accent);color:var(--on-accent);font-weight:700}:is(#accBox,#gate,#modeBox) .err{color:var(--no)}:is(#accBox,#gate,#modeBox) .err:empty{display:none}"+
 "#gate::backdrop{background:var(--bg)}#gate .gLabel{display:flex;flex-direction:column;gap:4px;font-size:calc(14px*var(--fs,1));color:var(--mute)}#gate input{box-sizing:border-box;min-height:44px}";
 document.head.append(style);
 const dialog=make("dialog");dialog.id="accBox";document.body.append(dialog);
@@ -5404,6 +5404,7 @@ function pairDialog(id){
   dialog.querySelector(".acc").lastElementChild.textContent="Schließen";
 }
 share.onclick=shareDialog;
+const kidCard=make("div","","pCard pKid"),kidText=make("p"),kidBtn=make("button","🔒 Eltern-Bereich");
 const folds={};
 function renameDialog(done){
   const next=field("text","Neuer Benutzername","off");next.maxLength=20;next.autocapitalize="none";next.spellcheck=false;const err=make("p","","err");friendView="";
@@ -5435,7 +5436,7 @@ function draw(){
     const fr=make("button","👥 Freunde");fr.onclick=friendsDialog;
     const app=make("button","📱 App teilen");app.onclick=()=>{const b=panel.querySelector(".appShare");if(b)b.click()};
     const tiles=make("div","","tiles"),card=make("div","","pCard pShare"),more=fold("⚙️ Konto verwalten","acc",false,who,out,del);
-    more.className+=" pCard";tiles.append(fr,t,j,app);card.append(make("h4","Freunde & Teilen"),tiles);nodes.length=0;nodes.push(card,more);
+    more.className+=" pCard";tiles.append(fr,t,j,app);card.append(make("h4","Freunde & Teilen"),tiles);nodes.length=0;nodes.push(card,kidCard,more);
   }else{
     const b=make("button","Anmelden oder registrieren"),c=make("button","Code eingeben");b.onclick=signDialog;c.onclick=()=>joinDialog("");nodes.push(b,c);
   }
@@ -5740,8 +5741,10 @@ function closeGate(stay){
   if(!stay)greet();
 }
 /* gleich beim Start prüfen; wer angemeldet ist, erst wenn die Kontodaten da sind */
+/* Pflicht nur in der echten App. In einer Vorschau (z. B. in Claude) kann man sich nicht anmelden */
+const LIVEAPP=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
 function checkGate(){
-  if(gateOn)return;
+  if(gateOn||!LIVEAPP)return;
   if(!account){showGate("new");return}
   if(complete())return;
   if(!user||!dready)return;
@@ -5750,6 +5753,163 @@ function checkGate(){
   showGate("finish");
 }
 setTimeout(checkGate,300);setInterval(()=>{if(!complete()&&!dialog.open)checkGate()},1000);
+
+/* ---------- Kinderschutz: unter 15 Jahren begrenzte Spielzeit ---------- */
+const KIDAGE=15,PLAY=P+"playtime",PAR=P+"parent";
+let played=0,playDay="",unsaved=0,tries=0,lockedUntil=0;
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function ageNow(){
+  const b=myBirthday().split("-").map(Number);if(b.length!==3||!b[0])return null;
+  const d=new Date(),m=d.getMonth()+1;return d.getFullYear()-b[0]-(m<b[1]||(m===b[1]&&d.getDate()<b[2])?1:0);
+}
+const parent=()=>{const v=read(PAR,{})||{};return {pin:typeof v.pin==="string"?v.pin:"",min:v.min>0?v.min:60,off:v.off===true,night:v.night!==false,mode:v.mode==="school"||v.mode==="lock"?v.mode:"normal",
+  from:/^\d\d:\d\d$/.test(v.from)?v.from:"08:00",to:/^\d\d:\d\d$/.test(v.to)?v.to:"13:00",extra:v.extraDay===today()?v.extra||0:0}};
+const saveParent=change=>{write(PAR,{...(read(PAR,{})||{}),...change});sync(true);drawKid()};
+const isKid=()=>{const a=ageNow();return !!account&&a!==null&&a<KIDAGE&&!parent().off};
+/* Nachtruhe: von 20 bis 8 Uhr wird nicht gespielt */
+const isNight=()=>{const h=new Date().getHours();return parent().night&&(h>=20||h<8)};
+/* Gesperrt, Schulzeit (Mo–Fr) oder Nachtruhe; "" heißt: spielen erlaubt */
+function reason(){
+  const p=parent(),d=new Date(),t=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  if(p.mode==="lock")return "lock";
+  if(p.mode==="school"&&d.getDay()>0&&d.getDay()<6&&t>=p.from&&t<p.to)return "school";
+  return isNight()?"night":"";
+}
+function why(r){
+  const p=parent();
+  if(r==="lock")return ["Spiele gesperrt 🔒","Die Spiele sind gerade von deinen Eltern gesperrt.","🔒 Gesperrt"];
+  if(r==="school")return ["Schulmodus 🎒","Während der Schulzeit (Mo–Fr, "+p.from+" bis "+p.to+" Uhr) wird nicht gespielt.","🎒 Schulzeit"];
+  return ["Nachtruhe 🌙","Von 20 bis 8 Uhr wird nicht gespielt. Ab 8 Uhr geht es weiter.","🌙 Nachtruhe"];
+}
+const allowed=()=>(parent().min+parent().extra)*60;
+function loadPlayed(){
+  const day=today(),stored=(read(PLAY,{})||{})[day]||0;
+  if(day!==playDay){playDay=day;played=0;unsaved=0}
+  played=Math.max(played,stored);
+}
+const savePlayed=()=>{if(!unsaved)return;unsaved=0;write(PLAY,{[playDay]:played})};
+const left=()=>Math.max(0,Math.ceil((allowed()-played)/60));
+const wp=()=>document.getElementById("wPanel");
+const gameOpen=()=>{const p=wp();return !!p&&!p.hidden&&p.classList.contains("full")&&!dialog.open&&!gate.open&&document.visibilityState==="visible"};
+const pill=make("div","","playLeft");pill.hidden=true;document.body.append(pill);
+function stopNight(){
+  savePlayed();
+  const back=document.getElementById("wList");if(back)back.click();
+  const w=why(reason()||"night"),nodes=[make("p",w[1])];
+  if(parent().pin){const b=make("button","Eltern: Einstellungen");b.onclick=pinDialog;nodes.push(b)}
+  open(w[0],...nodes);dialog.querySelector(".acc").lastElementChild.textContent="Okay";
+}
+const blockedNow=()=>isKid()&&!!reason();
+/* nachts ist der Spiele-Knopf grau und zeigt nur den Hinweis */
+addEventListener("click",e=>{
+  if(!e.target.closest||!e.target.closest("#wGames")||!blockedNow())return;
+  e.preventDefault();e.stopImmediatePropagation();stopNight();
+},true);
+function greyGames(){
+  const b=document.getElementById("wGames"),p=wp();if(!b)return;
+  const off=blockedNow();if(b.classList.contains("night")===off)return;
+  b.classList.toggle("night",off);if(off)b.setAttribute("aria-disabled","true");else b.removeAttribute("aria-disabled");
+  /* war die Spieleliste um 20 Uhr gerade offen: zurück zur Startansicht */
+  if(off&&p&&!p.hidden&&p.classList.contains("games")){const back=document.getElementById("wList");if(p.classList.contains("full"))back.click();back.click();stopNight()}
+}
+setInterval(greyGames,500);
+function stopGame(){
+  savePlayed();sync(true);
+  const back=document.getElementById("wList");if(back)back.click();
+  const nodes=[make("p","Du hast heute deine "+Math.round(allowed()/60)+" Minuten gespielt. Morgen geht es weiter. Die Einkaufsliste und alles andere kannst du weiter benutzen.")];
+  if(parent().pin){const b=make("button","Eltern: Zeit ändern");b.onclick=pinDialog;nodes.push(b)}
+  open("Spielzeit vorbei ⏰",...nodes);dialog.querySelector(".acc").lastElementChild.textContent="Okay";
+}
+/* Die Zeit zählt nur, solange wirklich ein Spiel offen und sichtbar ist */
+let lastTick=Date.now();
+setInterval(()=>{
+  const now=Date.now(),step=Math.min(2,Math.round((now-lastTick)/1000));lastTick=now-((now-lastTick)%1000);
+  const p=wp(),kid=isKid();
+  if(kid){
+    loadPlayed();
+    if(gameOpen()){
+      if(reason()){stopNight()}
+      else if(played>=allowed()){stopGame()}
+      else{played+=step;unsaved+=step;if(unsaved>=30||played>=allowed())savePlayed()}
+    }else savePlayed();
+  }
+  pill.hidden=!(kid&&p&&!p.hidden&&!dialog.open&&(p.classList.contains("games")||p.classList.contains("full")));
+  if(!pill.hidden){const r=reason(),t=r?why(r)[2]:"⏱ "+left()+" Min.";if(pill.textContent!==t)pill.textContent=t}
+},1000);
+addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")savePlayed();lastTick=Date.now()});
+const hash=async v=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("kind:"+v)))].map(x=>x.toString(16).padStart(2,"0")).join("");
+const pinField=label=>{const i=field("password",label,"off");i.inputMode="numeric";i.maxLength=8;return i};
+function pinDialog(){
+  const err=make("p","","err");
+  if(!parent().pin){
+    const a=pinField("Neue Eltern-PIN (8 Zahlen)"),b=pinField("PIN wiederholen");
+    open("Eltern-PIN festlegen",make("p","Das sollten die Eltern selbst machen. Die PIN bitte nicht dem Kind verraten."),a,b,err,action("Speichern",err,async()=>{
+      if(!/^\d{8}$/.test(a.value)){err.textContent="Die PIN braucht genau 8 Zahlen.";return}
+      if(a.value!==b.value){err.textContent="Die beiden PINs sind verschieden.";return}
+      saveParent({pin:await hash(a.value)});parentDialog();
+    },true));
+    return;
+  }
+  const pin=pinField("Eltern-PIN");
+  open("Eltern-Bereich",pin,err,action("Weiter",err,async()=>{
+    if(Date.now()<lockedUntil){err.textContent="Zu viele Versuche. Warte eine Minute.";return}
+    if(await hash(pin.value)!==parent().pin){
+      if(++tries>=5){tries=0;lockedUntil=Date.now()+60000}
+      err.textContent="Falsche PIN.";pin.value="";return;
+    }
+    tries=0;parentDialog();
+  },true));
+}
+const MODES={normal:"Normal",school:"Schulmodus",lock:"Gesperrt"};
+/* eigenes Fenster über dem Eltern-Bereich */
+const modeBox=make("dialog");modeBox.id="modeBox";document.body.append(modeBox);
+modeBox.addEventListener("click",e=>{e.stopPropagation();if(e.target===modeBox)modeBox.close()});
+function modeDialog(){
+  const err=make("p","","err"),now=parent();
+  const pick=(mode,label,info)=>{
+    const b=make("button",label);if(now.mode===mode)b.dataset.main="1";
+    b.onclick=()=>{saveParent({mode});parentDialog();modeDialog()};return [b,make("p",info)];
+  };
+  const times=make("div","","fRow");
+  for(const [key,label] of [["from","Schule von"],["to","bis"]]){
+    const wrap=make("label",label,"gTime"),i=make("input");i.type="time";i.value=now[key];i.setAttribute("aria-label",label);
+    i.onchange=()=>{
+      const next={from:parent().from,to:parent().to,[key]:i.value};
+      if(!i.value||next.from>=next.to){err.textContent="Die Endzeit muss nach der Anfangszeit liegen.";i.value=parent()[key];return}
+      err.textContent="";saveParent({[key]:i.value});
+    };
+    wrap.append(i);times.append(wrap);
+  }
+  const done=make("button","Fertig");done.onclick=()=>modeBox.close();
+  const box=make("div","","acc");
+  box.append(...pick("normal","🙂 Normal","Spielzeit und Nachtruhe gelten wie eingestellt."),
+    ...pick("school","🎒 Schulmodus","Montag bis Freitag während der Schulzeit kein Spielen. In den Ferien bitte auf Normal stellen."),times,
+    ...pick("lock","🔒 Gesperrt","Kein Spielen, bis ihr wieder umstellt."),err,done);
+  modeBox.replaceChildren(make("h3","Modus"),box);
+  if(!modeBox.open)modeBox.showModal();
+}
+function parentDialog(){
+  const err=make("p","","err"),now=parent(),row=make("div","","tiles");
+  for(const m of [30,60,90,120,180,300]){
+    const b=make("button",m<60?m+" Min.":m/60+" Std.");if(m===now.min)b.dataset.main="1";
+    b.onclick=()=>{saveParent({min:m});parentDialog()};row.append(b);
+  }
+  open("Eltern-Bereich",make("p","Spielzeit pro Tag:"),row,
+    action("⚙️ Modus: "+MODES[now.mode],err,async()=>modeDialog()),
+    action(now.night?"🌙 Nachtruhe (20–8 Uhr) ausschalten":"🌙 Nachtruhe (20–8 Uhr) einschalten",err,async()=>{saveParent({night:!now.night});parentDialog()}),
+    action("Nur heute 30 Minuten mehr",err,async()=>{saveParent({extraDay:today(),extra:parent().extra+30});err.textContent="Heute sind jetzt "+Math.round(allowed()/60)+" Minuten erlaubt."}),
+    action(now.off?"Kinderschutz einschalten":"Kinderschutz ausschalten",err,async()=>{saveParent({off:!now.off});parentDialog()}),err);
+  dialog.querySelector(".acc").lastElementChild.textContent="Fertig";
+}
+/* Kasten im Profil, nur bei Konten unter 15 */
+kidBtn.type="button";kidBtn.onclick=pinDialog;kidCard.append(make("h4","🧒 Kinderschutz"),kidText,kidBtn);kidCard.hidden=true;
+function drawKid(){
+  const a=ageNow(),show=!!account&&a!==null&&a<KIDAGE;kidCard.hidden=!show;if(!show)return;
+  loadPlayed();
+  const t=parent().off?"Ausgeschaltet. Keine Grenze für Spiele.":"Spiele heute: "+Math.min(Math.floor(played/60),Math.round(allowed()/60))+" von "+Math.round(allowed()/60)+" Minuten"+(parent().night?" · Nachtruhe 20–8 Uhr":"")+(parent().mode!=="normal"?" · "+MODES[parent().mode]:"");
+  if(kidText.textContent!==t)kidText.textContent=t;
+}
+setInterval(drawKid,1000);
 
 /* ---------- Start ---------- */
 const greet=()=>{const code=read(JKEY,"");if(code&&complete()&&!document.getElementById("welcome"))setTimeout(()=>joinDialog(code),1500)};
