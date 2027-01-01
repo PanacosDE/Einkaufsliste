@@ -1685,6 +1685,7 @@ Object.entries({
 "📊 Statistik":["📊 Statistics", "📊 Statistieken", "📊 İstatistik", "📊 Statistiques", "📊 Statystyki", "📊 Statistik", "📊 Statistikk", "📊 統計"],
 "Münzen insgesamt":["Coins in total", "Munten totaal", "Toplam jeton", "Pièces au total", "Monety łącznie", "Mynt totalt", "Mynter totalt", "コイン合計"],
 "Beste Runde":["Best round", "Beste ronde", "En iyi tur", "Meilleure partie", "Najlepsza runda", "Bästa rundan", "Beste runde", "最高記録"],
+"Streicht falsche Zahlen weg":["Removes wrong numbers", "Streept foute getallen weg", "Yanlış sayıları siler", "Retire des mauvais chiffres", "Usuwa błędne liczby", "Tar bort fel siffror", "Fjerner feil tall", "間違った数字を消す"],
 "Die Rezeptsammlung wird noch erweitert.":["The recipe collection will be expanded.","De receptenverzameling wordt nog uitgebreid.","Tarif koleksiyonu genişletilecek.","La collection de recettes va s’agrandir.","Zbiór przepisów będzie rozszerzany.","Receptsamlingen kommer att utökas.","Oppskriftssamlingen blir utvidet.","レシピは今後追加されます。"],
 "Wieder als Liste":["Use as list again","Opnieuw als lijst","Tekrar liste yap","Refaire une liste","Utwórz listę ponownie","Gör till lista igen","Lag liste igjen","もう一度リストにする"],
 "Dieses Bild konnte nicht gelesen werden.":["This image could not be read.","Afbeelding niet leesbaar.","Resim okunamadı.","Image illisible.","Nie można odczytać obrazu.","Bilden kunde inte läsas.","Bildet kunne ikke leses.","画像を読み込めません。"]
@@ -2963,10 +2964,10 @@ body:has(#wPanel:not([hidden]):not(.closing)){overflow:hidden}
 .wCard.g-jong.shut{background:linear-gradient(135deg,#c2466a,#4a1230);border-color:rgba(255,255,255,.18);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.25)}
 #wPanel.full[data-game=jong]{background:radial-gradient(120% 80% at 50% 0,#c2466a,#3a0f28 75%)}
 #wJong{display:block;width:100%;max-width:max(220px,min(440px,calc((100dvh - 300px)*.83)));margin:0 auto;border-radius:18px;background:rgba(0,0,0,.22);touch-action:none;-webkit-user-select:none;user-select:none}
-#wShop,#wOddShop{box-sizing:border-box;width:min(92vw,400px);max-height:86vh;overflow:auto;padding:18px 14px;border:1px solid var(--line);border-radius:22px;background:var(--bg);color:var(--ink);text-align:center}
-#wShop::backdrop,#wOddShop::backdrop{background:rgba(0,0,0,.55)}
-#wShop h3,#wOddShop h3{margin:0 40px;font-size:calc(20px*var(--fs,1))}#wShop h4,#wOddShop h4{margin:14px 0 8px;font-size:calc(14px*var(--fs,1));color:var(--mute)}
-#wShop .wShopX,#wOddShop .wShopX{position:absolute;top:10px;right:10px;width:38px;height:38px;padding:0;border-radius:50%}
+#wShop,.wOddShop{box-sizing:border-box;width:min(92vw,400px);max-height:86vh;overflow:auto;padding:18px 14px;border:1px solid var(--line);border-radius:22px;background:var(--bg);color:var(--ink);text-align:center}
+#wShop::backdrop,.wOddShop::backdrop{background:rgba(0,0,0,.55)}
+#wShop h3,.wOddShop h3{margin:0 40px;font-size:calc(20px*var(--fs,1))}#wShop h4,.wOddShop h4{margin:14px 0 8px;font-size:calc(14px*var(--fs,1));color:var(--mute)}
+#wShop .wShopX,.wOddShop .wShopX{position:absolute;top:10px;right:10px;width:38px;height:38px;padding:0;border-radius:50%}
 .wShopPts{margin:8px 0 0;font-weight:700}
 .wShopGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .wShopGrid button{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:6px 4px 8px;border:2px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);font-size:calc(13px*var(--fs,1))}
@@ -3169,9 +3170,11 @@ body:has(#wPanel:not([hidden]):not(.closing)){overflow:hidden}
 #wPanel .wChoices button:not(:empty){line-height:1.2}
 #wPanel .wChoices button:empty.hit{outline:6px solid #2b2116;outline-offset:2px}
 #wPanel .wChoices button:empty.miss{opacity:.25}
-#wLost{box-sizing:border-box;width:min(86vw,340px);padding:22px 18px;border:1px solid var(--line);border-top:6px solid #c0392b;border-radius:22px;background:var(--bg);color:var(--ink);text-align:center}
-#wLost::backdrop{background:rgba(0,0,0,.7)}#wLost h3{margin:4px 0 10px;font-size:calc(26px*var(--fs,1))}#wLost p{margin:4px 0}#wLost button{width:100%;margin-top:14px}
-.wLostIcon{font-size:calc(56px*var(--fs,1));line-height:1}.wShopNote{color:var(--mute);font-size:calc(13px*var(--fs,1))}#wOddShop>.wAlt{width:100%}
+.wLost{box-sizing:border-box;width:min(86vw,340px);padding:22px 18px;border:1px solid var(--line);border-top:6px solid #c0392b;border-radius:22px;background:var(--bg);color:var(--ink);text-align:center}
+.wLost::backdrop{background:rgba(0,0,0,.7)}.wLost h3{margin:4px 0 10px;font-size:calc(26px*var(--fs,1))}.wLost p{margin:4px 0}.wLost button{width:100%;margin-top:14px}
+.wLostIcon{font-size:calc(56px*var(--fs,1));line-height:1}.wShopNote{color:var(--mute);font-size:calc(13px*var(--fs,1))}.wOddShop>.wAlt{width:100%}
+#wPanel .wPic.wMany.tight{font-size:calc(22px*var(--fs,1));line-height:1.3;min-height:0;padding:8px}
+#wPanel .wChoices.tight button{min-height:0;height:48px;padding:0;font-size:calc(22px*var(--fs,1))}
 .wStats{width:min(100%,400px);box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:16px}.wStats p{margin:4px 0 0}
 .wHelpers{display:flex;align-items:center;gap:8px;width:min(100%,400px)}.wHelpers button{flex:1;min-width:0}.wHelpers button:disabled{opacity:.45}.wLives{white-space:nowrap;font-weight:800}
 .wSwatch{display:grid;place-items:center;width:56px;height:56px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-style:normal;font-size:26px}
@@ -4720,9 +4723,11 @@ const quiz=(title,ask,question,make1,cols,key,extra)=>{
     let q;do{q=make1(lv?lv.get():2,ok)}while(q.key===prev);prev=q.key;done=false;say(state,ask);pic.className="wPic "+(q.cls||"");pic.replaceChildren(q.show);
         answers.replaceChildren(...q.options.map(o=>{const b2=tile("",o.label,()=>{
       if(done)return;
-      if(o.right){done=true;ok++;setOk(ok);b2.classList.add("hit");sfx.play("match");fx.burst(b2,"#3b8f4a",18);say(state,"Richtig!");if(extra)extra.right(ok);if(ok%10===0){won();if(lv)lv.up()}wait=setTimeout(next,1100)}
+      if(o.right){done=true;ok++;setOk(ok);b2.classList.add("hit");sfx.play("match");fx.burst(b2,"#3b8f4a",18);say(state,"Richtig!");if(extra)extra.right(ok);if(ok%10===0){won();if(lv&&!extra)lv.up()}wait=setTimeout(next,1100)}
       else{b2.classList.add("miss");b2.disabled=true;sfx.play("miss");if(!extra)say(state,"Versuch es nochmal");else if(extra.hurt())say(state,"Falsch! 💔 −1 Herz");else dead()}});
       if(o.style)b2.style.cssText=o.style;if(o.name)b2.setAttribute("aria-label",o.name);if(o.right)b2.dataset.right=1;return b2}));
+    /* viele Antworten: alles kompakter, damit es ohne Scrollen passt */
+    const tight=q.options.length>6;answers.classList.toggle("tight",tight);pic.classList.toggle("tight",tight);
     startClock(q.time||0);
     if(extra)extra.show();
   };
@@ -4751,27 +4756,23 @@ quiz("🕒 Uhr lesen","Wie spät ist es?",null,hard=>{
   const right=time(h,m),set=new Set([right]);while(set.size<3)set.add(time(rnd(1,12),one(steps)));
   return {key:right,show:svg,options:shuffle([...set]).map(t=>({label:t,right:t===right}))}},3,"clock");
 
-quiz("🍎 Wie viele?","Wie viele siehst du?",null,hard=>{const icon=one(["🍎","🌷","🐟","⭐","🍒","🐞","🍋","☕"]),n=rnd(...[[2,6],[4,12],[10,20]][hard-1]);
-  return {key:icon+n,cls:"wMany",show:Array(n).fill(icon).join(" "),options:numbers(n,3,1)}},3,"howmany");
-
 const GROUPS=["🍎🍌🍐🍓🍇🍒🍑🍋🍉🍍","🐶🐱🐭🐰🦊🐻🐷🐮🐯","🚗🚌🚲🚂🚜🚓🚑🛵🚒","🌷🌹🌻🌼🌸🌺💐🥀🏵️","👕👖👗🧦🧥🧢🧤👔👚","🔨🪛🪚🔧⛏️🪓🔩🗜️🪜","🎺🎸🎻🥁🎹🪗🎷🪕🪘","🥕🥔🥦🧅🌽🥒🍅🍆🫑"].map(g=>[...new Intl.Segmenter("de").segment(g)].map(x=>x.segment));
 /* Münzen und Shop für „Was passt nicht?“: alle 2 Richtigen 1 Münze, dafür gibt es Helfer für das Spiel */
-const oddShop=(()=>{
-  const ITEMS=[["time","⏱️","+10 Sekunden",3,"Mehr Zeit für diese Aufgabe"],["half","💡","Tipp",4,"Streicht falsche Bilder weg"],["hearts","❤️","Extra-Leben",10,"Ein Herz dazu"]];
-  const read=()=>{const v=load("oddShop",null)||{};return {coins:v.coins||0,time:v.time||0,half:v.half||0,hearts:v.hearts>0?v.hearts:4+(v.life||0),over:!!v.over}};
+const quizShop=(key,grid,tip)=>{
+  const ITEMS=[["time","⏱️","+10 Sekunden",3,"Mehr Zeit für diese Aufgabe"],["half","💡","Tipp",4,tip],["hearts","❤️","Extra-Leben",10,"Ein Herz dazu"]];
+  const read=()=>{const v=load(key+"Shop",null)||{};return {coins:v.coins||0,time:v.time||0,half:v.half||0,hearts:v.hearts>0?v.hearts:4+(v.life||0),over:!!v.over}};
   const amount=make("b"),line=make("p",{className:"wShopPts"},make("span",{textContent:"Münzen"}),amount);
-  const box=make("dialog",{id:"wOddShop"});document.body.append(box);
+  const box=make("dialog",{className:"wOddShop"});document.body.append(box);
   box.addEventListener("click",e=>{e.stopPropagation();if(e.target===box)box.close()});
   let game,ask="";
-  const use=(id,run)=>{const now=read();if(!now[id]||!run())return false;now[id]--;save("oddShop",now);sfx.play("match");show();return true};
+  const use=(id,run)=>{const now=read();if(!now[id]||!run())return false;now[id]--;save(key+"Shop",now);sfx.play("match");show();return true};
   const timeBtn=make("button",{type:"button",className:"wAlt",onclick:()=>use("time",()=>game.addTime(10))});
   const halfBtn=make("button",{type:"button",className:"wAlt",onclick:()=>use("half",()=>game.half())});
   const lives=make("span",{className:"wLives"}),helpers=make("div",{className:"wHelpers"},timeBtn,halfBtn,lives);
   /* Statistik über alle Runden, bleibt auch nach einer Niederlage */
-  const stats=()=>{const v=load("oddStats",null)||{};return {coins:v.coins||0,best:v.best||0}};
+  const stats=()=>{const v=load(key+"Stats",null)||{};return {coins:v.coins||0,best:v.best||0}};
   const total=make("b"),best=make("b"),statBox=make("div",{className:"wStats"},make("strong",{textContent:"📊 Statistik"}),
     make("p",{},make("span",{textContent:"Münzen insgesamt"}),total),make("p",{},make("span",{textContent:"Beste Runde"}),best));
-  const grid=n=>"2×"+Math.min(5,2+Math.floor(n/5));
   const show=()=>{const now=read(),all=stats();amount.textContent=": "+now.coins+" 🪙";
     total.textContent=": "+all.coins+" 🪙";best.textContent=": "+all.best+" ✓"+(all.best?" ("+grid(all.best)+")":"");
     timeBtn.textContent="⏱️ +10 ("+now.time+")";timeBtn.disabled=!now.time||!game||!game.timed();
@@ -4786,7 +4787,7 @@ const oddShop=(()=>{
         const now=read();
         if(now.coins<price){ask="";sfx.play("miss")}
         else if(ask!==id){ask=id}
-        else{now.coins-=price;now[id]++;ask="";sfx.play("match");save("oddShop",now);show()}
+        else{now.coins-=price;now[id]++;ask="";sfx.play("match");save(key+"Shop",now);show()}
         fill();
       };
       list.append(b);
@@ -4796,10 +4797,10 @@ const oddShop=(()=>{
       ...(shop.over?[make("button",{type:"button",className:"wAlt",textContent:"▶ Neue Runde starten",onclick:()=>box.close()})]:[]));
   };
   /* nach der Niederlage: erst der Niederlage-Bildschirm, dann der Shop, dann die neue Runde */
-  const lost=make("dialog",{id:"wLost"});document.body.append(lost);
+  const lost=make("dialog",{className:"wLost"});document.body.append(lost);
   lost.addEventListener("click",e=>e.stopPropagation());
   let again;
-  const finish=()=>{const now=read();if(!now.over)return;now.over=false;now.coins=0;save("oddShop",now);show();if(again)again()};
+  const finish=()=>{const now=read();if(!now.over)return;now.over=false;now.coins=0;save(key+"Shop",now);show();if(again)again()};
   lost.addEventListener("close",()=>{ask="";fill();box.showModal();box.scrollTop=0});
   box.addEventListener("close",finish);
   const defeat=(ok,restart)=>{again=restart;
@@ -4812,17 +4813,26 @@ const oddShop=(()=>{
   return {line,helpers,statBox,show,defeat,
     bind:g=>{game=g},
     right:ok=>{const all=stats();if(ok>all.best)all.best=ok;
-      if(ok%2===0){const now=read();now.coins++;save("oddShop",now);all.coins++}
-      save("oddStats",all);show()},
+      if(ok%2===0){const now=read();now.coins++;save(key+"Shop",now);all.coins++}
+      save(key+"Stats",all);show()},
     /* ein Herz weniger; ohne Herzen ist alles weg: Münzen und Helfer */
-    hurt:()=>{const now=read();now.hearts--;const left=now.hearts>0;save("oddShop",left?now:{coins:now.coins,time:0,half:0,hearts:4,over:true});show();return left},
+    hurt:()=>{const now=read();now.hearts--;const left=now.hearts>0;save(key+"Shop",left?now:{coins:now.coins,time:0,half:0,hearts:4,over:true});show();return left},
     button:()=>make("button",{type:"button",className:"wAlt",textContent:"🛒 Shop",onclick:()=>{ask="";fill();box.showModal()}})};
-})();
+};
 /* alle 5 Richtigen eine Reihe mehr: 2×2, dann 3 Reihen … höchstens 5 */
 quiz("🤔 Was passt nicht?","Ein Bild passt nicht dazu",null,(hard,ok)=>{const rows=Math.min(5,2+Math.floor(ok/5));const [a,b]=shuffle(GROUPS.slice());const odd=one(b),same=shuffle(a.slice()).slice(0,rows*2-1);
   /* ab 2×5 läuft die Zeit: 20 Sekunden, alle 3 Richtigen eine weniger, mindestens 3 */
   const time=ok>=15?Math.max(3,20-Math.floor((ok-15)/3)):0;
-  return {key:odd+same[0],time,show:"",cls:"wNone",options:shuffle([...same.map(x=>({label:x,right:false})),{label:odd,right:true}])}},2,null,oddShop);
+  return {key:odd+same[0],time,show:"",cls:"wNone",options:shuffle([...same.map(x=>({label:x,right:false})),{label:odd,right:true}])}},2,null,quizShop("odd",n=>"2×"+Math.min(5,2+Math.floor(n/5)),"Streicht falsche Bilder weg"));
+
+let lastMany=0;
+/* Wie viele?: wie „Was passt nicht?“ – alle 5 Richtigen eine Reihe mehr, ab 4 Reihen mit Uhr */
+quiz("🍎 Wie viele?","Wie viele siehst du?",null,(hard,ok)=>{const icon=one(["🍎","🌷","🐟","⭐","🍒","🐞","🍋","☕"]),[lo,hi]=[[2,9],[3,14],[8,22]][hard-1];
+  /* gemischt: immer ein deutlicher Sprung zur Anzahl davor */
+  let n;do{n=rnd(lo,hi)}while(Math.abs(n-lastMany)<3);lastMany=n;
+  const size=3*Math.min(4,1+Math.floor(ok/5)),spread=Math.max(3,size),set=new Set([n]);while(set.size<size){const v=n+rnd(-spread,spread);if(v>=1)set.add(v)}
+  const time=ok>=15?Math.max(3,20-Math.floor((ok-15)/3)):0;
+  return {key:icon+n,time,cls:"wMany",show:Array(n).fill(icon).join(" "),options:shuffle([...set]).map(v=>({label:v,right:v===n}))}},3,"howmany",quizShop("many",n=>"3×"+Math.min(4,1+Math.floor(n/5)),"Streicht falsche Zahlen weg"));
 
 const COLORS=[["Rot","#d62f23"],["Blau","#1f5fd0"],["Grün","#2e8b3a"],["Gelb","#f2c200"],["Orange","#ef7d1a"],["Lila","#7e3fb0"],["Braun","#7a4a21"],["Schwarz","#1c1c1c"]];
 quiz("🎨 Farben","Tippe auf diese Farbe",null,()=>{const set=shuffle(COLORS.slice()).slice(0,4),target=one(set);
@@ -5494,8 +5504,8 @@ addEventListener("lists-saved",()=>{clearTimeout(timer);timer=setTimeout(push,40
 
 /* ---------- Alles, was man selbst einträgt: Notizen, Rezepte, Gekauft, Wünsche, Profil … ---------- */
 const P="einkaufszettel-v1-",DKEY=P+"database";
-const DATA=["pantry","oddStats","oddShop","playtime","parent","birthday","username","notes","recipes","bought","wishes","profile","status","phones","place","favshops","chats"];
-const LIVE=["pantry","oddStats","oddShop","playtime","parent","notes","recipes","bought"];       /* diese kann die App ohne Neustart neu laden */
+const DATA=["pantry","manyShop","manyStats","oddStats","oddShop","playtime","parent","birthday","username","notes","recipes","bought","wishes","profile","status","phones","place","favshops","chats"];
+const LIVE=["pantry","manyShop","manyStats","oddStats","oddShop","playtime","parent","notes","recipes","bought"];       /* diese kann die App ohne Neustart neu laden */
 let dstop=null,dready=false,remote={},dbase={},ticker=0;
 const parse=s=>{try{return JSON.parse(s)}catch(e){return s}};
 const stable=v=>Array.isArray(v)?"["+v.map(stable).join(",")+"]":v&&typeof v==="object"?"{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+stable(v[k])).join(",")+"}":String(JSON.stringify(v));
